@@ -1,0 +1,86 @@
+/* ONE SURVIVING CRACK — step 4 of the arc.
+   A single fracture enters the stone beneath the tear, threads the six
+   movements, reaches the dawn, and continues into the returning cream as a
+   repaired scar. Drawn by crack.js from the live layout. */
+
+html {
+  /* how far down the crack has been travelled (0..1), written by crack.js */
+  --crack: 0;
+}
+
+.crack-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* in the stone: behind the words, above the ground */
+#waveStage .crack-layer {
+  z-index: 1;
+}
+
+/* in the returning cream: above the paper, beneath the text */
+.return-paper .crack-layer {
+  z-index: 1;
+}
+
+.crack-layer path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* the crack reveals itself a little ahead of the reader */
+.crack-layer .crack-main {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--crack));
+  transition: stroke-dashoffset 0.35s ease-out;
+}
+
+/* stone passage: a hairline of gold, barely there, glowing only in its depths */
+#waveStage .crack-glow {
+  stroke: rgba(232, 197, 106, 0.12);
+  stroke-width: 5px;
+  filter: blur(4px);
+}
+
+#waveStage .crack-main {
+  stroke: rgba(236, 204, 118, 0.4);
+  stroke-width: 1px;
+}
+
+#waveStage .crack-branch {
+  stroke: rgba(232, 197, 106, 0.22);
+  stroke-width: 0.8px;
+}
+
+/* cream passage: the same crack, healed with gold */
+.return-paper .crack-glow {
+  stroke: rgba(176, 141, 63, 0.18);
+  stroke-width: 6px;
+  filter: blur(4px);
+}
+
+.return-paper .crack-main {
+  stroke: #b08d3f;
+  stroke-width: 1.3px;
+}
+
+.return-paper .crack-branch {
+  stroke: rgba(176, 141, 63, 0.55);
+  stroke-width: 0.9px;
+}
+
+/* healing (step 5 will drive this): passages beside the Ceremony movements
+   soften from gold toward paper */
+#waveStage .crack-layer.healing .crack-main {
+  stroke: rgba(230, 215, 176, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crack-layer .crack-main { stroke-dashoffset: 0; transition: none; }
+}
