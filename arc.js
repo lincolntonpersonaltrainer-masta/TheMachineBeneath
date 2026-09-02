@@ -48,9 +48,9 @@
     var sy = window.scrollY || 0;
     var vh = window.innerHeight || 1;
 
-    /* 1. the wound widens as the reader descends through the fractured cream */
-    var ws = reduce ? 1.6 : 1 + 0.6 * clamp01(sy / (vh * 1.1));
-    html.style.setProperty("--ws", ws.toFixed(4));
+    /* 1. the rip opens across the first 70% of a screen of scrolling */
+    var rip = reduce ? 1 : 0.3 + 0.7 * clamp01(sy / (vh * 0.7));
+    html.style.setProperty("--rip", rip.toFixed(4));
 
     /* 2. veils follow the viewport centre through the albums */
     if (keys.length) {
