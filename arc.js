@@ -43,6 +43,32 @@
     ];
   }
 
+  /* step 5: the world around each movement responds; the art never moves */
+  function react(a, i) {
+    a.classList.add("react");
+    if (i === 4 || i === 5) {
+      var layer = document.querySelector("#waveStage .crack-layer");
+      if (layer) layer.classList.add(i === 4 ? "heal-1" : "heal-2");
+    }
+  }
+  function seedFx() {
+    albums.forEach(function (a, i) {
+      if (a.querySelector(".stone-fx")) return;
+      var fx = document.createElement("div");
+      fx.className = "stone-fx";
+      fx.setAttribute("aria-hidden", "true");
+      if (i === 1) {
+        /* Becoming: one branching pulse down a fissure right of the player */
+        fx.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="xMaxYMid slice">' +
+          '<path class="b1" d="M 84 8 L 85.5 22 L 83 34 L 86 48 L 84.5 62 L 87 78 L 85 96"/>' +
+          '<path class="b2" d="M 85.5 22 L 90 30 L 89 40"/>' +
+          '<path class="b3" d="M 84.5 62 L 79 70 L 80 79"/></svg>';
+      }
+      a.appendChild(fx);
+    });
+  }
+  seedFx();
+
   var lit = 0;
   function frame() {
     var sy = window.scrollY || 0;
@@ -65,7 +91,11 @@
       var r = a.getBoundingClientRect();
       if (r.top < vh * 0.6) {
         passed = i + 1;
-        if (!a.classList.contains("passed")) a.classList.add("passed");
+        if (!a.classList.contains("passed")) {
+          a.classList.add("passed");
+          /* the stone answers a beat later, once */
+          if (!reduce) setTimeout(function () { react(a, i); }, 2400);
+        }
       }
     });
     if (passed !== lit) {

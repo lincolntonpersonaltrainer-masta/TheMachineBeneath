@@ -1,0 +1,107 @@
+/* THE STONE ANSWERS — step 5 of the arc.
+   As each movement enters view, the ground near it responds a beat later.
+   Nothing on the album itself moves; the world around it does. */
+
+.stone-fx {
+  position: absolute;
+  inset: -6rem -9rem;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.stone-fx svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ○ Being / Fullness — one soft ring leaves the cover and widens into the stone */
+.album-1 .stone-fx {
+  background: radial-gradient(circle at 22% 42%, transparent 0 34%, rgba(232, 197, 106, 0.16) 37%, rgba(232, 197, 106, 0.05) 41%, transparent 45%);
+  transform: scale(0.35);
+  transform-origin: 22% 42%;
+}
+.album-1.react .stone-fx {
+  animation: fxRing 5.5s cubic-bezier(0.2, 0.6, 0.3, 1) 1 forwards;
+}
+@keyframes fxRing {
+  0% { opacity: 0; transform: scale(0.35); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.1); }
+}
+
+/* ● Becoming — a single branching pulse runs down a fissure to the right.
+   Drawn whole, then lit like lightning: a flicker, a hold, gone. */
+.album-2 .stone-fx path {
+  fill: none;
+  stroke: rgba(240, 210, 130, 0.9);
+  stroke-width: 1.1px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 6px rgba(232, 197, 106, 0.95));
+  opacity: 0;
+}
+.album-2.react .stone-fx { opacity: 1; }
+.album-2.react .stone-fx path { animation: fxFlicker 3.2s ease-out 1 forwards; }
+.album-2.react .stone-fx path.b2 { animation-delay: 0.35s; }
+.album-2.react .stone-fx path.b3 { animation-delay: 0.6s; }
+@keyframes fxFlicker {
+  0% { opacity: 0; }
+  6% { opacity: 1; }
+  10% { opacity: 0.25; }
+  16% { opacity: 0.9; }
+  40% { opacity: 0.55; }
+  100% { opacity: 0; }
+}
+
+/* ▲ The Fall / Holding — the light drains downward and is held */
+.album-3 .stone-fx {
+  inset: 40% -9rem -60% -9rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(232, 197, 106, 0.09) 35%, rgba(200, 120, 40, 0.06) 70%, transparent 100%);
+  transform-origin: 50% 0;
+  transform: scaleY(0.2);
+}
+.album-3.react .stone-fx { animation: fxDrain 6s ease-in-out 1 forwards; }
+@keyframes fxDrain {
+  0% { opacity: 0; transform: scaleY(0.2); }
+  40% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 0.35; transform: scaleY(1.15); }
+}
+
+/* ▼ Return — the surrounding veins warm, slowly, and stay warm */
+.album-4 .stone-fx {
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(214, 140, 48, 0.24), rgba(160, 90, 30, 0.09) 55%, transparent 80%);
+  mix-blend-mode: screen;
+}
+.album-4.react .stone-fx { animation: fxWarm 9s ease-in-out 1 forwards; }
+@keyframes fxWarm { 0% { opacity: 0; } 100% { opacity: 1; } }
+
+/* ■ / ○ Ceremony — the crack heals: gold turns toward paper */
+#waveStage .crack-layer .crack-main,
+#waveStage .crack-layer .crack-branch,
+#waveStage .crack-layer .crack-glow {
+  transition: stroke 7s ease;
+}
+#waveStage .crack-layer.heal-1 .crack-main { stroke: rgba(236, 216, 168, 0.42); }
+#waveStage .crack-layer.heal-1 .crack-branch { stroke: rgba(236, 216, 168, 0.2); }
+#waveStage .crack-layer.heal-2 .crack-main { stroke: rgba(246, 238, 220, 0.5); }
+#waveStage .crack-layer.heal-2 .crack-branch { stroke: rgba(246, 238, 220, 0.16); }
+#waveStage .crack-layer.heal-2 .crack-glow { stroke: rgba(246, 238, 220, 0.1); }
+
+.album-5 .stone-fx,
+.album-6 .stone-fx {
+  background: radial-gradient(ellipse 55% 60% at 50% 50%, rgba(246, 238, 220, 0.05), transparent 70%);
+}
+.album-5.react .stone-fx,
+.album-6.react .stone-fx { animation: fxWarm 8s ease-in-out 1 forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stone-fx { display: none; }
+  #waveStage .crack-layer .crack-main,
+  #waveStage .crack-layer .crack-branch,
+  #waveStage .crack-layer .crack-glow { transition: none; }
+}
