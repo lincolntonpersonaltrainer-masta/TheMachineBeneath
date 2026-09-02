@@ -60,9 +60,9 @@
       if (i === 1) {
         /* Becoming: one branching pulse down a fissure right of the player */
         fx.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="xMaxYMid slice">' +
-          '<path class="b1" d="M 84 8 L 85.5 22 L 83 34 L 86 48 L 84.5 62 L 87 78 L 85 96"/>' +
-          '<path class="b2" d="M 85.5 22 L 90 30 L 89 40"/>' +
-          '<path class="b3" d="M 84.5 62 L 79 70 L 80 79"/></svg>';
+          '<path class="b1" d="M 83.0 30.0 L 83.6 32.9 L 84.3 35.8 L 84.3 38.4 L 82.2 40.5 L 85.4 43.3 L 85.4 45.3 L 84.2 48.1 L 84.6 51.1 L 83.1 53.3 L 84.2 56.8 L 85.9 58.4 L 86.2 61.0 L 85.8 63.6 L 84.0 67.2 L 84.9 69.0 L 86.0 72.0"/>' +
+          '<path class="b2" d="M 84.2 41.0 L 86.0 42.6 L 85.8 44.0 L 87.2 45.1 L 87.5 46.7 L 89.4 48.0 L 90.0 49.0"/>' +
+          '<path class="b3" d="M 85.3 58.0 L 85.1 59.2 L 83.3 60.4 L 82.0 61.7 L 81.4 63.4 L 80.0 64.8 L 80.0 66.0"/></svg>';
       }
       a.appendChild(fx);
     });
