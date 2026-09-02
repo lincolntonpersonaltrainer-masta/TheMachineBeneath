@@ -1,27 +1,23 @@
-# 3. The Fall / Holding
+# 3. The Fall
 # One block per song. Q: lines are Quechua, E: lines are the English translation.
 # Keep Q and E lines paired in order. Blank line between stanzas. Leave a song empty if it has no lyrics yet.
 
+## Kuchuy
+Q:
+E:
+
+## Sutiy
+Q:
+E:
+
+## Wasi Chusaq
+Q:
+E:
+
+## Ancestral Gift
+Q:
+E:
+
 ## Kani Kani
-Q:
-E:
-
-## Tinkuy
-Q:
-E:
-
-## Ukhu Ukhu
-Q:
-E:
-
-## Wañuy Mana Wañuy
-Q:
-E:
-
-## Uchpamanta
-Q:
-E:
-
-## Aham
 Q:
 E:

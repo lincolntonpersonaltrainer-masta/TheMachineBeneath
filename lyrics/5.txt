@@ -1,47 +1,23 @@
-# 5. Ceremony Songs Vol. 1
+# 5. Return
 # One block per song. Q: lines are Quechua, E: lines are the English translation.
 # Keep Q and E lines paired in order. Blank line between stanzas. Leave a song empty if it has no lyrics yet.
 
-## Kawsay Kawsay
+## Aham
 Q:
 E:
 
-## Ura Ura
+## Mallki
 Q:
 E:
 
-## Qheparqani
+## K'anchay Qhipan
 Q:
 E:
 
-## Ukhu
+## Muyuy
 Q:
 E:
 
-## Purga
-Q:
-E:
-
-## Waway
-Q:
-E:
-
-## Madre Medicina
-Q:
-E:
-
-## Manan Kani
-Q:
-E:
-
-## Ch'in
-Q:
-E:
-
-## Huklla
-Q:
-E:
-
-## Qero
+## Sumaj Kawsay
 Q:
 E:

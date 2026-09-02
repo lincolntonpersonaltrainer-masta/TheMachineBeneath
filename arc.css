@@ -270,3 +270,11 @@ html.opening #bookWorld .rift-veins {
 
 @media (max-width: 768px) {
 }
+
+/* Being / Fullness carries two symbols; the Ceremonies carry the star */
+.album-mark .glyph-pair {
+  width: auto;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}

@@ -31,14 +31,15 @@
     var sy = window.scrollY || 0;
     function mid(el) { var r = el.getBoundingClientRect(); return sy + r.top + r.height / 2; }
     function top(el) { var r = el.getBoundingClientRect(); return sy + r.top; }
-    if (albums.length < 6 || !footer) { keys = []; return; }
+    if (albums.length < 7 || !footer) { keys = []; return; }
     keys = [
-      [top(albums[0]) - window.innerHeight * 0.4, 0, 0],   /* oneness: clear */
-      [mid(albums[1]), 0.35, 0],                            /* fullness spills */
-      [mid(albums[2]), 0.85, 0],                            /* the fall: near black */
-      [mid(albums[3]), 0.35, 0.35],                         /* return: warmth answers */
-      [mid(albums[4]), 0.12, 0.6],                          /* the ground holds */
-      [mid(albums[5]), 0.0, 0.8],                           /* it never left */
+      [top(albums[0]) - window.innerHeight * 0.4, 0, 0],   /* Being / Fullness: clear */
+      [mid(albums[1]), 0.3, 0],                             /* Becoming */
+      [mid(albums[2]), 0.85, 0],                            /* The Fall: near black */
+      [mid(albums[3]), 0.55, 0.12],                         /* Holding: the ground holds */
+      [mid(albums[4]), 0.2, 0.4],                           /* Return: warmth answers */
+      [mid(albums[5]), 0.05, 0.65],                         /* Ceremony Vol. 1 */
+      [mid(albums[6]), 0.0, 0.8],                           /* Ceremony Vol. 2 */
       [top(footer) + 200, 0, 1]
     ];
   }
@@ -46,9 +47,9 @@
   /* step 5: the world around each movement responds; the art never moves */
   function react(a, i) {
     a.classList.add("react");
-    if (i === 4 || i === 5) {
+    if (i === 5 || i === 6) {
       var layer = document.querySelector("#waveStage .crack-layer");
-      if (layer) layer.classList.add(i === 4 ? "heal-1" : "heal-2");
+      if (layer) layer.classList.add(i === 5 ? "heal-1" : "heal-2");
     }
   }
   function seedFx() {
@@ -64,11 +65,11 @@
           '<path class="b2" d="M 84.2 41.0 L 86.0 42.6 L 85.8 44.0 L 87.2 45.1 L 87.5 46.7 L 89.4 48.0 L 90.0 49.0"/>' +
           '<path class="b3" d="M 85.3 58.0 L 85.1 59.2 L 83.3 60.4 L 82.0 61.7 L 81.4 63.4 L 80.0 64.8 L 80.0 66.0"/></svg>';
       }
-      if (i === 4 || i === 5) {
+      if (i === 5 || i === 6) {
         /* Ceremony: pale veins knit across the stone around the movement */
-        var seedv = i === 4 ? 11 : 23, k = seedv, R = function () { k = (k * 1664525 + 1013904223) >>> 0; return k / 4294967296; };
+        var seedv = i === 5 ? 11 : 23, k = seedv, R = function () { k = (k * 1664525 + 1013904223) >>> 0; return k / 4294967296; };
         var paths = "";
-        for (var n = 0; n < (i === 4 ? 4 : 5); n++) {
+        for (var n = 0; n < (i === 5 ? 4 : 5); n++) {
           var x = 8 + R() * 84, y = 6 + R() * 30, dd = "M " + x.toFixed(1) + " " + y.toFixed(1);
           for (var m = 0; m < 9; m++) { x += (R() - 0.5) * 14; y += 5 + R() * 6; dd += " L " + x.toFixed(1) + " " + y.toFixed(1); }
           paths += '<path d="' + dd + '"/>';
@@ -111,9 +112,10 @@
     });
     if (passed !== lit) {
       lit = passed;
-      symbols.forEach(function (s, i) { s.classList.toggle("lit", i < passed); });
+      var symAlbum = [1, 1, 2, 3, 4, 5];
+      symbols.forEach(function (s, i) { s.classList.toggle("lit", symAlbum[i] <= passed); });
       var nav = document.querySelector(".symbols");
-      if (nav) nav.classList.toggle("complete", passed >= 6);
+      if (nav) nav.classList.toggle("complete", passed >= 5);
     }
     if (albums.length) {
       var first = albums[0].getBoundingClientRect(), last = albums[albums.length - 1].getBoundingClientRect();

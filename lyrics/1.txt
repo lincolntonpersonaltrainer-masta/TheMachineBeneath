@@ -17,11 +17,3 @@ E:
 ## P'akiy
 Q:
 E:
-
-## Sapalla
-Q:
-E:
-
-## Rak'iy
-Q:
-E:

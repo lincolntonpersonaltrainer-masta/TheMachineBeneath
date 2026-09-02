@@ -2,26 +2,18 @@
 # One block per song. Q: lines are Quechua, E: lines are the English translation.
 # Keep Q and E lines paired in order. Blank line between stanzas. Leave a song empty if it has no lyrics yet.
 
+## Sapalla
+Q:
+E:
+
+## Rak'iy
+Q:
+E:
+
 ## Maki
 Q:
 E:
 
 ## Qasa
-Q:
-E:
-
-## Kuchuy
-Q:
-E:
-
-## Sutiy
-Q:
-E:
-
-## Wasi Chusaq
-Q:
-E:
-
-## Ancestral Gift
 Q:
 E:

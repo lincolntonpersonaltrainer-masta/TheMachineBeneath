@@ -1,0 +1,47 @@
+# 7. Ceremony Songs Vol. 2
+# One block per song. Q: lines are Quechua, E: lines are the English translation.
+# Keep Q and E lines paired in order. Blank line between stanzas. Leave a song empty if it has no lyrics yet.
+
+## Sacred Space
+Q:
+E:
+
+## Vine Awakening
+Q:
+E:
+
+## Hyperspace
+Q:
+E:
+
+## Chawpi
+Q:
+E:
+
+## Rage Medicine
+Q:
+E:
+
+## Marq'asqa
+Q:
+E:
+
+## Maskay
+Q:
+E:
+
+## Pin Sayk'usqa
+Q:
+E:
+
+## Iskay Kawsay
+Q:
+E:
+
+## Kutiy
+Q:
+E:
+
+## Kutiy Wasi
+Q:
+E:
