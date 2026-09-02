@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The Machine Beneath — J.K. Moreno</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --cream: #faf8f4;
+  --text: #2a2520;
+  --muted: #5a4e3e;
+  --quiet: #8a7e6e;
+  --ornament: #c4b8a6;
+  --gold: #b08d3f;
+  --gold-bright: #d9b46a;
+  --deep: #14110d;
+  --ring-r: min(42vh, 31vw);
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  background: var(--cream);
+}
+
+/* ═══ THE GROUND — the parchment itself is the world ═══ */
+.world {
+  width: 100vw; height: 100vh;
+  position: relative;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  overflow: hidden;
+  background: url('symbol.png') center / cover no-repeat, var(--cream);
+}
+
+/* Color wash: the same paper, passing through night and back */
+.wash {
+  position: absolute; inset: 0; z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  transition: background-color 5s ease;
+}
+.world[data-phase="0"] .wash { background-color: #ffffff; }
+.world[data-phase="1"] .wash { background-color: #e6ddcd; }
+.world[data-phase="2"] .wash { background-color: #a2988a; }
+.world[data-phase="3"] .wash { background-color: #4a4238; }
+.world[data-phase="4"] .wash { background-color: #211c16; }
+.world[data-phase="5"] .wash { background-color: #f4ede1; }
+
+/* A second, screen-blended warmth so the dark isn't dead — candlelight in the dark */
+.ember {
+  position: absolute; inset: 0; z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse 60% 55% at 50% 52%, rgba(176,141,63,0.55), transparent 70%);
+  opacity: 0;
+  transition: opacity 5s ease;
+}
+.world[data-phase="3"] .ember { opacity: 0.35; }
+.world[data-phase="4"] .ember { opacity: 0.65; }
+
+/* ═══ KINTSUGI VEINS — the cracks fill with gold as the world darkens ═══ */
+.veins {
+  position: absolute; inset: 0; z-index: 3;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 6s ease;
+}
+.world[data-phase="2"] .veins { opacity: 0.25; }
+.world[data-phase="3"] .veins { opacity: 0.7; }
+.world[data-phase="4"] .veins { opacity: 1; }
+.world[data-phase="5"] .veins { opacity: 0.15; }
+
+.veins path {
+  fill: none;
+  stroke: var(--gold-bright);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  filter: url(#veinGlow);
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  transition: stroke-dashoffset 9s ease;
+}
+.world[data-phase="3"] .veins path,
+.world[data-phase="4"] .veins path { stroke-dashoffset: 0; }
+.world[data-phase="5"] .veins path { stroke-dashoffset: 0; }
+.world[data-phase="0"] .veins path,
+.world[data-phase="1"] .veins path { stroke-dashoffset: 1400; }
+
+/* ═══ THE GREAT RING — two slow wheels behind the book ═══ */
+.ring, .ring-inner {
+  position: absolute; z-index: 4;
+  left: 50%; top: 50%;
+  border-radius: 50%;
+  pointer-events: none;
+  transition: border-color 5s ease, opacity 5s ease;
+}
+.ring {
+  width: calc(var(--ring-r) * 2);
+  height: calc(var(--ring-r) * 2);
+  margin: calc(var(--ring-r) * -1) 0 0 calc(var(--ring-r) * -1);
+  border: 1px solid rgba(90, 78, 62, 0.25);
+}
+.ring-inner {
+  width: calc(var(--ring-r) * 1.82);
+  height: calc(var(--ring-r) * 1.82);
+  margin: calc(var(--ring-r) * -0.91) 0 0 calc(var(--ring-r) * -0.91);
+  border: 1px dashed rgba(90, 78, 62, 0.15);
+  animation: spin-rev 340s linear infinite;
+}
+.world[data-phase="3"] .ring,
+.world[data-phase="4"] .ring { border-color: rgba(217,180,106,0.35); }
+.world[data-phase="3"] .ring-inner,
+.world[data-phase="4"] .ring-inner { border-color: rgba(217,180,106,0.18); }
+
+/* ═══ THE ORBIT — six symbols, one revolution, the journey itself ═══ */
+.orbit {
+  position: absolute; z-index: 12;
+  left: 50%; top: 50%;
+  width: 0; height: 0;
+  animation: spin 300s linear infinite;
+  pointer-events: none;
+}
+@keyframes spin     { from { transform: rotate(0deg);   } to { transform: rotate(360deg);  } }
+@keyframes spin-rev { from { transform: rotate(0deg);   } to { transform: rotate(-360deg); } }
+
+.osym {
+  position: absolute; left: 0; top: 0;
+  pointer-events: auto; cursor: pointer;
+}
+.osym .counter { display: block; animation: spin-rev 300s linear infinite; }
+.osym .glyph {
+  display: block;
+  font-size: clamp(1.3em, 2.6vw, 2.2em);
+  line-height: 1;
+  color: rgba(90, 78, 62, 0.4);
+  transition: color 4s ease, transform 4s ease, text-shadow 4s ease;
+  position: relative;
+  text-align: center;
+}
+.osym .sym-word {
+  position: absolute; top: 112%; left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.3em;
+  font-variant: small-caps; letter-spacing: 0.24em;
+  white-space: nowrap;
+  color: var(--gold);
+  opacity: 0;
+  transition: opacity 2.5s ease;
+}
+.osym.active .glyph {
+  color: var(--gold);
+  transform: scale(1.45);
+  text-shadow: 0 0 18px rgba(217,180,106,0.55);
+}
+.osym.active .sym-word { opacity: 0.95; }
+
+.world[data-phase="3"] .osym .glyph,
+.world[data-phase="4"] .osym .glyph { color: rgba(196,184,166,0.3); }
+.world[data-phase="3"] .osym.active .glyph,
+.world[data-phase="4"] .osym.active .glyph { color: var(--gold-bright); }
+
+/* ═══ DIVINE RAYS — light before form (○), and light remembered (○ return) ═══ */
+.rays {
+  position: absolute; z-index: 4;
+  left: 50%; top: 50%;
+  width: 170vmax; height: 170vmax;
+  margin: -85vmax 0 0 -85vmax;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 250, 238, 0.35) 0deg 5deg,
+    transparent 5deg 16deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.35) 35%, transparent 68%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.35) 35%, transparent 68%);
+  animation: spin 180s linear infinite;
+  opacity: 0;
+  transition: opacity 6s ease;
+}
+.world[data-phase="0"] .rays { opacity: 0.8; }
+.world[data-phase="5"] .rays {
+  opacity: 0.9;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(217, 180, 106, 0.32) 0deg 5deg,
+    transparent 5deg 16deg
+  );
+}
+
+/* ═══ CENTER — the book ═══ */
+.center-column {
+  display: flex; flex-direction: column; align-items: center;
+  z-index: 10; position: relative;
+  transition: transform 6s ease, filter 6s ease;
+}
+
+/* ▲ Becoming — the whole scene lifts, something waking */
+.world[data-phase="2"] .center-column { transform: translateY(-2.2vh); }
+
+/* ▼ The Fall — gravity wins, light leaves */
+.world[data-phase="3"] .center-column {
+  transform: translateY(3vh);
+  filter: brightness(0.72) saturate(0.85);
+}
+
+/* ■ Holding — return to dead center, dim, and utterly still */
+.world[data-phase="4"] .center-column { transform: translateY(0); filter: brightness(0.85); }
+
+.book-wrap {
+  --cover-width: min(30vw, 460px);
+  position: relative;
+  width: var(--cover-width);
+  isolation: isolate;
+  animation: breathe 9s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-0.5vh) scale(1.008); }
+}
+
+/* ○ Being & ○ Return — a heartbeat before birth: deep, slow, unmistakable */
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.035); }
+  28% { transform: scale(1.005); }
+  42% { transform: scale(1.045); }
+  60% { transform: scale(1); }
+}
+.world[data-phase="0"] .book-wrap,
+.world[data-phase="5"] .book-wrap { animation: heartbeat 5.5s ease-in-out infinite; }
+
+/* ○ Return — the same pulse, but haloed: the same but changed */
+.world[data-phase="5"] .book-cover {
+  filter:
+    drop-shadow(0 0 30px rgba(217,180,106,0.45))
+    drop-shadow(16px 26px 22px rgba(42, 37, 32, 0.20));
+}
+
+/* ■ HOLDING — absolute zero. Every wheel stops. The stillness IS the effect. */
+.world[data-phase="4"] .book-wrap,
+.world[data-phase="4"] .orbit,
+.world[data-phase="4"] .osym .counter,
+.world[data-phase="4"] .ring-inner,
+.world[data-phase="4"] .rays,
+.world[data-phase="4"] .voice,
+.world[data-phase="4"] .voice-ch,
+.world[data-phase="4"] .ground-glow::after {
+  animation-play-state: paused !important;
+}
+
+/* ● FULLNESS — ink dropping into water, color filling from center outward */
+.ink {
+  position: absolute; z-index: 3;
+  left: var(--ink-x, 50%); top: var(--ink-y, 50%);
+  width: 160vmax; height: 160vmax;
+  margin: -80vmax 0 0 -80vmax;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle,
+    var(--ink-c, rgba(122, 96, 52, 0.5)) 0%,
+    var(--ink-c2, rgba(122, 96, 52, 0.22)) 38%,
+    transparent 68%);
+  mix-blend-mode: multiply;
+  animation: ink-spread var(--ink-dur, 11s) cubic-bezier(0.16, 0.6, 0.35, 1) forwards;
+}
+@keyframes ink-spread {
+  0%   { transform: scale(0.02); opacity: 0; }
+  6%   { opacity: 1; }
+  70%  { opacity: 0.85; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+/* aura behind the book — the light at the top of the staircase */
+.book-wrap::before {
+  content: "";
+  position: absolute; z-index: -2;
+  inset: -18%;
+  background: radial-gradient(ellipse at 50% 45%, rgba(217,180,106,0.55), transparent 65%);
+  opacity: 0;
+  transition: opacity 5s ease;
+  filter: blur(6px);
+}
+.world[data-phase="3"] .book-wrap::before { opacity: 0.5; }
+.world[data-phase="4"] .book-wrap::before { opacity: 0.9; }
+
+.book-cover {
+  display: block; width: 100%; height: auto;
+  transform: perspective(1400px)
+    rotateY(calc(-4deg + var(--mx, 0) * 5deg))
+    rotateX(calc(var(--my, 0) * -4deg));
+  transform-origin: center center;
+  filter:
+    drop-shadow(16px 26px 22px rgba(42, 37, 32, 0.20))
+    drop-shadow(3px 8px 7px rgba(42, 37, 32, 0.10));
+  transition: filter 5s ease;
+  will-change: transform;
+}
+
+/* light sheen gliding across the cover with the visitor's hand */
+.sheen {
+  position: absolute; inset: 0 2.2% 0 0; z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    calc(105deg + var(--mx, 0) * 30deg),
+    transparent 30%,
+    rgba(255, 250, 238, 0.16) calc(48% + var(--mx, 0) * 18%),
+    transparent 66%
+  );
+  mix-blend-mode: soft-light;
+  transform: perspective(1400px)
+    rotateY(calc(-4deg + var(--mx, 0) * 5deg))
+    rotateX(calc(var(--my, 0) * -4deg));
+}
+.world[data-phase="3"] .book-cover,
+.world[data-phase="4"] .book-cover {
+  filter:
+    drop-shadow(0 0 34px rgba(176,141,63,0.28))
+    drop-shadow(16px 26px 24px rgba(0, 0, 0, 0.55));
+}
+
+/* page block */
+.book-wrap::after {
+  content: "";
+  position: absolute; z-index: -1;
+  inset: 1.2% -1.7% 1.4% auto;
+  width: 2.2%;
+  background: repeating-linear-gradient(to bottom, #d8cfbd 0 1px, #f7f1e5 1px 3px);
+  transform: skewY(-1deg);
+  border-radius: 0 2px 2px 0;
+}
+
+/* ═══ LINKS ═══ */
+.book-links { display: flex; gap: 1.5em; margin-top: clamp(1.2em, 2.4vh, 2.2em); }
+.book-link {
+  font-size: clamp(0.65em, 1vw, 0.8em);
+  font-variant: small-caps; letter-spacing: 0.22em;
+  color: var(--muted); text-decoration: none;
+  padding: 0.65em 2.2em;
+  border: 1px solid rgba(176,141,63,0.45);
+  background: rgba(250,248,244,0.7);
+  transition: all 0.5s ease;
+}
+.book-link:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 16px rgba(217,180,106,0.25);
+}
+.world[data-phase="3"] .book-link,
+.world[data-phase="4"] .book-link {
+  color: var(--gold-bright);
+  border-color: rgba(217,180,106,0.5);
+  background: rgba(20,17,13,0.45);
+}
+
+/* ═══ VOICES ═══ */
+.voice-zone {
+  position: absolute; top: 0; bottom: 0; z-index: 6;
+  pointer-events: none; overflow: hidden;
+}
+.voice-zone-left { left: 0; width: 29vw; }
+.voice-zone-right { right: 0; width: 29vw; }
+
+.voice {
+  position: absolute;
+  font-style: italic; line-height: 1.7;
+  opacity: 0; filter: blur(5px);
+  transition: opacity 2.8s ease-in-out, filter 2.8s ease-in-out;
+  pointer-events: none;
+  animation: dream-drift 14s ease-in-out infinite;
+}
+.voice.ocean { color: var(--muted); }
+.voice.wave { color: var(--quiet); }
+.world[data-phase="2"] .voice.ocean { color: #3a332b; }
+.world[data-phase="2"] .voice.wave { color: #4a4238; }
+.world[data-phase="3"] .voice.ocean,
+.world[data-phase="4"] .voice.ocean { color: var(--gold-bright); text-shadow: 0 0 12px rgba(217,180,106,0.3); }
+.world[data-phase="3"] .voice.wave,
+.world[data-phase="4"] .voice.wave { color: #9a8a70; }
+
+.voice.visible { opacity: 1; filter: blur(0); }
+
+.voice.sz-1 { font-size: clamp(0.8em, 1.3vw, 1em); max-width: 21vw; }
+.voice.sz-2 { font-size: clamp(1em, 1.8vw, 1.3em); max-width: 23vw; }
+.voice.sz-3 { font-size: clamp(1.2em, 2.3vw, 1.7em); max-width: 25vw; }
+.voice.sz-4 { font-size: clamp(1.5em, 3vw, 2.2em); max-width: 27vw; font-weight: 300; }
+.voice.sz-5 { font-size: clamp(1.8em, 3.5vw, 2.8em); max-width: 27vw; font-weight: 300; letter-spacing: 0.03em; }
+
+.voice-zone-left .voice { text-align: right; right: 8%; }
+.voice-zone-right .voice { text-align: left; left: 8%; }
+
+.voice-word { display: inline-block; white-space: nowrap; }
+.voice-ch {
+  display: inline-block;
+  animation: dream-wave var(--wave-dur, 6.5s) linear infinite;
+  animation-delay: calc(var(--i) * var(--wave-stagger, 0.04s) * -1);
+}
+@keyframes dream-wave {
+  0% { transform: translateY(0); }
+  25% { transform: translateY(-0.08em); }
+  50% { transform: translateY(0); }
+  75% { transform: translateY(0.08em); }
+  100% { transform: translateY(0); }
+}
+@keyframes dream-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  40% { transform: translate3d(7px, -5px, 0); }
+  70% { transform: translate3d(-4px, 3px, 0); }
+}
+
+/* ═══ PHASE EFFECTS — each symbol breathes its own weather ═══ */
+
+/* ○ BEING — one undivided ring, expanding from the center of everything */
+.ripple {
+  position: absolute; z-index: 5;
+  left: 50%; top: 50%;
+  border-radius: 50%;
+  border: 1px solid var(--ripple-c, rgba(90,78,62,0.35));
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: ripple-out var(--ripple-dur, 12s) ease-out forwards;
+}
+@keyframes ripple-out {
+  0%   { width: 4vmin; height: 4vmin; opacity: 0; }
+  10%  { opacity: var(--ripple-o, 0.5); }
+  100% { width: 160vmax; height: 160vmax; opacity: 0; }
+}
+
+/* ● FULLNESS — orbs that swell past their own edges, the overflowing */
+.bloom {
+  position: absolute; z-index: 5;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--bloom-c, rgba(90,78,62,0.28)) 0%, transparent 70%);
+  animation: bloom-swell var(--bloom-dur, 10s) ease-in-out forwards;
+  filter: blur(2px);
+}
+@keyframes bloom-swell {
+  0%   { transform: scale(0.2); opacity: 0; }
+  35%  { opacity: var(--bloom-o, 0.6); transform: scale(0.85); }
+  70%  { opacity: var(--bloom-o, 0.6); transform: scale(1.15); }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* ▲ BECOMING — forms crystallize out of nothing and take their place */
+.shard {
+  position: absolute; z-index: 5;
+  pointer-events: none;
+  color: rgba(90,78,62,0.5);
+  animation: shard-form var(--shard-dur, 9s) ease-in-out forwards;
+  filter: blur(6px);
+  line-height: 1;
+}
+@keyframes shard-form {
+  0%   { opacity: 0; filter: blur(10px); transform: translateY(3vh) scale(0.7) rotate(var(--shard-rot, 0deg)); }
+  30%  { opacity: var(--shard-o, 0.55); filter: blur(0px); transform: translateY(0) scale(1) rotate(0deg); }
+  75%  { opacity: var(--shard-o, 0.55); filter: blur(0px); transform: translateY(-1vh) scale(1) rotate(0deg); }
+  100% { opacity: 0; filter: blur(4px); transform: translateY(-3vh) scale(1.05) rotate(0deg); }
+}
+
+/* ▼ THE FALL — gold ash sinking, and the world narrowing around the dream */
+.ash {
+  position: absolute; z-index: 7;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  box-shadow: 0 0 6px 1px rgba(217,180,106,0.5);
+  pointer-events: none;
+  top: -10px;
+  opacity: 0;
+  animation: fall var(--fall-dur, 14s) ease-in forwards;
+}
+@keyframes fall {
+  0%   { transform: translateY(0) translateX(0); opacity: 0; }
+  8%   { opacity: var(--mote-o, 0.6); }
+  85%  { opacity: var(--mote-o, 0.6); }
+  100% { transform: translateY(calc(100vh + 20px)) translateX(var(--sway, 20px)); opacity: 0; }
+}
+.vignette {
+  position: absolute; inset: 0; z-index: 8;
+  pointer-events: none;
+  background: radial-gradient(ellipse 70% 65% at 50% 50%, transparent 45%, rgba(10,8,6,0.85) 100%);
+  opacity: 0;
+  transition: opacity 6s ease;
+}
+.world[data-phase="3"] .vignette { opacity: 0.8; }
+.world[data-phase="4"] .vignette { opacity: 0.45; }
+
+/* ■ HOLDING — the ground that never left, glowing steady at the bottom */
+.ground-glow {
+  position: absolute; z-index: 6;
+  left: 0; right: 0; bottom: 0;
+  height: 22vh;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(176,141,63,0.35), transparent);
+  opacity: 0;
+  transition: opacity 6s ease;
+}
+.ground-glow::after {
+  content: "";
+  position: absolute; left: 8vw; right: 8vw; bottom: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold-bright), transparent);
+  box-shadow: 0 0 18px 2px rgba(217,180,106,0.5);
+  animation: ground-breathe 7s ease-in-out infinite;
+}
+@keyframes ground-breathe {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+.world[data-phase="4"] .ground-glow { opacity: 1; }
+
+/* ○ RETURN — everything rises, carried; memories of every phase drift home */
+.mote {
+  position: absolute; z-index: 7;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  box-shadow: 0 0 6px 1px rgba(217,180,106,0.6);
+  pointer-events: none;
+  bottom: -10px;
+  opacity: 0;
+  animation: rise var(--rise-dur, 12s) linear forwards;
+}
+@keyframes rise {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  8% { opacity: var(--mote-o, 0.7); }
+  85% { opacity: var(--mote-o, 0.7); }
+  100% { transform: translateY(calc(-100vh - 20px)) translateX(var(--sway, 20px)); opacity: 0; }
+}
+.memory {
+  position: absolute; z-index: 7;
+  pointer-events: none;
+  color: var(--gold);
+  bottom: -30px;
+  opacity: 0;
+  line-height: 1;
+  animation: memory-rise var(--mem-dur, 16s) ease-out forwards;
+}
+@keyframes memory-rise {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+  12%  { opacity: var(--mem-o, 0.5); }
+  80%  { opacity: var(--mem-o, 0.5); }
+  100% { transform: translateY(calc(-105vh)) rotate(var(--mem-rot, 8deg)); opacity: 0; }
+}
+
+/* ═══ BOTTOM ═══ */
+.bottom-bar {
+  position: absolute; bottom: 3vh; left: 50%;
+  transform: translateX(-50%); z-index: 20;
+}
+.bottom-invitation {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(0.75em, 1.1vw, 0.9em);
+  font-style: italic; color: var(--quiet);
+  letter-spacing: 0.03em; cursor: pointer;
+  border: none; background: none;
+  transition: color 0.5s ease, text-shadow 0.5s ease;
+}
+.bottom-invitation:hover { color: var(--gold); text-shadow: 0 0 10px rgba(217,180,106,0.35); }
+
+/* ═══ OVERLAY ═══ */
+.overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background:
+    radial-gradient(ellipse 55% 50% at 50% 45%, rgba(176,141,63,0.12), transparent 70%),
+    var(--deep);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+
+.overlay::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: url('symbol.png') center / cover no-repeat;
+  opacity: 0.05;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.overlay-close {
+  position: absolute; top: 1.5em; right: 2em;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.5em; color: var(--quiet);
+  background: none; border: none; cursor: pointer;
+  transition: color 0.3s;
+}
+.overlay-close:hover { color: var(--gold-bright); }
+
+.overlay-ring {
+  width: 74px; height: 74px; border-radius: 50%;
+  border: 1px solid rgba(217,180,106,0.4);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 2em;
+  animation: spin 60s linear infinite;
+}
+.overlay-ring span {
+  font-size: 1.3em; color: var(--gold-bright);
+  animation: spin-rev 60s linear infinite;
+}
+
+.overlay-text {
+  font-size: clamp(1.3em, 2.5vw, 1.8em);
+  font-style: italic; color: var(--gold-bright);
+  margin-bottom: 0.5em; letter-spacing: 0.03em;
+  text-shadow: 0 0 20px rgba(217,180,106,0.25);
+}
+.overlay-sub {
+  font-size: clamp(0.8em, 1.2vw, 0.95em);
+  color: var(--quiet); margin-bottom: 3em;
+}
+.overlay-input {
+  width: min(320px, 80vw); padding: 1em 1.5em;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1em; color: var(--cream);
+  background: transparent; border: 1px solid rgba(138,126,110,0.6);
+  outline: none; text-align: center;
+  letter-spacing: 0.05em; margin-bottom: 1.2em;
+  transition: border-color 0.4s, box-shadow 0.4s;
+}
+.overlay-input::placeholder { color: var(--quiet); font-style: italic; }
+.overlay-input:focus { border-color: var(--gold); box-shadow: 0 0 18px rgba(176,141,63,0.2); }
+
+.overlay-submit {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.85em; font-variant: small-caps;
+  letter-spacing: 0.25em; color: var(--gold-bright);
+  background: transparent; border: 1px solid rgba(176,141,63,0.5);
+  padding: 0.8em 3em; cursor: pointer;
+  transition: all 0.4s ease;
+}
+.overlay-submit:hover {
+  color: var(--cream); border-color: var(--gold-bright);
+  box-shadow: 0 0 22px rgba(217,180,106,0.3);
+}
+.overlay-symbols {
+  position: absolute; bottom: 2.6em;
+  font-size: 1em; letter-spacing: 0.6em;
+  color: var(--gold); opacity: 0.35;
+}
+
+/* ═══ PARALLAX — deep layers drift against the visitor's hand ═══ */
+.ring { transform: translate(calc(var(--mx, 0) * -14px), calc(var(--my, 0) * -10px)); }
+.veins { transform: translate(calc(var(--mx, 0) * -8px), calc(var(--my, 0) * -6px)); }
+
+/* ═══ PHASE TURN — a breath released at every threshold ═══ */
+.phase-pulse {
+  position: absolute; inset: 0; z-index: 30;
+  pointer-events: none;
+  background: radial-gradient(ellipse 55% 50% at 50% 50%, rgba(255, 250, 238, 0.28), transparent 70%);
+  animation: pulse-out 2.2s ease-out forwards;
+}
+@keyframes pulse-out {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ═══ OVERTURE — the arrival ═══ */
+.overture {
+  position: fixed; inset: 0; z-index: 300;
+  background: #0b0906;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: opacity 3.5s ease;
+}
+.overture.fading { opacity: 0; pointer-events: none; }
+.overture-glyph {
+  font-size: clamp(3em, 8vw, 6em);
+  color: rgba(217, 180, 106, 0.0);
+  line-height: 1;
+  animation: overture-heart 5.5s ease-in-out infinite;
+  transition: color 3s ease, text-shadow 3s ease;
+}
+.overture.lit .overture-glyph {
+  color: rgba(217, 180, 106, 0.85);
+  text-shadow: 0 0 40px rgba(217, 180, 106, 0.4);
+}
+@keyframes overture-heart {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.06); }
+  28% { transform: scale(1.01); }
+  42% { transform: scale(1.08); }
+  60% { transform: scale(1); }
+}
+.overture-line {
+  margin-top: 2.5em;
+  font-style: italic;
+  font-size: clamp(1.1em, 2.2vw, 1.6em);
+  letter-spacing: 0.04em;
+  color: var(--ornament);
+  opacity: 0;
+  filter: blur(6px);
+  transition: opacity 3s ease, filter 3s ease;
+  text-align: center;
+  padding: 0 1em;
+}
+.overture-line.on { opacity: 0.9; filter: blur(0); }
+.overture-skip {
+  position: absolute; bottom: 3vh;
+  font-size: 0.75em; font-variant: small-caps;
+  letter-spacing: 0.3em; color: rgba(138, 126, 110, 0.5);
+  opacity: 0; transition: opacity 2s ease;
+}
+.overture.lit .overture-skip { opacity: 1; }
+
+/* ═══ SOUND ═══ */
+.sound-toggle {
+  position: absolute; bottom: 3vh; left: 3vw; z-index: 20;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(0.7em, 1vw, 0.85em);
+  font-variant: small-caps; letter-spacing: 0.25em;
+  color: var(--quiet);
+  background: none; border: none; cursor: pointer;
+  transition: color 0.5s ease, text-shadow 0.5s ease;
+}
+.sound-toggle:hover { color: var(--gold); }
+.sound-toggle.on { color: var(--gold); text-shadow: 0 0 10px rgba(217,180,106,0.35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .voice, .voice-ch, .book-wrap, .orbit, .osym .counter,
+  .ring-inner, .overlay-ring, .overlay-ring span,
+  .mote, .ash, .ripple, .bloom, .shard, .memory, .ink, .rays, .ground-glow::after { animation: none !important; }
+  .voice { filter: none; }
+}
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 768px) {
+  :root { --ring-r: min(40vh, 42vw); }
+  .voice-zone-left, .voice-zone-right { width: 24vw; }
+  .voice.sz-4, .voice.sz-5 { font-size: clamp(1.2em, 2.5vw, 1.6em); }
+  .book-wrap { --cover-width: min(52vw, 460px); }
+}
+@media (max-width: 500px) {
+  .voice-zone-left, .voice-zone-right { display: none; }
+  .book-wrap { --cover-width: min(70vw, 460px); }
+  :root { --ring-r: 44vw; }
+}
+@media (max-height: 800px) {
+  .book-wrap { --cover-width: min(32vw, 420px); }
+}
+</style>
+</head>
+<body>
+
+<div class="world" id="world" data-phase="0">
+
+  <div class="wash"></div>
+  <div class="ember"></div>
+  <div class="vignette"></div>
+  <div class="ground-glow"></div>
+  <div class="rays"></div>
+
+  <!-- KINTSUGI VEINS -->
+  <svg class="veins" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <filter id="veinGlow" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="2.2" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+    <path d="M -20 640 C 120 600, 190 660, 300 610 C 380 575, 400 640, 470 680 C 520 710, 560 780, 610 920"/>
+    <path d="M 300 610 C 330 540, 290 470, 340 400 C 380 345, 350 260, 390 180"/>
+    <path d="M 1460 520 C 1340 560, 1290 500, 1180 545 C 1100 578, 1070 520, 1010 560 C 960 595, 940 680, 950 920"/>
+    <path d="M 1180 545 C 1160 460, 1210 400, 1180 320 C 1155 255, 1190 170, 1160 90"/>
+    <path d="M 200 -20 C 230 80, 180 140, 220 230 C 255 305, 200 350, 230 430"/>
+    <path d="M 1270 -20 C 1240 70, 1290 150, 1250 230 C 1220 290, 1260 340, 1240 400"/>
+    <path d="M 610 920 C 640 830, 700 810, 720 740"/>
+    <path d="M 470 680 C 430 750, 460 820, 420 920"/>
+  </svg>
+
+  <!-- THE GREAT RING -->
+  <div class="ring"></div>
+  <div class="ring-inner"></div>
+
+  <!-- THE ORBIT: six symbols, one revolution -->
+  <div class="orbit" id="orbit"></div>
+
+  <!-- VOICE ZONES -->
+  <div class="voice-zone voice-zone-left" id="zoneLeft"></div>
+  <div class="voice-zone voice-zone-right" id="zoneRight"></div>
+
+  <!-- CENTER -->
+  <div class="center-column">
+    <div class="book-wrap">
+      <img class="book-cover" src="Cover.png" alt="The Machine Beneath by J.K. Moreno"/>
+      <div class="sheen"></div>
+    </div>
+    <div class="book-links">
+      <a href="#" class="book-link">Read</a>
+      <a href="#" class="book-link">Listen</a>
+    </div>
+  </div>
+</div>
+
+<!-- OVERTURE -->
+<div class="overture" id="overture">
+  <div class="overture-glyph">○</div>
+  <p class="overture-line" id="overtureLine">There is a machine beneath your life.</p>
+  <p class="overture-skip">enter</p>
+</div>
+
+<!-- SOUND -->
+<button class="sound-toggle" id="soundToggle" aria-pressed="false">sound</button>
+
+<!-- BOTTOM -->
+<div class="bottom-bar">
+  <button class="bottom-invitation" id="openOverlay">If you want to hear the wave sing.</button>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay">
+  <button class="overlay-close" id="closeOverlay">✕</button>
+  <div class="overlay-ring"><span>○</span></div>
+  <p class="overlay-text">If you want to hear the wave sing.</p>
+  <p class="overlay-sub">The songs are coming. Leave your name and the wave will find you.</p>
+  <input type="email" class="overlay-input" placeholder="your email" aria-label="Email"/>
+  <button class="overlay-submit">Enter</button>
+  <p class="overlay-symbols">○ ● ▲ ▼ ■ ○</p>
+</div>
+
+<script>
+const oceanLines = [
+  "I am what you are before you put your name on in the morning.",
+  "The machine is not cruel. It is not kind.",
+  "There is a machine beneath your life.",
+  "You are inside it right now.",
+  "Joy is not the opposite of suffering but the ground suffering rests on.",
+  "The ground was never gone.",
+  "The cup is warm.",
+  "The seeing lasts less than a second.",
+  "Go live. The dream is beautiful.",
+  "I am the unchanging in which all change dances.",
+  "The crumbling is the ocean too.",
+  "I am jealous of waves that do not know they are water.",
+  "The having buries the being.",
+  "It was running before you were born.",
+  "This is not something you can think your way out of.",
+];
+
+const waveLines = [
+  "I am real, I am real, I am real, I am here.",
+  "Tell me why I have to keep saying it.",
+  "I have fallen through every floor I built to stand on.",
+  "And something holds.",
+  "I have a scar below my left knee.",
+  "I have a body — see?",
+  "Tell me why my hands are shaking when I say it.",
+  "I have always been the one behind my eyes.",
+  "I have opinions about rain.",
+  "I have run this loop for years.",
+  "I have a mother's voice inside my chest.",
+];
+
+const PHASES = [
+  { sym: '○', word: 'being' },
+  { sym: '●', word: 'fullness' },
+  { sym: '▲', word: 'becoming' },
+  { sym: '▼', word: 'the fall' },
+  { sym: '■', word: 'holding' },
+  { sym: '○', word: 'return' },
+];
+
+const world = document.getElementById('world');
+const zoneLeft = document.getElementById('zoneLeft');
+const zoneRight = document.getElementById('zoneRight');
+const orbit = document.getElementById('orbit');
+let currentPhase = 0;
+let activeVoices = { left: [], right: [] };
+let phaseTimer = null;
+
+/* Build the orbit: six symbols placed 60° apart on the great ring.
+   Parent spins forward; .counter spins backward so glyphs stay upright. */
+const orbitSyms = PHASES.map((p, i) => {
+  const angle = i * 60 - 90; // start at top
+  const sym = document.createElement('div');
+  sym.className = 'osym' + (i === 0 ? ' active' : '');
+  sym.dataset.phase = i;
+  sym.style.transform = `rotate(${angle + 90}deg) translateY(calc(var(--ring-r) * -1))`;
+  const counter = document.createElement('span');
+  counter.className = 'counter';
+  const glyph = document.createElement('span');
+  glyph.className = 'glyph';
+  glyph.style.transform = `rotate(${-(angle + 90)}deg)`;
+  glyph.textContent = p.sym;
+  const word = document.createElement('span');
+  word.className = 'sym-word';
+  word.textContent = p.word;
+  glyph.appendChild(word);
+  counter.appendChild(glyph);
+  sym.appendChild(counter);
+  sym.addEventListener('click', () => setPhase(i, true));
+  orbit.appendChild(sym);
+  return sym;
+});
+
+function setPhase(n, manual) {
+  currentPhase = n % 6;
+  world.setAttribute('data-phase', currentPhase);
+  orbitSyms.forEach((s, i) => s.classList.toggle('active', i === currentPhase));
+  // a breath released at the threshold
+  const pulse = document.createElement('div');
+  pulse.className = 'phase-pulse';
+  world.appendChild(pulse);
+  setTimeout(() => pulse.remove(), 2400);
+  audioPhase(currentPhase);
+  if (manual) scheduleNextPhase(); // clicking resets the clock
+}
+
+function scheduleNextPhase() {
+  clearTimeout(phaseTimer);
+  phaseTimer = setTimeout(() => {
+    setPhase(currentPhase + 1);
+    scheduleNextPhase();
+  }, 11000 + Math.random() * 5000);
+}
+
+/* ═══ VOICES ═══ */
+function spawnVoice() {
+  if (currentPhase === 4) return; // holding: even the voices go quiet
+  const side = Math.random() > 0.5 ? 'left' : 'right';
+  if (activeVoices[side].length >= 2) return;
+
+  const zone = side === 'left' ? zoneLeft : zoneRight;
+  const isOcean = Math.random() > 0.4;
+  const lines = isOcean ? oceanLines : waveLines;
+  const line = lines[Math.floor(Math.random() * lines.length)];
+
+  const el = document.createElement('div');
+  const sizes = ['sz-1', 'sz-2', 'sz-3', 'sz-4', 'sz-5'];
+  const weights = [0.08, 0.17, 0.35, 0.25, 0.15];
+  let r = Math.random(), c = 0, sz = sizes[2];
+  for (let i = 0; i < weights.length; i++) {
+    c += weights[i];
+    if (r <= c) { sz = sizes[i]; break; }
+  }
+
+  el.className = 'voice ' + (isOcean ? 'ocean' : 'wave') + ' ' + sz;
+  const waveDur = (isOcean ? 6.8 : 6.2) + Math.random() * 0.8;
+  const stagger = (waveDur * 0.28) / Math.max(line.length, 8);
+  el.style.setProperty('--wave-dur', waveDur + 's');
+  el.style.setProperty('--wave-stagger', stagger + 's');
+  let i = 0;
+  line.split(/(\s+)/).forEach(token => {
+    if (/^\s+$/.test(token)) {
+      el.appendChild(document.createTextNode(token));
+      i += token.length;
+      return;
+    }
+    const word = document.createElement('span');
+    word.className = 'voice-word';
+    for (const ch of token) {
+      const span = document.createElement('span');
+      span.className = 'voice-ch';
+      span.style.setProperty('--i', i++);
+      span.textContent = ch;
+      word.appendChild(span);
+    }
+    el.appendChild(word);
+  });
+
+  const vh = window.innerHeight;
+  const topPad = vh * 0.1;
+  const bottomPad = vh * 0.15;
+  const y = topPad + Math.random() * (vh - topPad - bottomPad - 60);
+  el.style.top = y + 'px';
+
+  zone.appendChild(el);
+  activeVoices[side].push(el);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => { el.classList.add('visible'); });
+  });
+
+  const dur = 5000 + Math.random() * 5000;
+  setTimeout(() => {
+    el.classList.remove('visible');
+    setTimeout(() => {
+      el.remove();
+      activeVoices[side] = activeVoices[side].filter(v => v !== el);
+    }, 2500);
+  }, dur);
+}
+
+/* ═══ PHASE WEATHER — each symbol's meaning made visible ═══ */
+function spawnEphemeral(el, lifeMs) {
+  world.appendChild(el);
+  setTimeout(() => el.remove(), lifeMs);
+}
+
+/* ○ Being — rings expanding from center like a heartbeat's echo, plus the rays */
+function fxBeing() {
+  const dur = 9 + Math.random() * 3;
+  for (let k = 0; k < 2; k++) {
+    setTimeout(() => {
+      const r = document.createElement('div');
+      r.className = 'ripple';
+      r.style.setProperty('--ripple-dur', dur + 's');
+      r.style.setProperty('--ripple-o', (0.55 + Math.random() * 0.25).toFixed(2));
+      r.style.setProperty('--ripple-c', 'rgba(122, 106, 82, 0.6)');
+      spawnEphemeral(r, dur * 1000 + 500);
+    }, k * 900);
+  }
+}
+
+/* ● Fullness — ink dropping into water: color spreads from a point outward */
+const INKS = [
+  ['rgba(122, 96, 52, 0.55)', 'rgba(122, 96, 52, 0.24)'],   // umber
+  ['rgba(94, 78, 46, 0.5)',   'rgba(94, 78, 46, 0.2)'],     // walnut
+  ['rgba(140, 108, 54, 0.5)', 'rgba(140, 108, 54, 0.22)'],  // old gold
+  ['rgba(74, 66, 56, 0.5)',   'rgba(74, 66, 56, 0.2)'],     // ink-stone
+];
+function fxFullness() {
+  const d = document.createElement('div');
+  d.className = 'ink';
+  const c = INKS[Math.floor(Math.random() * INKS.length)];
+  d.style.setProperty('--ink-c', c[0]);
+  d.style.setProperty('--ink-c2', c[1]);
+  d.style.setProperty('--ink-x', (30 + Math.random() * 40) + 'vw');
+  d.style.setProperty('--ink-y', (25 + Math.random() * 50) + 'vh');
+  const dur = 9 + Math.random() * 5;
+  d.style.setProperty('--ink-dur', dur + 's');
+  spawnEphemeral(d, dur * 1000 + 500);
+  // and small blooms riding the spread
+  const b = document.createElement('div');
+  b.className = 'bloom';
+  const size = 10 + Math.random() * 18;
+  b.style.width = size + 'vmin';
+  b.style.height = size + 'vmin';
+  b.style.left = (Math.random() * 85) + 'vw';
+  b.style.top = (Math.random() * 80) + 'vh';
+  const bdur = 7 + Math.random() * 5;
+  b.style.setProperty('--bloom-dur', bdur + 's');
+  b.style.setProperty('--bloom-o', (0.4 + Math.random() * 0.3).toFixed(2));
+  spawnEphemeral(b, bdur * 1000 + 500);
+}
+
+/* ▲ Becoming — forms crystallize out of the blur and take their place */
+function fxBecoming() {
+  const s = document.createElement('div');
+  s.className = 'shard';
+  const glyphs = ['△', '▲', '□', '○', '◇'];
+  s.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+  s.style.fontSize = (1.2 + Math.random() * 2.4) + 'em';
+  // keep to the margins so the book stays clear
+  const leftSide = Math.random() > 0.5;
+  s.style.left = leftSide ? (3 + Math.random() * 22) + 'vw' : (72 + Math.random() * 22) + 'vw';
+  s.style.top = (8 + Math.random() * 75) + 'vh';
+  const dur = 8 + Math.random() * 5;
+  s.style.setProperty('--shard-dur', dur + 's');
+  s.style.setProperty('--shard-o', (0.3 + Math.random() * 0.3).toFixed(2));
+  s.style.setProperty('--shard-rot', (Math.random() * 40 - 20).toFixed(0) + 'deg');
+  spawnEphemeral(s, dur * 1000 + 500);
+}
+
+/* ▼ The Fall — gold ash sinking slowly through the narrowing dream */
+function fxFall() {
+  const a = document.createElement('div');
+  a.className = 'ash';
+  a.style.left = (Math.random() * 96) + 'vw';
+  const dur = 10 + Math.random() * 10;
+  a.style.setProperty('--fall-dur', dur + 's');
+  a.style.setProperty('--sway', (Math.random() * 90 - 45) + 'px');
+  a.style.setProperty('--mote-o', (0.25 + Math.random() * 0.45).toFixed(2));
+  const size = 1.5 + Math.random() * 2.5;
+  a.style.width = size + 'px';
+  a.style.height = size + 'px';
+  spawnEphemeral(a, dur * 1000 + 500);
+}
+
+/* ■ Holding — absolute zero. Nothing spawns. The stillness IS the effect. */
+function fxHolding() {}
+
+/* ○ Return — the heartbeat's echo returns in gold, carrying everything */
+function fxReturnRipple() {
+  const r = document.createElement('div');
+  r.className = 'ripple';
+  const dur = 9 + Math.random() * 3;
+  r.style.setProperty('--ripple-dur', dur + 's');
+  r.style.setProperty('--ripple-o', '0.55');
+  r.style.setProperty('--ripple-c', 'rgba(191, 156, 92, 0.65)');
+  spawnEphemeral(r, dur * 1000 + 500);
+}
+function fxReturn() {
+  if (Math.random() > 0.82) { fxReturnRipple(); return; }
+  if (Math.random() > 0.6) {
+    const m = document.createElement('div');
+    m.className = 'memory';
+    const glyphs = ['○', '●', '▲', '▼', '■'];
+    m.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+    m.style.fontSize = (0.8 + Math.random() * 1.1) + 'em';
+    m.style.left = (5 + Math.random() * 90) + 'vw';
+    const dur = 14 + Math.random() * 8;
+    m.style.setProperty('--mem-dur', dur + 's');
+    m.style.setProperty('--mem-o', (0.25 + Math.random() * 0.3).toFixed(2));
+    m.style.setProperty('--mem-rot', (Math.random() * 30 - 15).toFixed(0) + 'deg');
+    spawnEphemeral(m, dur * 1000 + 500);
+  } else {
+    const m = document.createElement('div');
+    m.className = 'mote';
+    m.style.left = (5 + Math.random() * 90) + 'vw';
+    const dur = 9 + Math.random() * 9;
+    m.style.setProperty('--rise-dur', dur + 's');
+    m.style.setProperty('--sway', (Math.random() * 80 - 40) + 'px');
+    m.style.setProperty('--mote-o', (0.3 + Math.random() * 0.4).toFixed(2));
+    const size = 2 + Math.random() * 2.5;
+    m.style.width = size + 'px';
+    m.style.height = size + 'px';
+    spawnEphemeral(m, dur * 1000 + 500);
+  }
+}
+
+const PHASE_FX = [
+  { fn: fxBeing,    interval: [5000, 4000] },  // rare, vast, singular
+  { fn: fxFullness, interval: [1600, 1800] },  // abundant, swelling
+  { fn: fxBecoming, interval: [1400, 1600] },  // forms arriving
+  { fn: fxFall,     interval: [500, 700]   },  // steady sinking ash
+  { fn: fxHolding,  interval: [6000, 5000] },  // near-stillness
+  { fn: fxReturn,   interval: [700, 900]   },  // everything rising
+];
+
+function spawnPhaseFx() {
+  const fx = PHASE_FX[currentPhase];
+  if (fx) fx.fn();
+}
+
+/* ═══ THE VISITOR'S HAND — parallax, tilt, sheen ═══ */
+let targetMx = 0, targetMy = 0, curMx = 0, curMy = 0;
+window.addEventListener('mousemove', (e) => {
+  targetMx = (e.clientX / window.innerWidth) * 2 - 1;
+  targetMy = (e.clientY / window.innerHeight) * 2 - 1;
+});
+(function easeMouse() {
+  curMx += (targetMx - curMx) * 0.04;
+  curMy += (targetMy - curMy) * 0.04;
+  document.documentElement.style.setProperty('--mx', curMx.toFixed(4));
+  document.documentElement.style.setProperty('--my', curMy.toFixed(4));
+  requestAnimationFrame(easeMouse);
+})();
+
+/* ═══ SOUND — a living drone, generated, that dies in the holding ═══ */
+let audio = null;
+function buildAudio() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const master = ctx.createGain();
+  master.gain.value = 0;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 700;
+  filter.connect(master);
+  master.connect(ctx.destination);
+
+  // two low strings, barely detuned — the machine humming beneath
+  const oscs = [[55, 'sine', 0.5], [55.4, 'sine', 0.5], [110.3, 'triangle', 0.12], [164.8, 'sine', 0.06]]
+    .map(([f, type, g]) => {
+      const o = ctx.createOscillator();
+      o.type = type; o.frequency.value = f;
+      const og = ctx.createGain(); og.gain.value = g;
+      o.connect(og); og.connect(filter);
+      o.start();
+      return { o, og };
+    });
+
+  // slow shimmer on the high partial
+  const lfo = ctx.createOscillator();
+  lfo.frequency.value = 0.07;
+  const lfoGain = ctx.createGain();
+  lfoGain.gain.value = 0.04;
+  lfo.connect(lfoGain); lfoGain.connect(oscs[3].og.gain);
+  lfo.start();
+
+  return { ctx, master, filter, oscs, heartTimer: null };
+}
+
+function heartThump() {
+  if (!audio || audio.master.gain.value === 0) return;
+  const { ctx, filter } = audio;
+  const beat = (t, vol) => {
+    const o = ctx.createOscillator();
+    o.type = 'sine'; o.frequency.setValueAtTime(48, t);
+    o.frequency.exponentialRampToValueAtTime(34, t + 0.18);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    o.connect(g); g.connect(filter);
+    o.start(t); o.stop(t + 0.4);
+  };
+  const now = audio.ctx.currentTime + 0.05;
+  beat(now, 0.55);        // lub
+  beat(now + 0.42, 0.35); // dub
+}
+
+/* per-phase sound character */
+const AUDIO_PHASE = [
+  { cutoff: 900,  gain: 0.5, heart: true  },  // ○ being — open, breathing, heartbeat
+  { cutoff: 1400, gain: 0.6, heart: false },  // ● fullness — richer, brighter
+  { cutoff: 1900, gain: 0.55, heart: false }, // ▲ becoming — lifting, airier
+  { cutoff: 300,  gain: 0.45, heart: false }, // ▼ the fall — darkening, closing
+  { cutoff: 120,  gain: 0.0, heart: false },  // ■ holding — silence. absolute zero.
+  { cutoff: 1100, gain: 0.55, heart: true  }, // ○ return — open again, heartbeat in gold
+];
+
+let soundOn = false;
+function audioPhase(n) {
+  if (!audio || !soundOn) return;
+  const p = AUDIO_PHASE[n];
+  const t = audio.ctx.currentTime;
+  audio.filter.frequency.cancelScheduledValues(t);
+  audio.filter.frequency.setTargetAtTime(p.cutoff, t, 3.5);
+  audio.master.gain.cancelScheduledValues(t);
+  audio.master.gain.setTargetAtTime(p.gain * 0.28, t, n === 4 ? 2.5 : 4);
+  clearInterval(audio.heartTimer);
+  if (p.heart) {
+    heartThump();
+    audio.heartTimer = setInterval(heartThump, 5500); // matches the visual heartbeat
+  }
+}
+
+const soundToggle = document.getElementById('soundToggle');
+soundToggle.addEventListener('click', () => {
+  if (!audio) audio = buildAudio();
+  if (audio.ctx.state === 'suspended') audio.ctx.resume();
+  soundOn = !soundOn;
+  soundToggle.classList.toggle('on', soundOn);
+  soundToggle.setAttribute('aria-pressed', String(soundOn));
+  if (soundOn) {
+    audioPhase(currentPhase);
+  } else {
+    const t = audio.ctx.currentTime;
+    audio.master.gain.setTargetAtTime(0, t, 1.2);
+    clearInterval(audio.heartTimer);
+  }
+});
+
+/* ═══ OVERTURE — the arrival ═══ */
+let entered = false;
+const overture = document.getElementById('overture');
+const overtureLine = document.getElementById('overtureLine');
+let overtureTimers = [];
+
+overtureTimers.push(setTimeout(() => overture.classList.add('lit'), 900));
+overtureTimers.push(setTimeout(() => overtureLine.classList.add('on'), 4200));
+overtureTimers.push(setTimeout(enterWorld, 9500));
+overture.addEventListener('click', enterWorld);
+
+function enterWorld() {
+  if (entered) return;
+  entered = true;
+  overtureTimers.forEach(clearTimeout);
+  overture.classList.add('fading');
+  setTimeout(() => overture.remove(), 3800);
+  startTimers();
+}
+
+/* ═══ TIMERS ═══ */
+function startTimers() {
+  setTimeout(spawnVoice, 2500);
+  (function scheduleVoice() {
+    setTimeout(() => { spawnVoice(); scheduleVoice(); }, 2500 + Math.random() * 3500);
+  })();
+
+  setTimeout(scheduleNextPhase, 8000);
+
+  (function scheduleFx() {
+    const fx = PHASE_FX[currentPhase] || { interval: [1500, 1500] };
+    setTimeout(() => { spawnPhaseFx(); scheduleFx(); },
+      fx.interval[0] + Math.random() * fx.interval[1]);
+  })();
+}
+
+/* ═══ OVERLAY ═══ */
+document.getElementById('openOverlay').addEventListener('click', () => {
+  document.getElementById('overlay').classList.add('open');
+});
+document.getElementById('closeOverlay').addEventListener('click', () => {
+  document.getElementById('overlay').classList.remove('open');
+});
+</script>
+
+</body>
+</html>

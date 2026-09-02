@@ -1,0 +1,272 @@
+/* The arc: oneness → fullness → form → fall → ground → return.
+   Scroll-driven behaviour for the merged page. Loaded after merge.css. */
+
+html {
+  /* how far the rip has opened: 0.55 on arrival, 1 after the first descent */
+  --rip: 0.3;
+  --band: calc(var(--tear-h) * var(--rip));
+  /* descent veils, written by arc.js from scroll position */
+  --veil-dark: 0;
+  --veil-warm: 0;
+  --spine: 0;
+  /* height of the torn edge where stone opens back into paper */
+  --rrip: clamp(150px, 20vw, 320px);
+}
+
+/* ═══ 1. THE RIP OPENS UNDER THE READER'S HAND ═══ */
+#bookStage {
+  -webkit-mask-size: 100% calc(100% - var(--band) + 1px), 100% var(--band);
+  mask-size: 100% calc(100% - var(--band) + 1px), 100% var(--band);
+}
+
+.tear-edge {
+  top: calc(100svh - var(--band));
+  height: var(--band);
+  /* embers under the paper breathe; something is alive down there */
+  animation: emberBreathe 11s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+@keyframes emberBreathe {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 0 rgba(214, 168, 84, 0)); }
+  50% { filter: brightness(1.55) drop-shadow(0 6px 22px rgba(214, 168, 84, 0.55)); }
+}
+
+/* Listen pressed: the embers under the paper flare and the paper's own cracks
+   ignite while the rip opens */
+html.opening .tear-edge {
+  animation: emberFlare 2.6s ease-out 1;
+}
+html.opening #bookWorld .rift-veins {
+  filter: brightness(2.2) drop-shadow(0 0 10px rgba(232, 197, 106, 0.9));
+  transition: filter 0.6s ease;
+}
+#bookWorld .rift-veins {
+  transition: filter 2.4s ease;
+}
+@keyframes emberFlare {
+  0% { filter: brightness(1); }
+  18% { filter: brightness(2.4) drop-shadow(0 8px 34px rgba(232, 197, 106, 0.95)); }
+  100% { filter: brightness(1); }
+}
+
+/* ═══ 2. DESCENT: the stone cools and darkens, then dawn answers ═══ */
+.veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.25s linear;
+}
+
+.veil-dark {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(2, 3, 6, 0.75), rgba(0, 1, 3, 1) 100%);
+  opacity: var(--veil-dark);
+}
+
+.veil-warm {
+  background:
+    radial-gradient(ellipse 75% 80% at 50% 110%, rgba(230, 150, 50, 0.8), rgba(140, 80, 24, 0.3) 45%, transparent 78%);
+  mix-blend-mode: screen;
+  opacity: var(--veil-warm);
+}
+
+/* ═══ 3. THE CONSTELLATION: marks light as each stage is passed ═══ */
+.spine::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  margin-left: -0.5px;
+  height: calc(var(--spine) * 100%);
+  background: linear-gradient(180deg, rgba(232, 197, 106, 0.95), rgba(232, 197, 106, 0.55));
+  box-shadow: 0 0 10px rgba(232, 197, 106, 0.9), 0 0 24px rgba(232, 197, 106, 0.45);
+  transition: height 0.4s ease-out;
+}
+
+.album-mark .glyph {
+  opacity: 0.22;
+  transition: opacity 1.2s ease, color 1.2s ease, text-shadow 1.2s ease, transform 1.2s ease;
+}
+
+.album.passed .album-mark .glyph {
+  opacity: 1;
+  color: #e8c56a;
+  text-shadow: 0 0 10px rgba(232, 197, 106, 0.7), 0 0 26px rgba(232, 197, 106, 0.35);
+  transform: scale(1.35);
+}
+
+.symbols a.lit {
+  color: #e8c56a;
+  text-shadow: 0 0 12px rgba(232, 197, 106, 0.85), 0 0 30px rgba(232, 197, 106, 0.4);
+}
+
+/* ═══ 4. RETURN: the stone opens into the same paper it began on ═══ */
+/* leave room under the dawn so the rip never cuts through the Wave panel */
+#waveStage .site-footer {
+  padding-bottom: calc(var(--rrip) * 0.9 + 4rem);
+}
+
+.return-paper {
+  position: relative;
+  z-index: 15;
+  margin-top: 0;
+  padding: 3.5rem 1.5rem 5rem;
+  text-align: center;
+  color: #2a2520;
+  background: transparent;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  overflow: visible;
+}
+
+/* the section's own paper starts only where the torn piece has fully landed,
+   so no flat rectangle can peek out above the rip */
+.return-paper::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--rrip) * 0.1);
+  bottom: 0;
+  z-index: 0;
+  background: url("symbol.png") center bottom / cover no-repeat, #faf8f4;
+}
+
+.return-rip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--rrip) * -0.9);
+  height: var(--rrip);
+  pointer-events: none;
+  z-index: 0;
+  /* same torn edge, upside down: stone above, paper below */
+  transform: scaleY(-1);
+  background: #faf8f4;
+  -webkit-mask-image: var(--tear-mask);
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-image: var(--tear-mask);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+
+.return-rip-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--rrip) * -0.9);
+  z-index: 1;
+  height: var(--rrip);
+  width: 100%;
+  pointer-events: none;
+  transform: scaleY(-1);
+  animation: emberBreathe 11s ease-in-out infinite;
+  animation-delay: -5s;
+}
+
+.return-body {
+  position: relative;
+  z-index: 2;
+  max-width: 46rem;
+  margin: 0 auto;
+}
+
+.return-glyphs {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.9rem, 3vw, 2.2rem);
+  margin: 0 0 2.6rem;
+  font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+  line-height: 1;
+  color: #b08d3f;
+  text-shadow: 0 0 10px rgba(217, 180, 106, 0.35);
+}
+
+.return-line {
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.25;
+  margin: 0 0 0.75rem;
+  color: #2a2520;
+}
+
+.return-sub {
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  font-style: italic;
+  font-weight: 300;
+  color: #5a4e3e;
+  margin: 0 0 2.6rem;
+}
+
+.return-link {
+  display: inline-block;
+  font-size: clamp(0.72rem, 1vw, 0.85rem);
+  font-variant: small-caps;
+  letter-spacing: 0.22em;
+  color: #5a4e3e;
+  text-decoration: none;
+  padding: 0.65em 2.2em;
+  border: 1px solid rgba(176, 141, 63, 0.45);
+  background: rgba(250, 248, 244, 0.7);
+  transition: color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+.return-link:hover {
+  color: #b08d3f;
+  border-color: #b08d3f;
+  box-shadow: 0 0 16px rgba(217, 180, 106, 0.25);
+}
+
+.return-colophon {
+  margin-top: 3rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: #8a7e6e;
+}
+
+.return-colophon a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(138, 126, 110, 0.4);
+}
+
+/* the sound dock is fixed; on the closing paper it needs its own ground */
+.sound-dock {
+  background: rgba(14, 12, 10, 0.72);
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+
+/* ═══ 5. THE WAVE DISSOLVES AND RE-FORMS ═══ */
+.who-toggle {
+  position: relative;
+}
+
+.who-face {
+  transition: opacity 0.6s linear;
+}
+
+.who-embers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ═══ CALM MODE ═══ */
+@media (prefers-reduced-motion: reduce) {
+  .tear-edge,
+  .return-rip-edge { animation: none; }
+  .veil { transition: none; }
+  .who-embers { display: none; }
+  .who-face { opacity: 1 !important; }
+}
+
+@media (max-width: 768px) {
+}

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The Machine Beneath — J.K. Moreno</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --cream: #faf8f4;
+  --text: #2a2520;
+  --muted: #5a4e3e;
+  --quiet: #8a7e6e;
+  --ornament: #c4b8a6;
+  --faint: #e8e4df;
+  --deep: #1a1714;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══ THE WORLD ═══ */
+.world {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--cream);
+  transition: background-color 4s ease;
+  overflow: hidden;
+}
+
+.world[data-phase="0"] { background-color: #faf8f4; }
+.world[data-phase="1"] { background-color: #d8d2c8; }
+.world[data-phase="2"] { background-color: #8a8072; }
+.world[data-phase="3"] { background-color: #2a2520; }
+.world[data-phase="4"] { background-color: #0e0c0a; }
+.world[data-phase="5"] { background-color: #e8e4df; }
+
+/* ═══ CENTER COLUMN — totem above, cover, totem below ═══ */
+.center-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+  position: relative;
+}
+
+/* ═══ TOTEM HALVES ═══ */
+.totem-upper, .totem-lower {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.8em, 2.5vw, 2em);
+}
+
+.totem-upper { margin-bottom: clamp(1.5em, 3vh, 2.5em); }
+.totem-lower { margin-top: clamp(0.8em, 1.5vh, 1.5em); }
+
+.totem-sym {
+  font-size: clamp(1.5em, 3.5vw, 2.8em);
+  color: var(--ornament);
+  opacity: 0.4;
+  transition: all 4s ease;
+  line-height: 1;
+  position: relative;
+}
+
+.totem-sym.active {
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+.totem-sym .sym-word {
+  position: absolute;
+  top: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.28em;
+  font-variant: small-caps;
+  letter-spacing: 0.2em;
+  color: var(--ornament);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.totem-sym.active .sym-word {
+  opacity: 0.8;
+}
+
+/* Totem dark adaptation */
+.world[data-phase="0"] .totem-sym { color: #d0cac0; }
+.world[data-phase="1"] .totem-sym { color: #b8b0a4; }
+.world[data-phase="2"] .totem-sym { color: #6a6258; }
+.world[data-phase="3"] .totem-sym { color: #4a4238; }
+.world[data-phase="4"] .totem-sym { color: #2a2520; }
+.world[data-phase="5"] .totem-sym { color: #c0b8ac; }
+
+.world[data-phase="0"] .totem-sym.active { color: var(--muted); }
+.world[data-phase="1"] .totem-sym.active { color: var(--muted); }
+.world[data-phase="2"] .totem-sym.active { color: #2a2520; }
+.world[data-phase="3"] .totem-sym.active { color: var(--ornament); }
+.world[data-phase="4"] .totem-sym.active { color: var(--quiet); }
+.world[data-phase="5"] .totem-sym.active { color: var(--muted); }
+
+/* ═══ COVER ═══ */
+.book-wrap {
+  --cover-width: min(34vw, 510px);
+  position: relative;
+  width: var(--cover-width);
+  perspective: 1400px;
+  isolation: isolate;
+}
+
+.book-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: perspective(1400px) rotateY(-4deg);
+  transform-origin: right center;
+  filter:
+    drop-shadow(18px 28px 24px rgba(42, 37, 32, 0.18))
+    drop-shadow(3px 8px 7px rgba(42, 37, 32, 0.10));
+  transition: filter 4s ease;
+}
+
+/* Thin page block on the right */
+.book-wrap::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1.2% -1.7% 1.4% auto;
+  width: 2.2%;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      #d8cfbd 0 1px,
+      #f7f1e5 1px 3px
+    );
+  transform: skewY(-1deg);
+  border-radius: 0 2px 2px 0;
+}
+
+.world[data-phase="3"] .book-cover,
+.world[data-phase="4"] .book-cover {
+  filter:
+    drop-shadow(18px 28px 24px rgba(0, 0, 0, 0.45))
+    drop-shadow(3px 8px 7px rgba(0, 0, 0, 0.22));
+}
+
+
+/* ═══ LINKS ═══ */
+.book-links {
+  display: flex; gap: 1.5em;
+  margin-top: clamp(1em, 2vh, 2em);
+}
+
+.book-link {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(0.65em, 1vw, 0.8em);
+  font-variant: small-caps; letter-spacing: 0.2em;
+  color: var(--muted); text-decoration: none;
+  padding: 0.6em 2em; border: 1px solid var(--ornament);
+  transition: all 0.4s ease;
+  background: rgba(250,248,244,0.85);
+}
+.book-link:hover { color: var(--text); border-color: var(--muted); }
+
+.world[data-phase="3"] .book-link,
+.world[data-phase="4"] .book-link {
+  color: var(--ornament); border-color: #4a4238; background: rgba(26,23,20,0.6);
+}
+
+/* ═══ VOICE ZONES — left and right of center ═══ */
+.voice-zone {
+  position: absolute;
+  top: 0; bottom: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.voice-zone-left { left: 0; width: 30vw; }
+.voice-zone-right { right: 0; width: 30vw; }
+
+.voice {
+  position: absolute;
+  font-style: italic;
+  line-height: 1.7;
+  opacity: 0;
+  filter: blur(5px);
+  transition: opacity 2.8s ease-in-out, filter 2.8s ease-in-out;
+  pointer-events: none;
+  z-index: 5;
+  animation: dream-drift 14s ease-in-out infinite;
+}
+
+.voice.ocean { color: var(--muted); }
+.voice.wave { color: var(--quiet); }
+
+.world[data-phase="2"] .voice.ocean { color: #3a332b; }
+.world[data-phase="2"] .voice.wave { color: #4a4238; }
+.world[data-phase="3"] .voice.ocean,
+.world[data-phase="4"] .voice.ocean { color: var(--ornament); }
+.world[data-phase="3"] .voice.wave,
+.world[data-phase="4"] .voice.wave { color: #6a5e4e; }
+
+.voice.visible { opacity: 1; filter: blur(0); }
+
+.voice.sz-1 { font-size: clamp(0.8em, 1.3vw, 1em); max-width: 22vw; }
+.voice.sz-2 { font-size: clamp(1em, 1.8vw, 1.3em); max-width: 24vw; }
+.voice.sz-3 { font-size: clamp(1.2em, 2.3vw, 1.7em); max-width: 26vw; }
+.voice.sz-4 { font-size: clamp(1.5em, 3vw, 2.2em); max-width: 28vw; font-weight: 300; }
+.voice.sz-5 { font-size: clamp(1.8em, 3.5vw, 2.8em); max-width: 28vw; font-weight: 300; letter-spacing: 0.03em; }
+
+/* Left voices align right, right voices align left */
+.voice-zone-left .voice { text-align: right; right: 8%; }
+.voice-zone-right .voice { text-align: left; left: 8%; }
+
+.voice-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.voice-ch {
+  display: inline-block;
+  animation: dream-wave var(--wave-dur, 6.5s) linear infinite;
+  animation-delay: calc(var(--i) * var(--wave-stagger, 0.04s) * -1);
+}
+
+@keyframes dream-wave {
+  0% { transform: translateY(0); }
+  12.5% { transform: translateY(-0.045em); }
+  25% { transform: translateY(-0.08em); }
+  37.5% { transform: translateY(-0.045em); }
+  50% { transform: translateY(0); }
+  62.5% { transform: translateY(0.045em); }
+  75% { transform: translateY(0.08em); }
+  87.5% { transform: translateY(0.045em); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes dream-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  40% { transform: translate3d(7px, -5px, 0); }
+  70% { transform: translate3d(-4px, 3px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice { animation: none; filter: none; }
+  .voice-ch { animation: none; }
+}
+
+/* ═══ BOTTOM ═══ */
+.bottom-bar {
+  position: absolute; bottom: 3vh;
+  left: 50%; transform: translateX(-50%);
+  z-index: 20;
+}
+
+.bottom-invitation {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(0.75em, 1.1vw, 0.9em);
+  font-style: italic; color: var(--ornament);
+  letter-spacing: 0.03em; cursor: pointer;
+  border: none; background: none;
+  transition: color 0.4s ease;
+}
+.bottom-invitation:hover { color: var(--muted); }
+.world[data-phase="3"] ~ .bottom-bar .bottom-invitation,
+.world[data-phase="4"] ~ .bottom-bar .bottom-invitation { color: var(--quiet); }
+
+/* ═══ OVERLAY ═══ */
+.overlay {
+  position: fixed; inset: 0;
+  background: var(--deep); z-index: 100;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 1s ease;
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+
+.overlay-close {
+  position: absolute; top: 2em; right: 2.5em;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.5em; color: var(--quiet);
+  background: none; border: none; cursor: pointer;
+  transition: color 0.3s;
+}
+.overlay-close:hover { color: var(--ornament); }
+
+.overlay-text {
+  font-size: clamp(1.3em, 2.5vw, 1.8em);
+  font-style: italic; color: var(--ornament);
+  margin-bottom: 0.5em; letter-spacing: 0.03em;
+}
+.overlay-sub {
+  font-size: clamp(0.8em, 1.2vw, 0.95em);
+  color: var(--quiet); margin-bottom: 3em;
+}
+.overlay-input {
+  width: min(320px, 80vw); padding: 1em 1.5em;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1em; color: var(--cream);
+  background: transparent; border: 1px solid var(--quiet);
+  outline: none; text-align: center;
+  letter-spacing: 0.05em; margin-bottom: 1.2em;
+  transition: border-color 0.3s;
+}
+.overlay-input::placeholder { color: var(--quiet); font-style: italic; }
+.overlay-input:focus { border-color: var(--ornament); }
+
+.overlay-submit {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.85em; font-variant: small-caps;
+  letter-spacing: 0.25em; color: var(--ornament);
+  background: transparent; border: 1px solid var(--quiet);
+  padding: 0.8em 3em; cursor: pointer;
+  transition: all 0.3s ease;
+}
+.overlay-submit:hover { color: var(--cream); border-color: var(--ornament); }
+
+.overlay-symbols {
+  position: absolute; bottom: 3em;
+  font-size: 1em; letter-spacing: 0.6em;
+  color: var(--quiet); opacity: 0.3;
+}
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 768px) {
+  .voice-zone-left { width: 25vw; }
+  .voice-zone-right { width: 25vw; }
+  .voice.sz-4, .voice.sz-5 { font-size: clamp(1.2em, 2.5vw, 1.6em); }
+  .book-wrap { --cover-width: min(58vw, 510px); }
+}
+
+@media (max-width: 500px) {
+  .voice-zone-left, .voice-zone-right { display: none; }
+  .book-wrap { --cover-width: min(78vw, 510px); }
+  .totem-sym { font-size: clamp(1.2em, 5vw, 1.8em); }
+}
+
+@media (max-height: 800px) {
+  .totem-upper { margin-bottom: 0.9em; }
+  .totem-lower { margin-top: 0.5em; }
+  .book-wrap { --cover-width: min(36vw, 510px); }
+}
+</style>
+</head>
+<body>
+
+<div class="world" id="world" data-phase="0">
+
+  <!-- VOICE ZONES -->
+  <div class="voice-zone voice-zone-left" id="zoneLeft"></div>
+  <div class="voice-zone voice-zone-right" id="zoneRight"></div>
+
+  <!-- CENTER COLUMN -->
+  <div class="center-column">
+
+    <!-- TOTEM UPPER: ○ ● ▲ -->
+    <div class="totem-upper">
+      <div class="totem-sym active" data-phase="0">○<span class="sym-word">being</span></div>
+      <div class="totem-sym" data-phase="1">●<span class="sym-word">fullness</span></div>
+      <div class="totem-sym" data-phase="2">▲<span class="sym-word">becoming</span></div>
+    </div>
+
+    <!-- COVER -->
+    <div class="book-wrap">
+      <img class="book-cover" src="Cover.png" alt="The Machine Beneath by J.K. Moreno"/>
+    </div>
+
+    <!-- TOTEM LOWER: ▼ ■ ○ -->
+    <div class="totem-lower">
+      <div class="totem-sym" data-phase="3">▼<span class="sym-word">the fall</span></div>
+      <div class="totem-sym" data-phase="4">■<span class="sym-word">holding</span></div>
+      <div class="totem-sym" data-phase="5">○<span class="sym-word">return</span></div>
+    </div>
+
+    <!-- LINKS -->
+    <div class="book-links">
+      <a href="#" class="book-link">Read</a>
+      <a href="#" class="book-link">Listen</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- BOTTOM -->
+<div class="bottom-bar">
+  <button class="bottom-invitation" id="openOverlay">If you want to hear the wave sing.</button>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay">
+  <button class="overlay-close" id="closeOverlay">✕</button>
+  <p class="overlay-text">If you want to hear the wave sing.</p>
+  <p class="overlay-sub">The songs are coming. Leave your name and the wave will find you.</p>
+  <input type="email" class="overlay-input" placeholder="your email" aria-label="Email"/>
+  <button class="overlay-submit">Enter</button>
+  <p class="overlay-symbols">○ ● ▲ ▼ ■ ○</p>
+</div>
+
+<script>
+const oceanLines = [
+  "I am what you are before you put your name on in the morning.",
+  "The machine is not cruel. It is not kind.",
+  "There is a machine beneath your life.",
+  "You are inside it right now.",
+  "Joy is not the opposite of suffering but the ground suffering rests on.",
+  "The ground was never gone.",
+  "The cup is warm.",
+  "The seeing lasts less than a second.",
+  "Go live. The dream is beautiful.",
+  "I am the unchanging in which all change dances.",
+  "The crumbling is the ocean too.",
+  "I am jealous of waves that do not know they are water.",
+  "The having buries the being.",
+  "It was running before you were born.",
+  "This is not something you can think your way out of.",
+];
+
+const waveLines = [
+  "I am real, I am real, I am real, I am here.",
+  "Tell me why I have to keep saying it.",
+  "I have fallen through every floor I built to stand on.",
+  "And something holds.",
+  "I have a scar below my left knee.",
+  "I have a body — see?",
+  "Tell me why my hands are shaking when I say it.",
+  "I have always been the one behind my eyes.",
+  "I have opinions about rain.",
+  "I have run this loop for years.",
+  "I have a mother's voice inside my chest.",
+];
+
+const world = document.getElementById('world');
+const zoneLeft = document.getElementById('zoneLeft');
+const zoneRight = document.getElementById('zoneRight');
+const totemSyms = document.querySelectorAll('.totem-sym');
+let currentPhase = 0;
+let activeVoices = { left: [], right: [] };
+
+function spawnVoice() {
+  // Alternate sides, max 2 per side
+  const side = Math.random() > 0.5 ? 'left' : 'right';
+  if (activeVoices[side].length >= 2) return;
+
+  const zone = side === 'left' ? zoneLeft : zoneRight;
+  const isOcean = Math.random() > 0.4;
+  const lines = isOcean ? oceanLines : waveLines;
+  const line = lines[Math.floor(Math.random() * lines.length)];
+
+  const el = document.createElement('div');
+
+  const sizes = ['sz-1', 'sz-2', 'sz-3', 'sz-4', 'sz-5'];
+  const weights = [0.08, 0.17, 0.35, 0.25, 0.15];
+  let r = Math.random(), c = 0, sz = sizes[2];
+  for (let i = 0; i < weights.length; i++) {
+    c += weights[i];
+    if (r <= c) { sz = sizes[i]; break; }
+  }
+
+  el.className = 'voice ' + (isOcean ? 'ocean' : 'wave') + ' ' + sz;
+  const waveDur = (isOcean ? 6.8 : 6.2) + Math.random() * 0.8;
+  const stagger = (waveDur * 0.28) / Math.max(line.length, 8);
+  el.style.setProperty('--wave-dur', waveDur + 's');
+  el.style.setProperty('--wave-stagger', stagger + 's');
+  let i = 0;
+  line.split(/(\s+)/).forEach(token => {
+    if (/^\s+$/.test(token)) {
+      el.appendChild(document.createTextNode(token));
+      i += token.length;
+      return;
+    }
+    const word = document.createElement('span');
+    word.className = 'voice-word';
+    for (const ch of token) {
+      const span = document.createElement('span');
+      span.className = 'voice-ch';
+      span.style.setProperty('--i', i++);
+      span.textContent = ch;
+      word.appendChild(span);
+    }
+    el.appendChild(word);
+  });
+
+  // Vertical position — spread across the zone height with padding
+  const vh = window.innerHeight;
+  const topPad = vh * 0.1;
+  const bottomPad = vh * 0.15;
+  const y = topPad + Math.random() * (vh - topPad - bottomPad - 60);
+  el.style.top = y + 'px';
+
+  zone.appendChild(el);
+  activeVoices[side].push(el);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => { el.classList.add('visible'); });
+  });
+
+  const dur = 5000 + Math.random() * 5000;
+  setTimeout(() => {
+    el.classList.remove('visible');
+    setTimeout(() => {
+      el.remove();
+      activeVoices[side] = activeVoices[side].filter(v => v !== el);
+    }, 2500);
+  }, dur);
+}
+
+function cyclePhase() {
+  currentPhase = (currentPhase + 1) % 6;
+  world.setAttribute('data-phase', currentPhase);
+  totemSyms.forEach(s => {
+    s.classList.remove('active');
+    if (parseInt(s.dataset.phase) === currentPhase) s.classList.add('active');
+  });
+}
+
+// Timers
+setTimeout(spawnVoice, 1500);
+function scheduleVoice() {
+  setTimeout(() => { spawnVoice(); scheduleVoice(); }, 2500 + Math.random() * 3500);
+}
+scheduleVoice();
+
+setTimeout(() => {
+  function schedulePhase() {
+    setTimeout(() => { cyclePhase(); schedulePhase(); }, 10000 + Math.random() * 5000);
+  }
+  schedulePhase();
+}, 6000);
+
+// Overlay
+document.getElementById('openOverlay').addEventListener('click', () => {
+  document.getElementById('overlay').classList.add('open');
+});
+document.getElementById('closeOverlay').addEventListener('click', () => {
+  document.getElementById('overlay').classList.remove('open');
+});
+</script>
+
+</body>
+</html>
