@@ -1,0 +1,19 @@
+# 4. Return
+# One block per song. Q: lines are Quechua, E: lines are the English translation.
+# Keep Q and E lines paired in order. Blank line between stanzas. Leave a song empty if it has no lyrics yet.
+
+## Mallki
+Q:
+E:
+
+## K'anchay Qhipan
+Q:
+E:
+
+## Muyuy
+Q:
+E:
+
+## Sumaj Kawsay
+Q:
+E:
