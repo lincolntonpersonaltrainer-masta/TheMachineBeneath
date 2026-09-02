@@ -61,7 +61,7 @@
 /* ▲ The Fall / Holding — the light drains downward and is held */
 .album-3 .stone-fx {
   inset: 40% -9rem -60% -9rem;
-  background: linear-gradient(180deg, transparent 0%, rgba(232, 197, 106, 0.09) 35%, rgba(200, 120, 40, 0.06) 70%, transparent 100%);
+  background: linear-gradient(180deg, transparent 0%, rgba(232, 197, 106, 0.26) 30%, rgba(200, 120, 40, 0.16) 65%, transparent 100%);
   transform-origin: 50% 0;
   transform: scaleY(0.2);
 }
@@ -69,12 +69,12 @@
 @keyframes fxDrain {
   0% { opacity: 0; transform: scaleY(0.2); }
   40% { opacity: 1; transform: scaleY(1); }
-  100% { opacity: 0.35; transform: scaleY(1.15); }
+  100% { opacity: 0.45; transform: scaleY(1.2); }
 }
 
 /* ▼ Return — the surrounding veins warm, slowly, and stay warm */
 .album-4 .stone-fx {
-  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(214, 140, 48, 0.24), rgba(160, 90, 30, 0.09) 55%, transparent 80%);
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(214, 140, 48, 0.42), rgba(160, 90, 30, 0.16) 55%, transparent 80%);
   mix-blend-mode: screen;
 }
 .album-4.react .stone-fx { animation: fxWarm 9s ease-in-out 1 forwards; }
@@ -94,10 +94,28 @@
 
 .album-5 .stone-fx,
 .album-6 .stone-fx {
-  background: radial-gradient(ellipse 55% 60% at 50% 50%, rgba(246, 238, 220, 0.05), transparent 70%);
+  background: radial-gradient(ellipse 55% 60% at 50% 50%, rgba(246, 238, 220, 0.07), transparent 70%);
 }
+.album-5 .stone-fx path,
+.album-6 .stone-fx path {
+  fill: none;
+  stroke: rgba(246, 238, 220, 0.55);
+  stroke-width: 0.9px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px rgba(246, 238, 220, 0.45));
+  opacity: 0;
+}
+.album-6 .stone-fx path { stroke: rgba(250, 244, 230, 0.7); }
 .album-5.react .stone-fx,
-.album-6.react .stone-fx { animation: fxWarm 8s ease-in-out 1 forwards; }
+.album-6.react .stone-fx { animation: fxWarm 6s ease-in-out 1 forwards; }
+.album-5.react .stone-fx path,
+.album-6.react .stone-fx path { animation: fxKnit 5s ease-out 1 forwards; }
+.album-5.react .stone-fx path:nth-child(2), .album-6.react .stone-fx path:nth-child(2) { animation-delay: 0.8s; }
+.album-5.react .stone-fx path:nth-child(3), .album-6.react .stone-fx path:nth-child(3) { animation-delay: 1.6s; }
+.album-5.react .stone-fx path:nth-child(4), .album-6.react .stone-fx path:nth-child(4) { animation-delay: 2.4s; }
+.album-5.react .stone-fx path:nth-child(5), .album-6.react .stone-fx path:nth-child(5) { animation-delay: 3.1s; }
+@keyframes fxKnit { 0% { opacity: 0; } 60% { opacity: 1; } 100% { opacity: 0.75; } }
 
 @media (prefers-reduced-motion: reduce) {
   .stone-fx { display: none; }

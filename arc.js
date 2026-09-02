@@ -64,6 +64,17 @@
           '<path class="b2" d="M 84.2 41.0 L 86.0 42.6 L 85.8 44.0 L 87.2 45.1 L 87.5 46.7 L 89.4 48.0 L 90.0 49.0"/>' +
           '<path class="b3" d="M 85.3 58.0 L 85.1 59.2 L 83.3 60.4 L 82.0 61.7 L 81.4 63.4 L 80.0 64.8 L 80.0 66.0"/></svg>';
       }
+      if (i === 4 || i === 5) {
+        /* Ceremony: pale veins knit across the stone around the movement */
+        var seedv = i === 4 ? 11 : 23, k = seedv, R = function () { k = (k * 1664525 + 1013904223) >>> 0; return k / 4294967296; };
+        var paths = "";
+        for (var n = 0; n < (i === 4 ? 4 : 5); n++) {
+          var x = 8 + R() * 84, y = 6 + R() * 30, dd = "M " + x.toFixed(1) + " " + y.toFixed(1);
+          for (var m = 0; m < 9; m++) { x += (R() - 0.5) * 14; y += 5 + R() * 6; dd += " L " + x.toFixed(1) + " " + y.toFixed(1); }
+          paths += '<path d="' + dd + '"/>';
+        }
+        fx.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + paths + "</svg>";
+      }
       a.appendChild(fx);
     });
   }
@@ -94,7 +105,7 @@
         if (!a.classList.contains("passed")) {
           a.classList.add("passed");
           /* the stone answers a beat later, once */
-          if (!reduce) setTimeout(function () { react(a, i); }, 2400);
+          if (!reduce) setTimeout(function () { react(a, i); }, 1600);
         }
       }
     });
