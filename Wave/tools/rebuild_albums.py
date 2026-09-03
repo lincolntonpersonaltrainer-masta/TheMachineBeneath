@@ -44,7 +44,7 @@ assert sum(len(a["tracks"]) for a in ALBUMS) == 44
 
 def rebuild(path, prefix):
     t = open(path, encoding="utf-8").read()
-    start = t.index("      <!-- 1 BEING / FULLNESS -->")
+    start = t.index("      <!-- 1 BEING / FULLNESS")
     end = t.index("    </main>", start)
     old_block = t[start:end]
 
@@ -109,10 +109,10 @@ def rebuild(path, prefix):
             s += ['          <div class="seal-card" aria-label="%s surfaces %s">' % (title, when(rel)),
                   '            <p class="sc-title">%s</p>' % title,
                   '            <p class="sc-when">Surfaces <time datetime="%s">%s</time></p>' % (rel, when(rel)),
-                  '            <svg class="sc-crack" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">',
-                  '              <path class="faint" d="M 0 11 L 9 10.2 L 17 12 L 26 9.5 L 33 11.5 L 41 8.6 L 50 11 L 58 9 L 66 12.4 L 74 9.8 L 83 11.2 L 91 9.4 L 100 10.6"/>',
-                  '              <path pathLength="1" d="M 0 11 L 9 10.2 L 17 12 L 26 9.5 L 33 11.5 L 41 8.6 L 50 11 L 58 9 L 66 12.4 L 74 9.8 L 83 11.2 L 91 9.4 L 100 10.6"/>',
-                  "            </svg>",
+                  '            <div class="sc-crack" aria-hidden="true">',
+                  '              <svg viewBox="0 0 100 20" preserveAspectRatio="none"><path class="faint" d="M 0 11 L 9 10.2 L 17 12 L 26 9.5 L 33 11.5 L 41 8.6 L 50 11 L 58 9 L 66 12.4 L 74 9.8 L 83 11.2 L 91 9.4 L 100 10.6"/></svg>',
+                  '              <span class="sc-lit"><svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M 0 11 L 9 10.2 L 17 12 L 26 9.5 L 33 11.5 L 41 8.6 L 50 11 L 58 9 L 66 12.4 L 74 9.8 L 83 11.2 L 91 9.4 L 100 10.6"/></svg></span>',
+                  '            </div>',
                   '            <p class="sc-note">Still beneath the surface.</p>',
                   "          </div>"]
         else:

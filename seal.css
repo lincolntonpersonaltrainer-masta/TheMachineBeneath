@@ -60,7 +60,7 @@ html {
   display: block;
 }
 .album.sealed .cover {
-  filter: brightness(0.45) saturate(0.7) contrast(1.05);
+  filter: brightness(0.62) saturate(0.75) contrast(1.05);
   transition: filter 1.2s ease;
 }
 /* the stone skin over the art; thins as the date approaches (--seal 0..1) */
@@ -70,7 +70,7 @@ html {
   pointer-events: none;
   background: url("Wave/assets/bg-mid.webp") center / cover;
   mix-blend-mode: multiply;
-  opacity: calc(0.92 - 0.55 * var(--seal, 0));
+  opacity: calc(0.7 - 0.5 * var(--seal, 0));
 }
 .album.sealed .seal-skin::after {
   content: "";
@@ -119,10 +119,17 @@ html {
 }
 .seal-card .sc-when time { color: #e8c56a; }
 .seal-card .sc-crack {
+  position: relative;
   display: block;
   width: 100%;
   height: 2.2rem;
   margin-top: 0.9rem;
+}
+.seal-card .sc-crack svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
 }
 .seal-card .sc-crack path {
@@ -132,17 +139,26 @@ html {
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 4px rgba(232, 197, 106, 0.7));
-  stroke-dasharray: 1;
-  /* the crack has travelled --seal of the way across the slab */
-  stroke-dashoffset: calc(1 - var(--seal, 0));
-  transition: stroke-dashoffset 1.4s ease-out;
+  filter: drop-shadow(0 0 4px rgba(232, 197, 106, 0.75));
 }
 .seal-card .sc-crack path.faint {
-  stroke: rgba(232, 197, 106, 0.22);
+  stroke: rgba(232, 197, 106, 0.2);
   filter: none;
-  stroke-dasharray: none;
-  stroke-dashoffset: 0;
+}
+/* the lit part of the crack has travelled --seal of the way across the slab */
+.seal-card .sc-lit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: calc(var(--seal, 0) * 100%);
+  overflow: hidden;
+  transition: width 1.4s ease-out;
+}
+.seal-card .sc-lit svg {
+  width: auto;
+  aspect-ratio: 100 / 20;
+  height: 100%;
 }
 .seal-card .sc-note {
   margin-top: 0.7rem;
