@@ -136,3 +136,16 @@
   #waveStage .crack-layer .crack-branch,
   #waveStage .crack-layer .crack-glow { transition: none; }
 }
+
+/* Every reaction must fade to nothing before it reaches its own box, on both
+   axes, or the box edge prints as a ruled line on the stone. */
+.stone-fx {
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-composite: intersect;
+}
