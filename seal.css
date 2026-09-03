@@ -190,3 +190,38 @@ html {
   letter-spacing: 0.2em;
   color: rgba(232, 197, 106, 0.8);
 }
+
+/* ── type floors: nothing on the page drops below ~12.5px, buttons never below 13px ── */
+#bookWorld .book-link {
+  font-size: clamp(0.82rem, 0.95vw, 0.95rem);
+  padding: 0.7em 2.1em;
+}
+#bookWorld .book-link.dormant small {
+  font-size: max(0.72rem, 12px);
+}
+#bookStage .sound-toggle {
+  font-size: max(0.78rem, 12.5px);
+}
+.overture-skip {
+  font-size: max(0.82rem, 13px);
+}
+.surfacing,
+.seal-card .sc-when,
+.seal-card .sc-note,
+.who-when,
+.return-colophon,
+.sound-dock .lbl {
+  font-size: max(0.72rem, 12.5px);
+}
+.sealed-line {
+  font-size: max(0.78rem, 13.5px);
+}
+.return-link {
+  font-size: max(0.75rem, 13px);
+}
+.return-sub {
+  font-size: max(0.95rem, 15px);
+}
+.quote {
+  font-size: max(0.92rem, 14.5px);
+}
