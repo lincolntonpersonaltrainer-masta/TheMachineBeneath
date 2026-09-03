@@ -1,5 +1,5 @@
 /* Aura layer: makes the painted background itself alive.
-   - Loads assets/bg-top.jpg and assets/bg-bottom.jpg (if present), extracts
+   - Loads assets/bg-top.webp and assets/bg-bottom.webp (if present), extracts
      their gold-crack pixels into additive masks, and animates them: the whole
      crack network breathes, and bright glints travel across it.
    - Drifting fog layers over everything.
@@ -61,7 +61,7 @@
       var m = bg && bg.match(/url\(["']?([^"')]+)["']?\)/);
       if (m) return m[1];
     }
-    return place === "top" ? "assets/bg-top.jpg" : "assets/bg-bottom.jpg";
+    return place === "top" ? "assets/bg-top.webp" : "assets/bg-bottom.webp";
   }
 
   function loadPlate(srcUrl, place) {

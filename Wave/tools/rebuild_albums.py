@@ -7,25 +7,25 @@ import re, os, html as H, sys, io
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
 ALBUMS = [
-  dict(n=1, glyph="○●", pair=True, title="Being / Fullness", cover="01-being.jpg", soon=False, dur="04:18",
+  dict(n=1, glyph="○●", pair=True, title="Being / Fullness", cover="01-being.webp", soon=False, dur="04:18",
        quote="I am\nbefore the question.\nThe fact\nwithout the thinking.",
        tracks=["Kay", "Pukllay", "Ari", "P'akiy"]),
-  dict(n=2, glyph="▲", title="Becoming", cover="02-becoming.jpg", soon=False, dur="05:21",
+  dict(n=2, glyph="▲", title="Becoming", cover="02-becoming.webp", soon=False, dur="05:21",
        quote="My spine is looking for the wall\nthat was her breathing,\nthe place I pressed my back\nand knew where I ended.",
        tracks=["Sapalla", "Rak'iy", "Maki", "Qasa"]),
-  dict(n=3, glyph="▼", title="The Fall", cover="03-fall.jpg", soon=False, dur="04:37",
+  dict(n=3, glyph="▼", title="The Fall", cover="03-fall.webp", soon=False, dur="04:37",
        quote="This is it.\nThe complete\nannihilation\nof\nme.",
        tracks=["Kuchuy", "Sutiy", "Wasi Chusaq", "Ancestral Gift", "Kani Kani"]),
-  dict(n=4, glyph="■", title="Holding", cover="05-ceremony-1.jpg", soon=False, dur="04:52",
+  dict(n=4, glyph="■", title="Holding", cover="05-ceremony-1.webp", soon=False, dur="04:52",
        quote="Joy is not the opposite of suffering\nbut the ground\nsuffering rests on.",
        tracks=["Tinkuy", "Ukhu Ukhu", "Wañuy Mana Wañuy", "Uchpamanta"]),
-  dict(n=5, glyph="○", title="Return", cover="04-return.jpg", soon=False, dur="05:58",
+  dict(n=5, glyph="○", title="Return", cover="04-return.webp", soon=False, dur="05:58",
        quote="My death is not an ending,\nit's my gift,\nit's my becoming.",
        tracks=["Aham", "Mallki", "K'anchay Qhipan", "Muyuy", "Sumaj Kawsay"]),
-  dict(n=6, glyph="✦", title="Ceremony Songs Vol. 1", cover="05-ceremony-1.jpg", soon=True,
+  dict(n=6, glyph="✦", title="Ceremony Songs Vol. 1", cover="05-ceremony-1.webp", soon=True,
        quote="Here, there is nothing\nto fix.\nOnly to feel.",
        tracks=["Ch'in", "Ura Ura", "Kawsay Kawsay", "Qheparqani", "Ukhu", "Purga", "Manan Kani", "Waway", "Madre Medicina", "Huklla", "Qero"]),
-  dict(n=7, glyph="✦", title="Ceremony Songs Vol. 2", cover="06-ceremony-2.jpg", soon=True,
+  dict(n=7, glyph="✦", title="Ceremony Songs Vol. 2", cover="06-ceremony-2.webp", soon=True,
        quote="I didn't return\nto who I was.\nI returned to\nwhat was always here.",
        tracks=["Sacred Space", "Vine Awakening", "Hyperspace", "Chawpi", "Rage Medicine", "Marq'asqa", "Maskay", "Pin Sayk'usqa", "Iskay Kawsay", "Kutiy", "Kutiy Wasi"]),
 ]
@@ -85,7 +85,7 @@ def rebuild(path, prefix):
                   '            <p class="cc-lyr">Lyrics coming soon</p>', "          </div>",
                   "          " + stream_soon.strip(), "        </div>", "      </section>", ""]
         else:
-            pl = player_full.replace("01-being.jpg", a["cover"]).replace("Being / Fullness", title).replace("04:18", a["dur"])
+            pl = player_full.replace("01-being.webp", a["cover"]).replace("Being / Fullness", title).replace("04:18", a["dur"])
             s += ['          <button class="lyrics-toggle" data-toggle aria-expanded="false" aria-controls="lyrics-%d">' % n,
                   '            View lyrics <span class="chev">∨</span> <span class="hint">(Quechua + translations)</span>',
                   "          </button>", "        </div>", '        <div class="play-col">',

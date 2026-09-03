@@ -49,9 +49,9 @@ html.unlocked body {
 .grain { z-index: 13; }
 
 #waveStage .bg-plate.top {
-  /* stone-only crop of bg-top.jpg: its painted paper strip is replaced by the
+  /* stone-only crop of bg-top.webp: its painted paper strip is replaced by the
      real book paper above */
-  background-image: url("Wave/assets/bg-top-stone.jpg");
+  background-image: url("Wave/assets/bg-top-stone.webp");
   height: 34.08vw;
   -webkit-mask-image: linear-gradient(180deg, #000 40%, rgba(0, 0, 0, 0.55) 66%,
     rgba(0, 0, 0, 0.22) 84%, transparent 96%);
@@ -142,7 +142,7 @@ html.unlocked body {
   /* centre the cover in the paper that survives above the rip */
   padding-bottom: calc(var(--tear-h) + 2svh);
   overflow: hidden;
-  background: url("symbol.png") center / cover no-repeat, var(--cream);
+  background: url("symbol.webp") center / cover no-repeat, var(--cream);
 }
 
 #waveStage .hero-content {
@@ -162,7 +162,7 @@ html.unlocked body {
 }
 
 .seam {
-  /* The hand-built SVG seam duplicated the real fracture in bg-top.jpg and
+  /* The hand-built SVG seam duplicated the real fracture in bg-top.webp and
      created a beige slab plus a rectangular black void. The Wave's painted
      top plate now owns the transition on its own. */
   display: none;

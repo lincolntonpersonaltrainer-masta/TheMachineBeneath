@@ -131,7 +131,7 @@ html.opening #bookWorld .rift-veins {
   top: calc(var(--rrip) * 0.1);
   bottom: 0;
   z-index: 0;
-  background: url("symbol.png") center bottom / cover no-repeat, #faf8f4;
+  background: url("symbol.webp") center bottom / cover no-repeat, #faf8f4;
 }
 
 .return-rip {

@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 mobile-check.png
 seam-check.png
+_source/
