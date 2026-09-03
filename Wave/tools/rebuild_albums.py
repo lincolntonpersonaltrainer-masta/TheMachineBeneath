@@ -6,6 +6,16 @@ Run from the project root:  python Wave/tools/rebuild_albums.py
 import re, os, html as H, sys, io
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
+# release: ISO date the album surfaces (remove an entry once it is out and the
+# real player should show). lyrics: album numbers whose words are ready to show.
+RELEASE = {1: "2026-09-30", 2: "2026-10-30", 3: "2026-11-30", 4: "2026-12-30", 5: "2027-01-30", 6: "2027-02-27", 7: "2027-03-30"}
+LYRICS_READY = set()
+
+def when(iso):
+    import datetime
+    d = datetime.date.fromisoformat(iso)
+    return d.strftime("%d %B %Y").lstrip("0")
+
 ALBUMS = [
   dict(n=1, glyph="○●", pair=True, title="Being / Fullness", cover="01-being.webp", soon=False, dur="04:18",
        quote="I am\nbefore the question.\nThe fact\nwithout the thinking.",
@@ -38,18 +48,23 @@ def rebuild(path, prefix):
     end = t.index("    </main>", start)
     old_block = t[start:end]
 
-    a1 = re.search(r'<section class="album album-1"[^>]*>.*?</section>', old_block, re.S).group(0)
-    pf = re.search(r'(<div class="player">.*?)\s*<div class="stream-links">', a1, re.S)
-    player_full = pf.group(1)
-    m = re.search(r'(<div class="stream-links">.*?</div>)\s*</div>\s*<div class="lyrics"', a1, re.S)
-    stream_full = m.group(1)
-    soon_sec = re.search(r'<section class="album album-\d soon"[^>]*>.*?</section>', old_block, re.S).group(0)
-    m = re.search(r'(<div class="stream-links">.*?</div>)\s*</div>\s*</section>', soon_sec, re.S)
-    stream_soon = m.group(1)
+    here = os.path.dirname(os.path.abspath(__file__))
+    tpl = os.path.join(here, "player.tpl.html")
+    if os.path.exists(tpl):
+        player_full, stream_full = open(tpl, encoding="utf-8").read().split("<!-- split -->")
+    else:
+        a1 = re.search(r'<section class="album album-1"[^>]*>.*?</section>', old_block, re.S).group(0)
+        player_full = re.search(r'(<div class="player">.*?)\s*<div class="stream-links">', a1, re.S).group(1)
+        stream_full = re.search(r'(<div class="stream-links">.*?</div>)\s*</div>\s*<div class="lyrics"', a1, re.S).group(1)
+        open(tpl, "w", encoding="utf-8").write(player_full + "<!-- split -->" + stream_full)
+    arch = os.path.join(here, "lyrics-archive.html")
+    archived = open(arch, encoding="utf-8").read() if os.path.exists(arch) else ""
 
     arts = {}
-    for m in re.finditer(r'<article class="song-lyric">\s*<h3>(.*?)</h3>(.*?)</article>', old_block, re.S):
-        arts[H.unescape(m.group(1)).strip()] = m.group(0)
+    for m in re.finditer(r'<article class="song-lyric">\s*<h3>(.*?)</h3>(.*?)</article>', old_block + archived, re.S):
+        arts.setdefault(H.unescape(m.group(1)).strip(), m.group(0))
+    if arts and prefix == "Wave/":
+        open(arch, "w", encoding="utf-8").write("\n".join(arts.values()))
 
     def article(song):
         if song in arts:
@@ -62,37 +77,53 @@ def rebuild(path, prefix):
         n, title = a["n"], a["title"]
         glyph = ('<span class="glyph glyph-pair">%s</span>' % a["glyph"]) if a.get("pair") else ('<span class="glyph">%s</span>' % a["glyph"])
         head_extra = ' <span class="sub">Coming soon</span>' if a["soon"] else ""
-        cls = "album album-%d%s" % (n, " soon" if a["soon"] else "")
+        rel = RELEASE.get(n)
+        sealed = bool(rel)
+        cls = "album album-%d%s" % (n, " sealed" if sealed else "")
+        data = (' data-release="%s"' % rel) if sealed else ""
         lazy = ' loading="lazy"' if n > 2 else ""
         quote = H.escape(a["quote"], quote=False)
-        tracks = "\n".join('            <li><span class="n">%d</span> %s%s</li>' % (
-            i + 1, H.escape(s, quote=False), ' <span class="soon-tag">Coming soon</span>' if a["soon"] else "")
-            for i, s in enumerate(a["tracks"]))
-        s = ["      <!-- %d %s%s -->" % (n, title.upper(), " — COMING SOON" if a["soon"] else ""),
-             '      <section class="%s" id="album-%d">' % (cls, n),
+        tracks = "\n".join('            <li><span class="n">%d</span> %s</li>' % (i + 1, H.escape(t_, quote=False))
+                            for i, t_ in enumerate(a["tracks"]))
+        cover_img = '<img class="cover" src="%sassets/covers/%s" alt="%s album art" width="400" height="400"%s/>' % (prefix, a["cover"], title, lazy)
+        if sealed:
+            cover_img = '<span class="cover-wrap">%s<span class="seal-skin" aria-hidden="true"></span></span>' % cover_img
+        s = ["      <!-- %d %s%s -->" % (n, title.upper(), (" — SEALED UNTIL " + rel) if sealed else ""),
+             '      <section class="%s" id="album-%d"%s>' % (cls, n, data),
              '        <div class="album-mark">%s</div>' % glyph,
-             '        <h2 class="album-head"><span class="num">%d</span> %s%s</h2>' % (n, title, head_extra),
+             '        <h2 class="album-head"><span class="num">%d</span> %s</h2>' % (n, title),
              '        <div class="art-col">',
-             '          <img class="cover" src="%sassets/covers/%s" alt="%s album art" width="400" height="400"%s/>' % (prefix, a["cover"], title, lazy),
+             "          " + cover_img,
              '          <blockquote class="quote">%s</blockquote>' % quote,
              "        </div>",
              '        <div class="tracks-col">',
              '          <ol class="tracks">', tracks, "          </ol>"]
-        if a["soon"]:
-            s += ['          <p class="lyrics-soon">Lyrics coming soon</p>', "        </div>", '        <div class="play-col">',
-                  '          <div class="player coming-card">', '            <p class="cc-title">%s</p>' % title,
-                  '            <p class="cc-sub">Coming soon</p>', '            <div class="cc-rule"></div>',
-                  '            <p class="cc-lyr">Lyrics coming soon</p>', "          </div>",
-                  "          " + stream_soon.strip(), "        </div>", "      </section>", ""]
-        else:
-            pl = player_full.replace("01-being.webp", a["cover"]).replace("Being / Fullness", title).replace("04:18", a["dur"])
+        if n in LYRICS_READY and not sealed:
             s += ['          <button class="lyrics-toggle" data-toggle aria-expanded="false" aria-controls="lyrics-%d">' % n,
                   '            View lyrics <span class="chev">∨</span> <span class="hint">(Quechua + translations)</span>',
-                  "          </button>", "        </div>", '        <div class="play-col">',
-                  "          " + pl.strip(), "          " + stream_full.strip(), "        </div>",
-                  '        <div class="lyrics" id="lyrics-%d">' % n, '          <div class="lyrics-inner">', '            <div class="lyrics-box">']
+                  "          </button>"]
+        else:
+            s += ['          <p class="sealed-line">The words are still beneath.</p>']
+        s += ["        </div>", '        <div class="play-col">']
+        if sealed:
+            s += ['          <div class="seal-card" aria-label="%s surfaces %s">' % (title, when(rel)),
+                  '            <p class="sc-title">%s</p>' % title,
+                  '            <p class="sc-when">Surfaces <time datetime="%s">%s</time></p>' % (rel, when(rel)),
+                  '            <svg class="sc-crack" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">',
+                  '              <path class="faint" d="M 0 11 L 9 10.2 L 17 12 L 26 9.5 L 33 11.5 L 41 8.6 L 50 11 L 58 9 L 66 12.4 L 74 9.8 L 83 11.2 L 91 9.4 L 100 10.6"/>',
+                  '              <path pathLength="1" d="M 0 11 L 9 10.2 L 17 12 L 26 9.5 L 33 11.5 L 41 8.6 L 50 11 L 58 9 L 66 12.4 L 74 9.8 L 83 11.2 L 91 9.4 L 100 10.6"/>',
+                  "            </svg>",
+                  '            <p class="sc-note">Still beneath the surface.</p>',
+                  "          </div>"]
+        else:
+            pl = player_full.replace("Wave/assets/", prefix + "assets/").replace("01-being.webp", a["cover"]).replace("Being / Fullness", title).replace("04:18", a["dur"])
+            s += ["          " + pl.strip(), "          " + stream_full.strip()]
+        s += ["        </div>"]
+        if n in LYRICS_READY and not sealed:
+            s += ['        <div class="lyrics" id="lyrics-%d">' % n, '          <div class="lyrics-inner">', '            <div class="lyrics-box">']
             s += ["              " + article(song) for song in a["tracks"]]
-            s += ["            </div>", "          </div>", "        </div>", "      </section>", ""]
+            s += ["            </div>", "          </div>", "        </div>"]
+        s += ["      </section>", ""]
         out.append("\n".join(s))
     t = t[:start] + "\n".join(out) + "\n" + t[end:]
 

@@ -91,5 +91,8 @@
 
   if (shouldUnlockFromHash()) {
     unlock({ scroll: true, instant: true });
+  } else {
+    /* the surface is open: the reader scrolls straight from the cover into the stone */
+    unlock({ scroll: false });
   }
 })();
