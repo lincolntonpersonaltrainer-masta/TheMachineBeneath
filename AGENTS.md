@@ -73,6 +73,8 @@ Use these questions to judge the result.
 
 - [x] **DOC03 · Codex · 2026-12-16 UTC** — Added the numbered design proposal and eight-pass sequence to AGENTS.md. Verified items 1–60, sequence coverage, internal links and staged whitespace. Implementation status stays in the roadmap and completion log.
 
+- [x] **D01–D06 · Codex · 2026-12-16 UTC** — Rebuilt the opening in index.html, merge.css and shore.js. Drag exposes the bound volume. The first view shows the breaker and selecting Being calms it. Removed the old weather effects. Chromium journey passed both routes at seven sizes, motion and keyboard checks. Checked drag and all phases at eleven sizes. Captures in /tmp/wave-review-hz0qfoof and /tmp/drag.png. Material detail uses simulated lighting. Physical touch untested.
+
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
 ## Live preview

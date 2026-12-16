@@ -152,9 +152,36 @@ html.book-in-view #soundDock {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("ocean.webp") center bottom / 100% 100% no-repeat;
-  filter: saturate(.62);
+  background: url("ocean.webp") center top / 100% 175%;
+  opacity: .8;
 }
+.shore, .shore > * { position: absolute; inset: 0; pointer-events: none; }
+.shore { overflow: hidden; }
+.shore > * {
+  transition: translate 1.6s ease, opacity 1.6s;
+  width: 100%;
+  height: 100%;
+}
+.swell, .breaker {
+  background: url("ocean.webp") center bottom / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent 42%, black 65%);
+}
+.swell {
+  background-size: 225% 100%;
+  background-position: left bottom;
+  transform: translateY(var(--drift,0px));
+}
+.breaker {
+  mask-image: radial-gradient(ellipse 67% 54% at right bottom, black 55%, transparent 90%);
+  transform: translateY(calc(var(--drift,0px) * 3));
+}
+#bookWorld[data-phase="0"][data-chosen] .breaker { opacity: 0; }
+#bookWorld[data-phase="1"] .breaker { translate: 12% 11%; }
+#bookWorld[data-phase="2"] .breaker { translate: 4% 4%; }
+#bookWorld[data-phase="3"] .breaker { translate: 0 -2%; mask-image: radial-gradient(ellipse 65% 44% at right 70%, black 48%,transparent 88%); }
+#bookWorld[data-phase="4"] .breaker { translate: -4% 14%; }
+#bookWorld[data-phase="5"] .breaker { opacity: 0; }
+#bookWorld[data-phase="5"] .swell { translate: 0 4%; }
 #bookStage { --ink: #302316; }
 #bookStage .masthead {
   position: relative;
@@ -164,7 +191,7 @@ html.book-in-view #soundDock {
   align-items: center;
   gap: 1.4rem;
   min-height: clamp(4rem, 10svh, 6rem);
-  border-bottom: 1px solid #70491f55;
+
   z-index: 21;
   color: var(--ink);
 }
@@ -180,6 +207,8 @@ html.book-in-view #soundDock {
 .masthead .sound-toggle::before { content: "○ "; }
 .masthead .sound-toggle.on::before { content: "● "; }
 #bookWorld .center-column {
+  position: relative;
+  z-index: 10;
   width: min(80%, 68rem);
   height: 66svh;
   display: grid;
@@ -194,17 +223,54 @@ html.book-in-view #soundDock {
   grid-area: cover;
   justify-self: center;
   --cover-width: min(29vw, 36svh, 440px);
-  animation: none;
+  --depth: calc(var(--cover-width) * .115);
+  width: var(--cover-width);
+  perspective: 1400px;
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+  perspective-origin: 75% 40%;
 }
-#bookWorld .book-wrap::after {
-  width: 3.5%;
-  right: -2.4%;
-  box-shadow: .7rem .9rem 1rem #36241966;
+.book-wrap:active { cursor: grabbing; }
+.binding {
+  transform-style: preserve-3d;
+  transform: rotateY(calc(-13deg + var(--turn, 0deg))) rotateX(-4deg);
+  transition: transform .65s cubic-bezier(.22,.72,.26,1);
 }
-#bookWorld .book-cover { border-radius: 2px 5px 5px 2px; }
-#bookWorld .sheen {
-  background: linear-gradient(90deg,#30201880,#fff4db66 2%,#21140445 3%,transparent 6%),
-    linear-gradient(114deg,transparent 30%,#fff4db38,transparent 68%);
+.book-wrap:active .binding { transition: none; }
+.book-cover { display: block; width: 100%; height: auto; border-radius: 3px 5px 5px 3px; }
+.back-board {
+  position: absolute; inset: 0; border-radius: 4px;
+  background: #67462e;
+  transform: translateZ(calc(-1 * var(--depth)));
+  box-shadow: 3px 5px 6px #311e0c99, 22px 27px 35px #3e280f61;
+}
+.binding::before, .binding::after {
+  content: "";
+  position: absolute;
+  height: var(--depth);
+  left: 0; right: 0;
+  background: repeating-linear-gradient(#f8ebcd 0 1px,#bdab89 1px 2px);
+}
+.binding::before { top: 0; transform-origin: top; transform: rotateX(-90deg); }
+.binding::after { bottom: 0; transform-origin: bottom; transform: rotateX(90deg); filter: brightness(.7); }
+.leaves, .spine-cloth {
+  position: absolute; top: 0; bottom: 0;
+  width: var(--depth);
+  background: linear-gradient(#0002, transparent 5%, transparent 92%, #37170052),
+    repeating-linear-gradient(90deg,#f8ebcd 0 1px,#bdab89 1px 2px);
+}
+.leaves { right: 0; transform-origin: right; transform: rotateY(-90deg); }
+.spine-cloth {
+  left: 0; transform-origin: left; transform: rotateY(90deg);
+  background: linear-gradient(90deg,#ad946b,#ffefd2 22%,#cebb99 72%,#887051);
+}
+.sheen {
+  position: absolute; inset: 0; border-radius: 3px;
+  box-shadow: inset 0 1px 1px #fffa, inset -2px -2px 4px #3319004d;
+  background: linear-gradient(90deg,#2c18096b,#fff7df77 2%,#341e0b44 3.5%,transparent 6%),
+    radial-gradient(ellipse at calc(50% + var(--mx,0) * 55%) calc(72% + var(--my,0) * 20%),#f5be5e55,transparent 32%);
 }
 .book-voices { grid-area: voices; align-self: end; }
 .book-voice span {
@@ -242,53 +308,81 @@ html.book-in-view #soundDock {
   justify-self: start;
 }
 #bookWorld .book-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 1.6rem;
-  padding: .7rem 1.35rem;
-  min-height: 44px;
-  background: #271f17;
-  color: #fff1d9;
-  font-size: 1rem;
+  display: inline-block;
+  position: relative;
+  line-height: 44px;
+  color: #38210e;
+  font-size: 1.28rem;
+  text-decoration: none;
+  font-weight: 600;
 }
-#bookWorld .book-link:hover { background: #53371f; }
+.book-link span { margin-left: 1rem; }
+.book-link::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 0; height: 6px; width: 115%;
+  background: linear-gradient(90deg,#885316 35%,#fff8c1 50%,#885316 65%) 0 / 350%;
+  clip-path: polygon(0 38%,78% 38%,83% 0,86% 54%,93% 25%,100% 100%,93% 47%,86% 78%,83% 25%,78% 60%,0 60%);
+}
+.book-link:is(:focus-visible,:hover)::after { background-position: 100%; transition: background-position .8s; }
 #bookWorld .orbit {
   position: absolute;
-  inset: auto auto 20svh;
-  width: auto;
-  height: auto;
-  animation: none;
-  display: flex;
-  pointer-events: auto;
-  background: #f9eed9ed;
-  border-block: 1px solid #70491f55;
-  box-shadow: 0 2px 18px #432a1517;
+  z-index: 12;
+  bottom: 19svh;
+  left: max(8%, 50% - 35rem);
+  width: min(48%, 35rem);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  color: #472b12;
 }
-#bookWorld .osym {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .45em;
-  color: #583719;
-  min-width: 44px;
-  min-height: 46px;
-  padding: .3rem clamp(.6rem, 1.3vw, 1.5rem);
-  font: 600 1rem/1.1 var(--serif);
+.orbit::before, .orbit::after {
+  position: absolute;
+  content: "";
+  top: 19px;
+  left: 8.333%;
+  width: 83.333%;
+  height: 1px;
+  background: #98652e99;
+  pointer-events: none;
 }
-#bookWorld .counter { font: 1rem/1 serif; }
-#bookWorld .osym:hover { background: #ecd5b1; }
-#bookWorld .osym[aria-pressed=true] { background: #322417; color: #ffdf9b; }
-@media (max-width: 1000px) {
-  #bookWorld .osym { flex-direction: column; gap: .22rem; font-size: .91rem; padding: .4rem .65rem; }
+.orbit::after {
+  left: calc((var(--phase,0) + .5) * 100% / 6 - 2px);
+  width: 5px; height: 5px; border-radius: 50%;
+  top: 17px; transition: left .45s ease-in-out;
+  background: #fff2b6; box-shadow: 0 0 7px #bc7919;
+}
+.osym {
+  display: grid; justify-items: center; gap: .24rem;
+  position: relative; z-index: 1;
+  font: 600 1.06rem/1.2 var(--serif);
+  font-variant: small-caps;
+  text-shadow: 0 0 4px #ffefd5, 0 0 8px #ffefd5;
+}
+.counter {
+  display: grid; place-content: center;
+  position: relative;
+  width: 38px; height: 38px;
+  border-radius: 50%; background: radial-gradient(#f6e6c9 40%,transparent 70%);
+  font: 1.1rem serif;
+}
+.osym[aria-pressed=true] .counter, .osym:hover .counter { box-shadow: inset 0 0 0 1px #92591e; }
+.osym[aria-pressed=true] .counter::after {
+  content: ""; position: absolute; inset: 3px 2px 2px 4px;
+  border: 1px solid #9a622889; border-radius: 48% 52% 47% 53%;
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  #bookWorld .orbit { width: 55%; left: 5%; }
+  .osym { font-size: .92rem; }
+}
+@media (min-width: 701px) {
+  #bookWorld[data-phase="0"] #waveLine { max-width: 13em; text-wrap: balance; }
 }
 #bookStage :focus-visible { outline: 2px solid #95501e; outline-offset: 3px; }
 #bookWorld[data-motion-paused] * { animation-play-state: paused !important; }
-#bookWorld .wash, #bookWorld .ember, #bookWorld .rays, #bookWorld .veins { display: none; }
-#bookWorld .ground-glow, #bookWorld .vignette { display: none; }
 #bookWorld .crack-layer { z-index: 4; }
 @media (max-width: 700px) and (orientation: portrait) {
   .book-root { --book-height: max(100svh, 46rem); }
-  #bookWorld::before { background-size: auto 60%; background-position: 78% bottom; mask-image: linear-gradient(transparent 40%, black 72%); }
+  .breaker { background-size: auto 60%; background-position: 78% bottom; mask-image: linear-gradient(transparent 70%, black 89%); }
   #bookStage .masthead { gap: .75rem; min-height: 3.5rem; }
   .masthead button { font-size: .8rem; }
   #bookWorld .center-column {
@@ -307,26 +401,21 @@ html.book-in-view #soundDock {
   .book-voice.wave { margin-top: .9rem; }
   #waveLine { font-size: 1.1rem; min-height: 2.36em; }
   #bookWorld .book-links { justify-self: center; }
-  #bookWorld .orbit {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    width: min(86%, 24rem);
-    position: relative;
-    inset: auto;
-    margin-top: 1rem;
-  }
-  #bookWorld .osym { padding: .25rem 0; }
+  #bookWorld .orbit { width: 90%; left: auto; position: relative; bottom: auto; margin-top: 1rem; }
+  .osym { font-size: clamp(.77rem,3.5vw,1rem); }
+  .phase-name { letter-spacing: -.025em; }
+  .swell { mask-image: linear-gradient(transparent 76%,black 95%); }
 }
 @media (max-height: 680px) and (orientation: landscape) {
   .book-root { --book-height: max(100svh, 35rem); }
   #bookWorld .center-column { height: 21rem; gap: .75rem 3vw; width: 88%; }
   #bookWorld .book-wrap { --cover-width: min(28vw, 12rem); }
   #oceanLine { font-size: 2rem; }
-  #bookWorld .orbit { bottom: 13%; }
+  #bookWorld .orbit { bottom: 13%; width: min(88%, 32rem); left: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   #bookWorld *, #bookWorld *::after { transition: none !important; animation: none !important; }
-  #bookWorld :is(.book-cover, .sheen) { transform: none; }
+  #bookWorld *::before { transition: none !important; }
 }
 /* The light shaft under the rip used to start exactly at the hero's top edge
    with its gradient still bright there, so the box clipped it into a hard
