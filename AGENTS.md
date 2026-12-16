@@ -75,6 +75,8 @@ Use these questions to judge the result.
 
 - [x] **D01–D06 · Codex · 2026-12-16 UTC** — Rebuilt the opening in index.html, merge.css and shore.js. Drag exposes the bound volume. The first view shows the breaker and selecting Being calms it. Removed the old weather effects. Chromium journey passed both routes at seven sizes, motion and keyboard checks. Checked drag and all phases at eleven sizes. Captures in /tmp/wave-review-hz0qfoof and /tmp/drag.png. Material detail uses simulated lighting. Physical touch untested.
 
+- [x] **D07–D12,D57 · Codex · 2026-12-16 UTC** — Two entrances share canvas contours, a curved desktop constellation and alternating mobile links in Wave/css/tide.css and Wave/js/tide.js. Both index pages updated. crack.js and crack.css open a reversible jagged dark seam with fibers. Used the existing torn mask with drawn lips in place of detached paper fragments. D08 still needs separate moving fragments. Seven Chromium sizes passed on both routes plus motion. Reviewed /tmp/f1440.png, /tmp/t390.png and /tmp/wave-review-x20n5bgr.
+
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
 ## Live preview

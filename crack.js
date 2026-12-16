@@ -56,8 +56,8 @@
     var controls = docRect(paper.querySelector(".orbit"));
     var stacked = cover.bottom < docRect(paper.querySelector(".book-voices")).top;
     // Follow the outer margin around stacked type, or pass right of the phase controls.
-    var start = stacked ? cover.left + 8 : cover.left + cover.w / 2;
-    var edge = stacked ? W * 0.045 : Math.max(controls.right + 28, start - W * 0.08);
+    var start = stacked ? cover.left + 8 : cover.left + cover.w * .19;
+    var edge = stacked ? W * 0.045 : Math.max(controls.right + 28, start - W * 0.025);
     pts.push([start, cover.bottom - 26]);
     pts.push([edge, cover.bottom + 6]);
     pts.push([edge, Math.max(cover.bottom + 12, controls.bottom + 10)]);
@@ -146,6 +146,44 @@
     return points.map(function (p, i) { return (i ? "L" : "M") + (p[0] - ox).toFixed(1) + " " + (p[1] - oy).toFixed(1); }).join(" ");
   }
 
+  // Both lips follow the original seam so they meet on reverse scroll.
+  const core = document.createElementNS(NS, "path");
+  const fibers = document.createElementNS(NS, "path");
+  core.setAttribute("class", "cut-core");
+  fibers.setAttribute("class", "cut-fibers");
+  paperLayer.insertBefore(core, paperLayer.querySelector(".crack-main"));
+  paperLayer.append(fibers);
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let lips = [], lastGap = -1;
+  function cut(points, rect) {
+    const rand = rng(138);
+    lips = points.map(([x,y], i) => {
+      const depth = i / points.length;
+      const width = Math.min(rect.w / 45, 35) * depth * (.48 + rand() * .52);
+      return { x: x - rect.left, y: y - rect.top, width, fiber: rand() * 5 };
+    });
+    lastGap = -1;
+  }
+  function part() {
+    const t = still.matches ? 0 : Math.max(0, Math.min(1, (scrollY / innerHeight - .12) / .65));
+    const gap = Math.round(t * t * (3 - 2 * t) * 100) / 100;
+    if (gap === lastGap || !lips.length) return;
+    lastGap = gap;
+    paperLayer.style.setProperty("--opening", Math.min(1, gap * 5));
+    const right = [], left = [], hairs = [];
+    for (const { x, y, width, fiber } of lips) {
+      const dx = gap * width;
+      left.push([x - dx, y]);
+      right.push([x + dx, y]);
+      if (dx > 2) {
+        const side = fiber > 2.5 ? 1 : -1;
+        hairs.push(d([[x + side * dx,y],[x + side * (dx - fiber),y + 2]],0,0));
+      }
+    }
+    core.setAttribute("d", d(left.concat(right.reverse()), 0, 0) + "Z");
+    fibers.setAttribute("d", hairs.join(" "));
+  }
+  still.addEventListener("change", part);
   var mainPts = [];
   function clipTo(points, top, bottom) {
     return points.filter(function (p) { return p[1] >= top - 60 && p[1] <= bottom + 60; });
@@ -170,6 +208,7 @@
       layer.setAttribute("viewBox", "0 0 " + hr.w + " " + hr.h);
       layer.style.height = hr.h + "px";
       var seg = clipTo(t.main, hr.top, hr.bottom);
+      if (host === paper) cut(seg, hr);
       var main = d(seg, hr.left, hr.top);
       layer.querySelector(".crack-main").setAttribute("d", main);
       layer.querySelector(".crack-glow").setAttribute("d", main);
@@ -182,6 +221,7 @@
 
   function progress() {
     if (!mainPts.length) return;
+    part();
     var sy = (window.scrollY || 0) + window.innerHeight;
     var y0 = mainPts[0][1], y1 = mainPts[mainPts.length - 1][1];
     var p = (sy - y0) / Math.max(1, y1 - y0) + 0.08;

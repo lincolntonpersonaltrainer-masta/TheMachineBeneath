@@ -119,3 +119,13 @@ html {
   filter: drop-shadow(0 0 3px #f9d377);
 }
 #bookWorld[data-repaired] .crack-layer .crack-branch { opacity: 0; }
+
+#bookWorld .cut-core {
+  fill: #15120e;
+  stroke: #f3c266;
+  stroke-width: .8px;
+  filter: drop-shadow(2px 2px 2px #4a290977);
+}
+#bookWorld .cut-fibers { stroke: #fff0ca; stroke-width: .72px; }
+#bookWorld .cut-core, #bookWorld .cut-fibers { opacity: var(--opening, 0); }
+#bookWorld[data-repaired] :is(.cut-core, .cut-fibers) { display: none; }

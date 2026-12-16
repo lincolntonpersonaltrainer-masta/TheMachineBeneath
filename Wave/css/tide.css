@@ -1,0 +1,125 @@
+/* The stone between the two surfaces is deliberately left empty. */
+#waveStage .hero { padding-top: 38svh; }
+.gold-tide {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  left: 0;
+  height: clamp(22rem, 45vw, 52rem);
+  mask-image: linear-gradient(transparent, black 16%, black 76%, transparent);
+  pointer-events: none;
+}
+#waveStage .gold-tide { top: calc(38svh - 6vw); }
+.hero .wave-title {
+  font-size: clamp(4.25rem, 14.5vw, 14rem);
+  letter-spacing: -.061em;
+  scroll-margin-top: 12svh;
+  text-shadow: 0 3px 36px #050506;
+}
+.hero .bridge { margin-top: 2rem; }
+.book-origin {
+  display: block;
+  position: absolute;
+  top: 2rem; left: 0; right: 0;
+  color: #ecd19c;
+  text-decoration: none;
+  font: italic 1.1rem var(--serif);
+}
+.book-origin:hover { text-decoration: underline; }
+.hero .symbols {
+  position: relative;
+  max-width: 70rem;
+  gap: 0;
+  margin: 3.5rem auto 5.75rem;
+}
+.hero .symbols::before {
+  content: "";
+  position: absolute;
+  top: -54px;
+  left: 7.14%;
+  width: 85.72%;
+  height: 140px;
+  border-bottom: 1px solid #c89b5599;
+  border-radius: 0 0 50% 50%;
+  clip-path: inset(39px 0 0);
+}
+.hero .symbols a {
+  position: relative;
+  border: 0;
+  padding: 0;
+  gap: .28rem;
+  top: var(--dip);
+  font-size: clamp(1rem,1.45vw,1.25rem);
+  color: #f7ead4;
+  isolation: isolate;
+}
+.hero .symbols small {
+  font-size: .78rem;
+  letter-spacing: .16em;
+  color: #d8b27c;
+}
+.hero .symbols a span {
+  display: grid;
+  place-content: center;
+  width: 42px; height: 42px;
+  border: 1px solid #c1985377;
+  border-radius: 50%;
+  background: #131312;
+  font-size: 1.2rem;
+}
+.hero .symbols a::before {
+  content: "";
+  position: absolute;
+  inset: -55% -15%;
+  background: var(--sleeve) center / cover;
+  mask-image: radial-gradient(ellipse,black,transparent 69%);
+  opacity: 0;
+  transition: opacity .42s ease;
+  z-index: -1;
+  pointer-events: none;
+}
+.hero .symbols a:is(:focus-visible,:hover)::before { opacity: .58; }
+.hero .symbols a:is(:focus-visible,:hover) { text-shadow: 0 1px 5px black; }
+@media(max-width: 760px) {
+  .hero .wave-title { font-size: 19vw; }
+  .hero .hero-content { padding-inline: .65rem; }
+  .hero .symbols {
+    display: flex;
+    flex-direction: column;
+    max-width: 25rem;
+    margin: 2.5rem auto;
+  }
+  .hero .symbols::before {
+    top: 0; bottom: 0; left: 50%; width: 1px; height: auto;
+    background: linear-gradient(transparent,#ceaa6b 7% 93%,transparent);
+    clip-path: none;
+  }
+  .hero .symbols a {
+    top: 0;
+    display: flex; align-items: center;
+    flex: auto; min-height: 54px;
+    width: calc(50% + 21px);
+    gap: .6rem;
+    font-size: clamp(.98rem,4.2vw,1.14rem);
+  }
+  .hero .symbols a:nth-child(odd) { align-self: end; }
+  .hero .symbols a:nth-child(even) { flex-direction: row-reverse; }
+  .hero .symbols small { position: absolute; right: calc(100% + 1rem); }
+  .hero .symbols a:nth-child(even) small { left: calc(100% + 1rem); right: auto; }
+  .hero .symbols a span { flex: none; }
+  .hero .symbols a::before { inset: -55% 0; }
+  .gold-tide { height: 21rem; }
+  .book-origin { font-size: .98rem; }
+}
+@media(prefers-reduced-motion: reduce) {
+  #waveStage .hero { padding-top: 8svh; }
+  #waveStage .gold-tide { top: 0; }
+  .hero .symbols a::before { transition: none; }
+}
+.world .bg-plate.top { background-image: url("../assets/bg-top-stone.webp"); }
+.hero .bridge { color: #f4e7cf; text-shadow: 0 1px 5px #000; }
+.hero .tear-glow { opacity: .18; }
+@media(max-width:760px) {
+  .hero .bridge { font-size: 1.26rem; }
+  .hero .gold-tide { opacity: .7; }
+}
