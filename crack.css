@@ -1,5 +1,5 @@
 /* ONE SURVIVING CRACK — step 4 of the arc.
-   A single fracture enters the stone beneath the tear, threads the six
+   A single fracture enters the stone beneath the tear, threads the seven
    movements, reaches the dawn, and continues into the returning cream as a
    repaired scar. Drawn by crack.js from the live layout. */
 
@@ -25,6 +25,10 @@ html {
 /* in the returning cream: above the paper, beneath the text */
 .return-paper .crack-layer {
   z-index: 1;
+  mask-image: var(--tear-mask-flip), linear-gradient(#000, #000);
+  mask-size: 100% var(--rrip), 100% calc(100% - var(--rrip) + 5px);
+  mask-position: top, bottom;
+  mask-repeat: no-repeat;
 }
 
 .crack-layer path {

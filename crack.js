@@ -65,29 +65,42 @@
     pts.push([center - gap * 0.65, surface.bottom]);
 
     var hero = docRect(wave.querySelector(".hero"));
-    pts.push([W * 0.08, hero.top + hero.h * 0.35]);
-    pts.push([W * 0.04, hero.bottom - 40]);
+    var navigation = docRect(wave.querySelector(".symbols"));
+    var margin = Math.min(0.08 * W, navigation.left / 2);
+    pts.push([margin, hero.top + hero.h * 0.2]);
+    pts.push([margin, hero.bottom]);
 
-    albums.forEach(function (a) {
-      var ar = docRect(a);
-      var sleeve = docRect(a.querySelector(".cover"));
-      var tracks = docRect(a.querySelector(".tracks-col"));
-      // Stay between the sleeve and the type, or beside the mobile spine.
-      var x = tracks.left > sleeve.right ? (sleeve.right + tracks.left) / 2 : tracks.left / 2;
-      pts.push([x + wob(10), ar.top + ar.h * 0.22 + wob(30)]);
-      pts.push([x + wob(14), ar.top + ar.h * 0.7 + wob(30)]);
+    albums.forEach(function (album) {
+      var section = docRect(album);
+      var sleeve = docRect(album.querySelector(".cover"));
+      var tracks = docRect(album.querySelector(".tracks-col"));
+      var gutter = tracks.left > sleeve.right ? (sleeve.right + tracks.left) / 2 : tracks.left / 2;
+      var lyrics = album.querySelector(".lyrics");
+      var panel = lyrics && docRect(lyrics);
+      var end = panel && panel.h ? panel.top - 24 : section.bottom - 36;
+      pts.push([gutter, section.top + 12]);
+      pts.push([gutter + wob(10), section.top + (end - section.top) * 0.45]);
+      pts.push([gutter, end]);
+      if (panel && panel.h) {
+        // Cross the gutter in the gap above expanded lyrics.
+        pts.push([panel.left / 2, panel.top - 10]);
+        pts.push([panel.left / 2, panel.bottom + 8]);
+      }
     });
 
     if (footer) {
-      var fr = docRect(footer);
-      pts.push([W * 0.5 + wob(60), fr.top + 40]);
-      pts.push([W * 0.46 + wob(40), fr.bottom - 10]);
+      var portrait = docRect(footer.querySelector(".who"));
+      var side = Math.max(3, portrait.left / 2);
+      pts.push([side, portrait.top - 12]);
+      pts.push([side, portrait.bottom + 10]);
     }
     if (ret) {
-      var rr = docRect(ret);
-      pts.push([W * 0.45 + wob(30), rr.top + rr.h * 0.28]);
-      pts.push([W * 0.52 + wob(30), rr.top + rr.h * 0.62]);
-      pts.push([W * 0.5 + wob(20), rr.bottom + 20]);
+      // Follow the returning sheet up to the rim of the last hollow circle.
+      var circle = docRect(ret.querySelector(".return-glyphs span:last-child"));
+      var target = circle.left + circle.w / 2;
+      pts.push([W * 0.49, docRect(ret).top - 30]);
+      pts.push([target, circle.top - 16]);
+      pts.push([target, circle.top + circle.h * 0.26]);
     }
     return pts;
   }
@@ -99,6 +112,7 @@
     for (var i = 0; i < pts.length - 1; i++) {
       var a = pts[i], b = pts[i + 1];
       var len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (!len) continue;
       var steps = Math.max(4, Math.round(len / (i < 7 ? 5 : 22)));
       var drift = 0;
       for (var s = 0; s < steps; s++) {
@@ -107,14 +121,18 @@
         drift = (drift + (rand() - 0.5) * roughness) * 0.82;
         var nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len;
         if (i === 0) drift = Math.max(-3, Math.min(3, drift));
-        var x = a[0] + (b[0] - a[0]) * t + nx * drift;
+        var baseX = a[0] + (b[0] - a[0]) * t;
+        // Scale the fracture to fit narrow phone margins.
+        var x = baseX + nx * drift * Math.min(1, baseX / 22);
         var y = a[1] + (b[1] - a[1]) * t + ny * drift;
+        x = Math.max(3, x);
         out.push([x, y]);
-        if (i > 0 && rand() < (i < 6 ? 0.11 : 0.045)) {
+        if (i > 0 && i < pts.length - 3 && rand() < (i < 6 ? 0.11 : 0.045)) {
           /* a short side-fracture that dies out */
           var dir = rand() < 0.5 ? -1 : 1, bl = 18 + rand() * 70, bx = x, by = y, seg = [[x, y]];
           for (var k = 0; k < 6; k++) { bx += dir * bl / 6 * (0.6 + rand() * 0.8); by += bl / 6 * (0.3 + rand() * 0.9); seg.push([bx, by]); }
-          branches.push(seg);
+          // Keep side veins out of the text column.
+          if (i < 6 || bx < x) branches.push(seg);
         }
       }
     }
@@ -139,6 +157,12 @@
       var layer = pair[0], host = pair[1];
       if (!layer || !host) return;
       var hr = docRect(host);
+      if (host === ret) {
+        // The torn paper overhangs the section into the footer.
+        hr.top = docRect(ret.querySelector(".return-rip-edge")).top;
+        hr.h = hr.bottom - hr.top;
+        layer.style.top = (hr.top - docRect(ret).top) + "px";
+      }
       layer.setAttribute("width", hr.w);
       layer.setAttribute("height", hr.h);
       layer.setAttribute("viewBox", "0 0 " + hr.w + " " + hr.h);
@@ -156,7 +180,7 @@
 
   function progress() {
     if (!mainPts.length) return;
-    var sy = (window.scrollY || 0) + window.innerHeight * 0.7;
+    var sy = (window.scrollY || 0) + window.innerHeight;
     var y0 = mainPts[0][1], y1 = mainPts[mainPts.length - 1][1];
     var p = (sy - y0) / Math.max(1, y1 - y0) + 0.08;
     p = p < 0 ? 0 : p > 1 ? 1 : p;
@@ -168,13 +192,24 @@
     if (queued) return; queued = true;
     requestAnimationFrame(function () { queued = false; progress(); });
   }, { passive: true });
-  window.addEventListener("resize", build);
-  document.addEventListener("click", function (e) {
-    if (e.target.closest && (e.target.closest("[data-toggle]") || e.target.closest("#listenLink"))) {
-      setTimeout(build, 750); setTimeout(build, 1600);
-    }
-  });
-  setTimeout(build, 200);
-  setTimeout(build, 2600);
-  if (document.readyState === "complete") build(); else window.addEventListener("load", build);
+  var pendingBuild = false;
+  function scheduleBuild() {
+    if (pendingBuild) return;
+    pendingBuild = true;
+    requestAnimationFrame(function () {
+      pendingBuild = false;
+      build();
+    });
+  }
+
+  window.addEventListener("resize", scheduleBuild);
+  window.addEventListener("load", scheduleBuild);
+  if (document.fonts) document.fonts.ready.then(scheduleBuild);
+  if (window.ResizeObserver) {
+    var observer = new ResizeObserver(scheduleBuild);
+    [paper, wave, footer, ret].concat(albums).forEach(function (element) {
+      if (element) observer.observe(element);
+    });
+  }
+  scheduleBuild();
 })();

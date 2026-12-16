@@ -140,12 +140,14 @@
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", function () { measure(); frame(); });
-  /* lyrics panels change the page height; re-measure after they animate */
-  document.addEventListener("click", function (e) {
-    if (e.target.closest && e.target.closest("[data-toggle]")) setTimeout(function () { measure(); frame(); }, 700);
-  });
-  setTimeout(function () { measure(); frame(); }, 300);
-  setTimeout(function () { measure(); frame(); }, 2500);
+  if (window.ResizeObserver) {
+    var layoutObserver = new ResizeObserver(function () {
+      measure();
+      onScroll();
+    });
+    albums.forEach(function (album) { layoutObserver.observe(album); });
+    if (wave) layoutObserver.observe(wave);
+  }
   measure(); frame();
 
   /* return to the beginning */
