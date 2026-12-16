@@ -6,6 +6,9 @@
   const recordings = {
     // "album-1": { 1: "assets/audio/kay.mp3" }
   };
+  // Approved lines use the same album and track keys as recordings.
+  // Each line has q (Quechua), e (English) and optional start in seconds.
+  const verses = {};
   const waveBase = new URL("../", document.currentScript.src);
   const players = [];
   const audio = document.createElement("audio");
@@ -14,6 +17,69 @@
 
   let activePlayer;
   let playRequest = 0;
+
+  let meter;
+  let streamSource;
+
+  function detachMeter() {
+    streamSource?.disconnect();
+    streamSource = null;
+    document.dispatchEvent(new CustomEvent("wave-signal", {
+      detail: { name: "song", analyser: null }
+    }));
+  }
+
+  audio.addEventListener("playing", () => {
+    if (!audio.captureStream || !window.AudioContext) return;
+    try {
+      const stream = audio.captureStream();
+      if (!stream.getAudioTracks().length) return;
+      meter ??= new AudioContext();
+      streamSource?.disconnect();
+      streamSource = meter.createMediaStreamSource(stream);
+      const analyser = meter.createAnalyser();
+      analyser.fftSize = 1024;
+      streamSource.connect(analyser);
+      document.dispatchEvent(new CustomEvent("wave-signal", {
+        detail: { name: "song", analyser }
+      }));
+    } catch {
+      // Some stream providers allow playback only.
+      detachMeter();
+    }
+  });
+  ["pause", "emptied", "error", "ended"].forEach(type => audio.addEventListener(type, detachMeter));
+
+  function showWords(player, track, time, active) {
+    if (player.wordsTrack !== track) {
+      player.wordsTrack = track;
+      player.words.hidden = !track.lines.length;
+      player.lines.replaceChildren();
+      for (const line of track.lines) {
+        const timed = Number.isFinite(line.start);
+        const row = document.createElement(timed ? "button" : "p");
+        if (timed) {
+          row.type = "button";
+          row.onclick = () => {
+            if (activePlayer === player && Number.isFinite(audio.duration)) audio.currentTime = line.start;
+          };
+        }
+        for (const language of ["q", "e"]) {
+          const text = document.createElement("span");
+          text.lang = language === "q" ? "qu" : "en";
+          text.textContent = line[language];
+          row.append(text);
+        }
+        player.lines.append(row);
+      }
+    }
+    const current = track.lines.findLastIndex(line => line.start <= time);
+    Array.from(player.lines.children).forEach((row, index) => {
+      if (row.tagName === "BUTTON") row.disabled = !active || !Number.isFinite(audio.duration);
+      if (active && current === index) row.setAttribute("aria-current", "true");
+      else row.removeAttribute("aria-current");
+    });
+  }
 
   function formatTime(seconds) {
     if (!Number.isFinite(seconds)) return "0:00";
@@ -27,7 +93,8 @@
     const playing = active && !audio.paused && !audio.ended && !audio.error;
     const duration = active && Number.isFinite(audio.duration) ? audio.duration : 0;
     const currentTime = active && duration ? audio.currentTime : 0;
-    player.title.textContent = track.title;
+    showWords(player, track, currentTime, active);
+    if (player.title.textContent !== track.title) player.title.textContent = track.title;
     player.play.textContent = playing ? "Pause" : "Play";
     player.previous.disabled = player.index === 0;
     player.next.disabled = player.index === player.queue.length - 1;
@@ -90,6 +157,15 @@
       <label class="song-player-volume">Volume
         <input type="range" min="0" max="100" value="100">
       </label>
+      <details class="song-words" hidden>
+        <summary>Lyrics</summary>
+        <select aria-label="Lyrics language">
+          <option value="both">Quechua + English</option>
+          <option value="qu">Quechua</option>
+          <option value="en">English</option>
+        </select>
+        <div class="song-lines"></div>
+      </details>
       <p class="song-player-status" role="status"></p>`;
     const title = panel.querySelector("h3");
     title.id = album.id + "-player-title";
@@ -103,9 +179,14 @@
       seek: panel.querySelector(".song-player-progress input"),
       time: panel.querySelector("[data-time]"),
       volume: panel.querySelector(".song-player-volume input"),
+      words: panel.querySelector("details"),
+      lines: panel.querySelector(".song-lines"),
       status: panel.querySelector("[role=status]")
     };
 
+    player.words.querySelector("select").onchange = event => {
+      player.lines.dataset.language = event.target.value;
+    };
     player.play.addEventListener("click", () => {
       if (activePlayer === player && !audio.paused && !audio.ended) {
         ++playRequest;
@@ -154,7 +235,7 @@
       if (!source) return;
       const number = row.querySelector(".n").textContent;
       const title = row.textContent.trim().slice(number.length).trim();
-      queue.push({ row, title, url: new URL(source, waveBase).href });
+      queue.push({ row, title, lines: verses[album.id]?.[index + 1] || [], url: new URL(source, waveBase).href });
     });
     if (queue.length) players.push(createPlayer(album, queue));
   });

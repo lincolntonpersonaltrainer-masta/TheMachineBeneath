@@ -1,0 +1,120 @@
+.open-listening, .listening-bar button {
+  min-height: 44px;
+  color: #f0d19a;
+  font-size: 1rem;
+  border-bottom: 1px solid #cfad7166;
+}
+.open-listening { margin-top: .75rem; }
+.open-listening:hover, .listening-bar button:hover { color: white; }
+.listening :focus-visible, .open-listening:focus-visible {
+  outline: 2px solid #f4cf8d;
+  outline-offset: 3px;
+}
+html:has(.listening[open]) { overflow: hidden; }
+dialog.listening {
+  position: fixed;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0 clamp(1.25rem, 6vw, 6rem) 3rem;
+  border: none;
+  color: #fff2de;
+  background: linear-gradient(#08060560, #080605c9), url("../assets/bg-mid.webp") center / cover #100d0a;
+  overscroll-behavior: contain;
+}
+.listening::backdrop { background: #080604; }
+.listening-bar {
+  display: flex;
+  justify-content: space-between;
+  padding-block: max(1rem, env(safe-area-inset-top));
+}
+.listening-bar button[aria-pressed=true] { color: white; border-color: currentColor; }
+.listening-scene {
+  max-width: 70rem;
+  margin: auto;
+  min-height: 76svh;
+  display: grid;
+  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7vw;
+}
+.listening-art img {
+  width: 100%;
+  box-shadow: 0 0 0 1px #af905877, 0 0 8rem rgb(234 164 69 / var(--light, 0));
+  transition: box-shadow .35s;
+}
+.listening-copy h2 {
+  font: 400 clamp(2.4rem, 5vw, 5rem)/1.04 var(--serif);
+  text-wrap: balance;
+}
+.listening-copy blockquote {
+  margin-block: 1.6rem;
+  font: italic 400 clamp(1.2rem, 2vw, 1.6rem)/1.4 var(--serif);
+  white-space: pre-line;
+  color: #ead6b6;
+}
+.listening-copy canvas { display: block; width: 100%; height: 2rem; }
+.listening-copy .listening-sound { margin: .8rem 0 1rem; }
+.listening.still { background: #0b0a09; }
+.still .listening-art, .still canvas { display: none; }
+.still .listening-scene { display: grid; grid-template-columns: 1fr; max-width: 32rem; text-align: center; }
+.still .song-player-transport { justify-content: center; }
+@media (max-width: 700px) {
+  .listening-scene { grid-template-columns: 1fr; gap: 1.75rem; text-align: center; }
+  .listening-art { width: min(70vw, 34svh); margin: auto; }
+  .listening-copy blockquote { margin-block: 1rem; }
+  .listening .song-player-transport { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .listening-copy canvas { display: none; }
+}
+.song-words summary { cursor: pointer; padding: .7rem 0; color: #edca8b; }
+.song-words select { font: inherit; padding: .5rem; color: #fff2de; background: #201913; }
+.song-lines { max-height: 38svh; overflow: auto; margin-block: .6rem; }
+.song-player .song-lines > * {
+  display: grid;
+  width: 100%;
+  gap: .25rem;
+  text-align: left;
+  padding: .6rem;
+  border: none;
+  background: transparent;
+}
+.song-lines [lang=en] { font-style: italic; color: #decdb1; }
+.song-lines[data-language=qu] [lang=en],
+.song-lines[data-language=en] [lang=qu] { display: none; }
+.song-player .song-lines [aria-current] { background: #e6b55322; color: #f5ce87; }
+.listening.ceremony {
+  background: radial-gradient(ellipse at 50% 30%, #70391466, #090602de 72%),
+    url("../assets/bg-bottom.webp") center bottom / cover #160e08;
+}
+.ceremony .listening-scene {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  text-align: center;
+  max-width: 34rem;
+}
+.ceremony .listening-art {
+  width: min(56vw, 33svh);
+  margin: 1rem auto;
+  border-radius: 50%;
+  outline: 1px solid #d29e575e;
+  outline-offset: .8rem;
+}
+.ceremony img { border-radius: 50%; }
+.ceremony .listening-copy h2 { font-size: clamp(2rem, 4vw, 3.2rem); }
+.ceremony .song-player-transport { justify-content: center; }
+.listening-sound {
+  min-height: 44px;
+  padding: .7rem 1.3rem;
+  border: 1px solid #d4b45a80;
+  border-radius: 3rem;
+  font-size: 1rem;
+  letter-spacing: .08em;
+  color: #edd2a3;
+  background: #0d0b09b0;
+}
+.listening-sound::before { content: "○"; margin-right: .6em; }
+.listening-sound[aria-pressed=true]::before { content: "●"; text-shadow: 0 0 10px #efbc65; }

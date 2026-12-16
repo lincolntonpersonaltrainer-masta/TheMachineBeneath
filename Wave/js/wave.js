@@ -72,7 +72,7 @@
 
 
   // One opt-in per page visit. Crossing the tear changes the timbre, never consent.
-  const controls = Array.from(document.querySelectorAll("#soundToggle, #waveSoundToggle, .listen-ambient"));
+  const controls = Array.from(document.querySelectorAll("#soundToggle, #waveSoundToggle, .listen-ambient, .listening-sound"));
   const dock = document.getElementById("soundDock");
   const book = document.getElementById("bookWorld");
   const wave = document.getElementById("waveStage");
@@ -104,6 +104,10 @@
       recording.connect(master);
     }
     master.connect(ctx.destination);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    master.connect(analyser);
+
 
     // two low strings, barely detuned — the machine humming beneath
     const oscs = [[55, 'sine', 0.5], [55.4, 'sine', 0.5], [110.3, 'triangle', 0.12], [164.8, 'sine', 0.06]]
@@ -124,7 +128,7 @@
     lfo.connect(lfoGain); lfoGain.connect(oscs[3].og.gain);
     lfo.start();
 
-    return { ctx, master, filter, tone, recording, heartTimer: null };
+    return { ctx, analyser, master, filter, tone, recording, heartTimer: null };
   }
 
   function heartThump() {
@@ -208,6 +212,9 @@
     }
     updateScene();
     mix();
+    if (audio) document.dispatchEvent(new CustomEvent("wave-signal", {
+      detail: { name: "ambient", analyser: enabled ? audio.analyser : null }
+    }));
   }
 
   async function toggle() {

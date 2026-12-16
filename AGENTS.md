@@ -41,6 +41,8 @@
 
 - [x] **VIS01 · Codex · 2026-12-16 UTC** — Finished the book presentation and Ocean/Wave exchange (B02, B03), the seven movement compositions (M01–M07), and the portrait and paper return (E01). The shared styles use new generated horizon artwork for Holding. Begin again restores book focus and remembers the repaired seam. Chromium checked both routes at 320×568, 390×844, 768×1024, 844×390, 1440×900, and 1920×1080, including all 44 tracks, movement navigation, reduced motion, portrait dissolution, and playback with fixture recordings. Checked static navigation with JavaScript disabled. Approved masters, lyrics and publication links remain separate inputs.
 
+- [x] **VIS02 · Codex · 2026-12-16 UTC** — Both entrances share full-screen listening, Stillness and Ceremony in Wave/js/listening.js and Wave/css/listening.css. Audio analysis drives the trace and light. Wave/js/player.js supports paired lines, language selection and timed seeking. Chromium checked 320, 390, 844 and 1440 px, Escape and focus return. Temporary recordings and paired lines exercised playback and lyric controls on both routes. Updated the HTTP seam renderer and scanned 390 and 1440 px. Inspected the desktop cover shadow. Approved text, song cues and excerpt links remain pending.
+
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
 ## Live preview
@@ -82,7 +84,7 @@ The Ocean is awareness before separation. The Wave is the individual voice that 
 | [merge.js](merge.js), [arc.js](arc.js), [crack.js](crack.js), [seal.js](seal.js) | Navigation, descent, responsive fracture and release progress. Review matching CSS plus react.css. Date changes currently affect presentation. |
 | [Wave/index.html](Wave/index.html), [Wave/js](Wave/js), [Wave/css](Wave/css) | Standalone music and shared effects, local fonts, playback and ambience. Check both routes for shared changes. |
 | [Wave/assets](Wave/assets), [lyrics](lyrics), [Wave/tools](Wave/tools) | Artwork, seven paired Quechua/English templates and generation tools. Inspect generated diffs before committing. The current lyric slots are empty. |
-| [Wave/tools/README.md](Wave/tools/README.md) | Optional seam audit. Its renderer assumes file navigation and an old listenLink. Cloud Chromium needs HTTP. Inspect reported lines visually, including expected cover edges. |
+| [Wave/tools/README.md](Wave/tools/README.md) | Optional seam audit. Run its renderer against the local HTTP server. Inspect reported lines visually, including expected cover edges. |
 
 ## Roadmap
 
@@ -111,7 +113,7 @@ The Ocean is awareness before separation. The Wave is the individual voice that 
 - [x] **A02** Build playback with play, pause, seek, time, volume, previous, next, queue and recovery from unavailable audio. Verified with temporary recordings.
   - [ ] Verify playback and ambient balance with approved recordings on physical devices.
 - [ ] **A03** Support uninterrupted album order, resume, media keys, lock screen where available, direct track links and timestamp sharing. Test interruptions and slow connections.
-- [ ] **A04** Explore full-screen listening, paired words, stillness and ceremony modes. Derive waveforms and restrained lighting cues from actual audio. Silence should settle the scene.
+- [x] **A04** Explore full-screen listening, paired words, stillness and ceremony modes. Derive waveforms and restrained lighting cues from actual audio. Silence should settle the scene.
 - [ ] **L01** Populate and review original lyrics and translations with credited language contributors. Track each song separately. Support paired stanzas, language switching and readable mobile layouts.
 - [ ] **L02** Add timed lyric highlighting, line seeking and two-way links between approved book excerpts and recordings. Preserve playback while reading.
 - [x] **E01** Refine “Who is the Wave?”, accurate creative credits, portrait dissolution, closing stillness and Begin again. Check return focus and scroll position.
