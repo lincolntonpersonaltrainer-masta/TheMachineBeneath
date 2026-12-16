@@ -1,4 +1,4 @@
-/* Join layer: book viewport + Wave page, scroll gated until LISTEN. */
+/* Join the book's torn paper to the Wave's stone. */
 
 html {
   --tear-h: 30svh;
@@ -7,27 +7,15 @@ html {
   /* Root size stays the Wave's fluid clamp (from wave.css) so every rem in the
      album layout scales as it did on the standalone page. The book world pins
      its own 16px below. */
-  scroll-behavior: auto;
-  background: #faf8f4;
-}
-
-html,
-body {
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-  background: #faf8f4;
-}
-
-html.unlocked {
   height: auto;
   overflow-x: clip;
   overflow-y: auto;
   scroll-behavior: smooth;
+  overscroll-behavior: none;
   background: #050403;
 }
 
-html.unlocked body {
+body {
   height: auto;
   overflow-x: clip;
   overflow-y: visible;
@@ -93,7 +81,7 @@ html.unlocked body {
 #bookStage {
   position: relative;
   width: 100%;
-  height: 100svh;
+  height: var(--book-height, 100svh);
   min-height: 0;
   overflow: hidden;
   background: #faf8f4;
@@ -118,7 +106,7 @@ html.unlocked body {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(100svh - var(--tear-h));
+  top: calc(var(--book-height, 100svh) - var(--tear-h));
   height: var(--tear-h);
   width: 100%;
   z-index: 21;
@@ -132,7 +120,7 @@ html.unlocked body {
   /* Give the cover the lower, calmer placement used in the visual target;
      the Wave overlaps this surface responsively below it. */
   /* fill the whole stage so the paper texture runs right up to the rip */
-  height: 100svh;
+  height: var(--book-height, 100svh);
   min-height: 0;
   position: relative;
   display: flex;
@@ -140,7 +128,7 @@ html.unlocked body {
   align-items: center;
   justify-content: center;
   /* centre the cover in the paper that survives above the rip */
-  padding-bottom: calc(var(--tear-h) + 2svh);
+  padding: 3rem 0 calc(var(--tear-h) + 2svh);
   overflow: hidden;
   background: url("symbol.webp") center / cover no-repeat, var(--cream);
 }
@@ -149,46 +137,228 @@ html.unlocked body {
   padding-top: clamp(2.5rem, 5vw, 5rem);
 }
 
-html:not(.unlocked) #soundDock {
+html.book-in-view #soundDock {
   visibility: hidden;
   pointer-events: none;
 }
 
-#bookStage .sound-toggle {
+#bookStage :is(.sound-toggle, .book-motion) {
   position: absolute;
-  top: 3vh;
-  left: 3vw;
-  bottom: auto;
   z-index: 22;
+  top: max(0.4rem, env(safe-area-inset-top));
+  min-height: 44px;
+  padding: 0.35rem 0.6rem;
+  color: #503e28;
+  background: #faf4e8;
+  border: 1px solid #8e704842;
+  border-radius: 2rem;
+  font: 600 0.82rem/1.1 var(--serif);
+}
+#bookStage .sound-toggle { left: max(0.65rem, env(safe-area-inset-left)); }
+#bookStage .book-motion { right: max(0.65rem, env(safe-area-inset-right)); }
+#bookStage button[hidden] { display: none; }
+#bookStage :is(.sound-toggle[aria-pressed="true"], .book-motion[data-paused]) {
+  background: #503e28;
+  color: #fff2da;
 }
 
-#bookStage .bottom-bar {
-  display: none;
+#bookWorld .center-column {
+  width: min(100%, 76rem);
+  padding-inline: clamp(0.8rem, 5vw, 5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: ". cover ." ". links .";
+  gap: clamp(0.65rem, 1.8svh, 1.3rem) clamp(1rem, 4.8vw, 5rem);
 }
-
-#listenLink {
-  cursor: pointer;
+#bookWorld .book-wrap {
+  grid-area: cover;
+  --cover-width: min(29vw, 460px, 30svh);
+  z-index: 1;
 }
-
-/* The cover's glow pseudo-elements were swallowing clicks on Read / Listen. */
 #bookWorld .book-wrap::before,
+#bookWorld .book-wrap::after { pointer-events: none; }
 #bookWorld .book-wrap::after {
+  inset: 0.9% -2.4% 1.1% auto;
+  width: 3.4%;
+  background:
+    linear-gradient(90deg, #44372a82, transparent 38%, #5b46364d),
+    repeating-linear-gradient(5deg, #c7aa7e 0 1px, #e9d8b9 1px 3px);
+  border-radius: 0 0.3rem 0.3rem 0;
+  box-shadow: 0 0 0 1px #6f53344f, 0.8rem 0.9rem 1.1rem #2b201e47;
+}
+#bookWorld .book-cover { border-radius: 0.18rem 0.32rem 0.32rem 0.18rem; }
+#bookWorld .sheen {
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, #2b211bb3, #e9c38150 2%, #15100d72 3%, transparent 6%),
+    linear-gradient(114deg, transparent 32%, #fff1cf35 49%, transparent 66%);
+}
+#bookWorld .book-voices {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  align-items: center;
   pointer-events: none;
 }
+.book-voice {
+  color: #4a3826;
+  max-width: 17em;
+  text-wrap: pretty;
+  font: italic 500 clamp(1.05rem, 2vw, 1.68rem)/1.25 var(--serif);
+}
+.book-voice.ocean { grid-column: 1; text-align: end; justify-self: end; }
+.book-voice.wave { grid-column: 3; }
+.book-voice span {
+  display: block;
+  margin-bottom: 0.5em;
+  color: #714e29;
+  font: 600 0.69em/1 var(--serif);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+#bookWorld:is([data-phase="3"], [data-phase="4"]) .book-voice {
+  position: relative;
+  isolation: isolate;
+  color: #fff2dc;
+}
+#bookWorld:is([data-phase="3"], [data-phase="4"]) .book-voice::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -0.35rem -0.45rem;
+  border-radius: 0.4rem;
+  background: #21180de6;
+  box-shadow: 0 0 0.85rem #21180d7a;
+}
+#bookWorld:is([data-phase="3"], [data-phase="4"]) .book-voice span { color: #f3c883; }
 
 #bookWorld .book-links {
-  position: relative;
+  grid-area: links;
   z-index: 3;
+  justify-self: center;
+}
+#bookWorld .book-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.4rem 1.15rem;
+  white-space: nowrap;
+  color: #fff1d4;
+  background: #292018;
+  border: 1px solid #927243;
+  border-radius: 2rem;
+  font-size: clamp(0.92rem, 1.2vw, 1rem);
+  font-weight: 600;
+  text-decoration: none;
+}
+#bookWorld .book-link:is(:hover, :focus-visible) { background: #503d26; }
+#bookStage :focus-visible { outline: 2px solid #a46c23; outline-offset: 3px; }
+
+#bookWorld .orbit {
+  top: 0;
+  z-index: 11;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  animation: none;
+  pointer-events: none;
+}
+#bookWorld .osym {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  left: calc(50% - 22px);
+  top: calc(50% - 22px);
+  transform: rotate(var(--angle)) translateY(calc(-1 * var(--ring-r))) rotate(calc(-1 * var(--angle)));
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #5a4229;
+  font: 500 1.45rem/1 var(--serif);
+  pointer-events: auto;
+}
+#bookWorld .orbit [aria-pressed="true"] {
+  color: #6b461e;
+  border-color: #94632e66;
+  background: #faf3e9d9;
+}
+#bookWorld:is([data-phase="3"], [data-phase="4"]) .osym { color: #f6d695; }
+#bookWorld:is([data-phase="3"], [data-phase="4"]) .orbit [aria-pressed="true"] {
+  color: #fff1d4;
+  background: #382518;
 }
 
-/* Keep the whole cover plus its buttons inside the paper that survives above
-   the rip (cover aspect is ~1.55, so 32svh wide ≈ 50svh tall). */
-#bookWorld .book-wrap {
-  --cover-width: min(30vw, 460px, 32svh);
+#bookWorld[data-motion-paused] *,
+#bookWorld[data-motion-paused] *::after { animation-play-state: paused !important; }
+
+@media (max-width: 900px) {
+  #bookWorld .center-column {
+    grid-template-columns: 1fr;
+    grid-template-areas: "cover" "voices" "links";
+    justify-items: center;
+  }
+  #bookWorld .book-wrap { --cover-width: min(61vw, 365px, 27svh); }
+  #bookWorld .book-voices {
+    grid-area: voices;
+    width: min(100%, 30rem);
+    min-height: 4.65rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(0.7rem, 4vw, 1.6rem);
+    align-items: start;
+  }
+  .book-voice { font-size: clamp(0.95rem, 3.9vw, 1.25rem); }
+  .book-voice.wave { grid-column: 2; }
+  #bookWorld .orbit {
+    width: min(100%, 34rem);
+    height: auto;
+    left: 50%;
+    top: calc(50% - var(--tear-h) * 0.5 - 3.5rem);
+    transform: translateX(-50%);
+  }
+  #bookWorld .osym {
+    top: 0;
+    left: 0.28rem;
+    transform: translateY(calc(var(--rail-offset, 0) * 3.1rem - 50%));
+  }
+  #bookWorld .osym:nth-child(n+4) { left: auto; right: 0.28rem; }
+  #bookWorld .osym:is(:nth-child(1), :nth-child(6)) { --rail-offset: -1; }
+  #bookWorld .osym:is(:nth-child(3), :nth-child(4)) { --rail-offset: 1; }
 }
 
-@media (max-width: 768px) {
-  #bookWorld .book-wrap { --cover-width: min(70vw, 460px, 32svh); }
+@media (max-height: 520px) and (min-width: 560px) {
+  #bookWorld .center-column {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: ". cover ." ". links .";
+  }
+  #bookWorld .book-voices { display: contents; }
+  #bookWorld .book-wrap { --cover-width: min(27vw, 29svh); }
+  .book-voice { align-self: center; font-size: clamp(1rem, 2.3vw, 1.2rem); }
+  #bookWorld .book-voice.wave { grid-column: 3; grid-row: 1; }
+  #bookWorld .book-voice.ocean { grid-row: 1; }
+  #bookWorld { --ring-r: min(31svh, 28vw); }
+  #bookWorld .orbit { width: 100%; height: 100%; left: 0; top: 0; transform: none; }
+  #bookWorld .orbit .osym {
+    top: calc(50% - 22px);
+    left: calc(50% - 22px);
+    right: auto;
+    transform: rotate(var(--angle)) translateY(calc(-1 * var(--ring-r))) rotate(calc(-1 * var(--angle)));
+  }
+}
+
+@media (max-width: 559px) {
+  .book-root { --book-height: max(100svh, 33.5rem); }
+  #bookWorld { --ring-r: min(39vw, 25svh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #bookWorld *, #bookWorld *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  #bookWorld :is(.book-cover, .sheen, .ring, .veins) { transform: none; }
 }
 
 /* The light shaft under the rip used to start exactly at the hero's top edge

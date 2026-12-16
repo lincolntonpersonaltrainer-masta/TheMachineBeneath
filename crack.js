@@ -74,7 +74,10 @@
       var section = docRect(album);
       var sleeve = docRect(album.querySelector(".cover"));
       var tracks = docRect(album.querySelector(".tracks-col"));
-      var gutter = tracks.left > sleeve.right ? (sleeve.right + tracks.left) / 2 : tracks.left / 2;
+      var readingOnRight = tracks.left > sleeve.right;
+      var readingOnLeft = sleeve.left > tracks.right;
+      var gutter = readingOnRight ? (sleeve.right + tracks.left) / 2
+        : readingOnLeft ? (tracks.right + sleeve.left) / 2 : tracks.left / 2;
       var lyrics = album.querySelector(".lyrics");
       var panel = lyrics && docRect(lyrics);
       var end = panel && panel.h ? panel.top - 24 : section.bottom - 36;
@@ -95,12 +98,12 @@
       pts.push([side, portrait.bottom + 10]);
     }
     if (ret) {
-      // Follow the returning sheet up to the rim of the last hollow circle.
-      var circle = docRect(ret.querySelector(".return-glyphs span:last-child"));
+      // Follow the returning sheet up to the rim of the closing circle.
+      var circle = docRect(ret.querySelector(".return-circle"));
       var target = circle.left + circle.w / 2;
       pts.push([W * 0.49, docRect(ret).top - 30]);
       pts.push([target, circle.top - 16]);
-      pts.push([target, circle.top + circle.h * 0.26]);
+      pts.push([target, circle.top + 1]);
     }
     return pts;
   }

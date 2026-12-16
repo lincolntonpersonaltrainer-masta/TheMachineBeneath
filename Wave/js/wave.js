@@ -3,6 +3,7 @@
 
   var albums = document.querySelectorAll(".album");
   if ("IntersectionObserver" in window) {
+    document.querySelector(".world").setAttribute("data-album-reveal", "");
     var io = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
@@ -225,6 +226,7 @@
     }
   }
 
+  if (dock) dock.hidden = !AudioEngine;
   controls.forEach(button => {
     button.disabled = !AudioEngine;
     if (AudioEngine) button.hidden = false;
@@ -247,4 +249,109 @@
   ["playing", "pause", "ended", "emptied", "error"].forEach(type => {
     document.addEventListener(type, trackChanged, true);
   });
+})();
+
+(function () {
+  "use strict";
+  /* 5. the Wave dissolves into embers and re-forms */
+  var face = document.querySelector(".who-face");
+  var host = document.querySelector(".who-portrait");
+  if (!face || !host) return;
+  var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  var cv = document.createElement("canvas");
+  cv.className = "who-embers";
+  cv.setAttribute("aria-hidden", "true");
+  host.appendChild(cv);
+  var ctx = cv.getContext("2d");
+  var parts = [], W = 0, H = 0, ready = false, visible = false, t0 = 0, raf = 0;
+  var CYCLE = 16000;
+
+  function sample() {
+    var w = face.clientWidth || 132, h = face.clientHeight || 132;
+    if (!w || !h) return;
+    W = w; H = h;
+    cv.width = Math.round(w * (window.devicePixelRatio || 1));
+    cv.height = Math.round(h * (window.devicePixelRatio || 1));
+    ctx.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
+    var off = document.createElement("canvas");
+    var S = 96;
+    off.width = S; off.height = S;
+    var oc = off.getContext("2d");
+    try {
+      oc.drawImage(face, 0, 0, S, S);
+      var d = oc.getImageData(0, 0, S, S).data;
+    } catch (err) { return; }
+    parts = [];
+    for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) {
+      var i = (y * S + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+      var lum = 0.3 * r + 0.59 * g + 0.11 * b;
+      if (lum < 46) continue;
+      if (Math.random() > (lum > 120 ? 0.9 : 0.35)) continue;
+      var warm = r - b;
+      parts.push({
+        x: (x + 0.5) / S * w, y: (y + 0.5) / S * h,
+        r: lum > 140 ? 1.4 : 1.0,
+        col: warm > 40 ? "rgba(236,196,104," : "rgba(214,196,170,",
+        a: Math.min(1, lum / 160),
+        dx: (Math.random() - 0.5) * 2, dy: -(0.4 + Math.random()),
+        ph: Math.random() * Math.PI * 2, sp: 0.6 + Math.random() * 0.8
+      });
+    }
+    ready = parts.length > 0;
+  }
+
+  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+  function draw(now) {
+    if (!ready) return;
+    var t = ((now - t0) % CYCLE) / CYCLE;
+    /* formed 0-0.32, dissolving 0.32-0.58, drifting 0.58-0.7, re-forming 0.7-0.98 */
+    var dis = t < 0.32 ? 0 : t < 0.58 ? ease((t - 0.32) / 0.26) : t < 0.7 ? 1 : t < 0.98 ? 1 - ease((t - 0.7) / 0.28) : 0;
+    face.style.opacity = (1 - 0.82 * dis).toFixed(3);
+    ctx.clearRect(0, 0, W, H);
+    if (dis <= 0.001) return;
+    var amp = 42 * dis;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      var wob = Math.sin(now / 900 * p.sp + p.ph);
+      var px = p.x + p.dx * amp * 0.8 + wob * 5 * dis;
+      var py = p.y + p.dy * amp * 1.3 + Math.cos(now / 1100 * p.sp + p.ph) * 3 * dis;
+      var alpha = p.a * (0.25 + 0.75 * dis) * (1 - 0.55 * dis * dis);
+      ctx.fillStyle = p.col + alpha.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(px, py, p.r * (0.7 + 0.5 * dis), 0, 6.2832);
+      ctx.fill();
+    }
+  }
+
+  function loop(now) {
+    draw(now);
+    raf = requestAnimationFrame(loop);
+  }
+
+  function update() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    face.style.opacity = "";
+    ctx.clearRect(0, 0, W, H);
+    if (!visible || document.hidden || reducedMotion.matches) return;
+    t0 = performance.now();
+    raf = requestAnimationFrame(loop);
+  }
+
+  if (face.complete && face.naturalWidth) sample();
+  else face.addEventListener("load", sample, { once: true });
+  window.addEventListener("resize", sample);
+  reducedMotion.addEventListener("change", update);
+  document.addEventListener("visibilitychange", update);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      update();
+    }, { threshold: 0.15 }).observe(host);
+  } else {
+    visible = true;
+    update();
+  }
 })();

@@ -39,6 +39,8 @@
 
 - [x] **A02 · Codex · 2026-12-16 UTC** — Added shared playback on both entrances with one song audio element, seek, elapsed time, volume, previous and next, an album queue, and retry. Chromium verified playback at 1440×900 on `/` and 390×844 on `/Wave/`, including a missing recording, ambient ducking and recovery, and the future release gate. Temporary WAVs were served by the test harness. Approved recordings and physical device checks remain pending.
 
+- [x] **VIS01 · Codex · 2026-12-16 UTC** — Finished the book presentation and Ocean/Wave exchange (B02, B03), the seven movement compositions (M01–M07), and the portrait and paper return (E01). The shared styles use new generated horizon artwork for Holding. Begin again restores book focus and remembers the repaired seam. Chromium checked both routes at 320×568, 390×844, 768×1024, 844×390, 1440×900, and 1920×1080, including all 44 tracks, movement navigation, reduced motion, portrait dissolution, and playback with fixture recordings. Checked static navigation with JavaScript disabled. Approved masters, lyrics and publication links remain separate inputs.
+
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
 ## Live preview
@@ -76,9 +78,9 @@ The Ocean is awareness before separation. The Wave is the individual voice that 
 
 | Files | Responsibility and alpha limitations |
 |---|---|
-| [index.html](index.html), [cover.webp](cover.webp) | Primary journey, inline book styles and script, Ocean and Wave lines, orbit, dormant Read and Listen labels, seven sealed sections |
-| [merge.js](merge.js), [arc.js](arc.js), [crack.js](crack.js), [seal.js](seal.js) | Navigation, descent, responsive fracture and release progress. Review matching CSS plus react.css. Legacy listenLink references remain. Date changes currently affect presentation. |
-| [Wave/index.html](Wave/index.html), [Wave/js](Wave/js), [Wave/css](Wave/css) | Standalone music, effects, local fonts and a second ambient engine. Check both routes for shared changes. |
+| [index.html](index.html), [cover.webp](cover.webp) | Primary journey, inline book styles and script, Ocean and Wave lines, phase controls, a direct entrance into The Wave, seven sealed sections |
+| [merge.js](merge.js), [arc.js](arc.js), [crack.js](crack.js), [seal.js](seal.js) | Navigation, descent, responsive fracture and release progress. Review matching CSS plus react.css. Date changes currently affect presentation. |
+| [Wave/index.html](Wave/index.html), [Wave/js](Wave/js), [Wave/css](Wave/css) | Standalone music and shared effects, local fonts, playback and ambience. Check both routes for shared changes. |
 | [Wave/assets](Wave/assets), [lyrics](lyrics), [Wave/tools](Wave/tools) | Artwork, seven paired Quechua/English templates and generation tools. Inspect generated diffs before committing. The current lyric slots are empty. |
 | [Wave/tools/README.md](Wave/tools/README.md) | Optional seam audit. Its renderer assumes file navigation and an old listenLink. Cloud Chromium needs HTTP. Inspect reported lines visually, including expected cover edges. |
 
@@ -89,8 +91,8 @@ The Ocean is awareness before separation. The Wave is the individual voice that 
 - [x] **F01** Establish fluid Cormorant Garamond typography, stronger contrast and consistent spacing. Start with Being / Fullness. Keep artwork, quote, tracks and release information visually connected. Check long titles and 200% zoom.
 - [ ] **F02** Consolidate duplicate layout rules and share movement data across both routes. Preserve existing hashes, track order, names, diacritics and the standalone page.
 - [x] **B01** Make the overture skippable by keyboard, touch and scroll. Shorten repeat visits. Keep the cover and invitations visible on small screens.
-- [ ] **B02** Refine cover depth, spine, contact shadow, orbit and lighting. Ensure the title stays legible during interaction and reduced motion.
-- [ ] **B03** Choreograph Ocean and Wave exchanges with readable pauses. Prevent collisions with the cover and controls.
+- [x] **B02** Refine cover depth, spine, contact shadow, orbit and lighting. Ensure the title stays legible during interaction and reduced motion.
+- [x] **B03** Choreograph Ocean and Wave exchanges with readable pauses. Prevent collisions with the cover and controls.
 - [ ] **B04** Wire verified reading and audiobook destinations, sample reading and return position. Distinguish the audiobook from entry into the music.
 
 ### Fracture and music
@@ -98,13 +100,13 @@ The Ocean is awareness before separation. The Wave is the individual voice that 
 - [x] **C01** Prototype a continuous cover-to-stone tear. Check forward and reverse scroll, mobile rotation and low-motion fallback. Remove straight seams and abrupt rectangular edges.
 - [x] **C02** Extend the surviving gold line to the ending. Recompute after font load, resize and lyrics expansion. Keep the path clear of reading text.
 - [x] **C03** Give The Wave a distinct threshold, a clear listening action and accessible navigation to all seven movements.
-- [ ] **M01** Art-direct Being / Fullness using the scene brief above. Verify the layout, quote and all tracks at both widths.
-- [ ] **M02** Art-direct Becoming using the scene brief above. Verify the layout, quote and all tracks at both widths.
-- [ ] **M03** Art-direct The Fall using the scene brief above. Verify the layout, quote and all tracks at both widths.
-- [ ] **M04** Art-direct Holding using the scene brief above. Verify the layout, quote and all tracks at both widths.
-- [ ] **M05** Art-direct Return using the scene brief above. Verify the layout, quote and all tracks at both widths.
-- [ ] **M06** Art-direct Ceremony Songs Vol. 1 using the scene brief above. Verify the layout, quote and all tracks at both widths.
-- [ ] **M07** Art-direct Ceremony Songs Vol. 2 using the scene brief above. Verify the layout, quote and all tracks at both widths.
+- [x] **M01** Art-direct Being / Fullness using the scene brief above. Verify the layout, quote and all tracks at both widths.
+- [x] **M02** Art-direct Becoming using the scene brief above. Verify the layout, quote and all tracks at both widths.
+- [x] **M03** Art-direct The Fall using the scene brief above. Verify the layout, quote and all tracks at both widths.
+- [x] **M04** Art-direct Holding using the scene brief above. Verify the layout, quote and all tracks at both widths.
+- [x] **M05** Art-direct Return using the scene brief above. Verify the layout, quote and all tracks at both widths.
+- [x] **M06** Art-direct Ceremony Songs Vol. 1 using the scene brief above. Verify the layout, quote and all tracks at both widths.
+- [x] **M07** Art-direct Ceremony Songs Vol. 2 using the scene brief above. Verify the layout, quote and all tracks at both widths.
 - [x] **A01** Unify ambient audio with one preference and master volume. Start silent, fade ambience under songs and verify mute across sections.
 - [x] **A02** Build playback with play, pause, seek, time, volume, previous, next, queue and recovery from unavailable audio. Verified with temporary recordings.
   - [ ] Verify playback and ambient balance with approved recordings on physical devices.
@@ -112,7 +114,7 @@ The Ocean is awareness before separation. The Wave is the individual voice that 
 - [ ] **A04** Explore full-screen listening, paired words, stillness and ceremony modes. Derive waveforms and restrained lighting cues from actual audio. Silence should settle the scene.
 - [ ] **L01** Populate and review original lyrics and translations with credited language contributors. Track each song separately. Support paired stanzas, language switching and readable mobile layouts.
 - [ ] **L02** Add timed lyric highlighting, line seeking and two-way links between approved book excerpts and recordings. Preserve playback while reading.
-- [ ] **E01** Refine “Who is the Wave?”, accurate creative credits, portrait dissolution, closing stillness and Begin again. Check return focus and scroll position.
+- [x] **E01** Refine “Who is the Wave?”, accurate creative credits, portrait dissolution, closing stillness and Begin again. Check return focus and scroll position.
 
 ### Release and quality
 

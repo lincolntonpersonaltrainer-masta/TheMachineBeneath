@@ -7,7 +7,7 @@
   <meta name="description" content="The Wave — music from The Machine Beneath. The book gave you the words. The music gives them breath."/>
   <title>The Wave — The Machine Beneath</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect fill='%230e0c0a' width='64' height='64'/><circle cx='32' cy='32' r='11' fill='none' stroke='%23c4a44a' stroke-width='2'/></svg>"/>
-  <link rel="stylesheet" href="css/wave.css?v=3"/>
+  <link rel="stylesheet" href="css/wave.css?v=4"/>
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -147,7 +147,7 @@ me.</blockquote>
         <div class="album-mark"><span class="glyph">■</span></div>
         <h2 class="album-head"><span class="num">4</span> Holding</h2>
         <div class="art-col">
-          <span class="cover-wrap"><img class="cover" src="assets/covers/05-ceremony-1.webp" alt="Holding album art" width="400" height="400" loading="lazy"/><span class="seal-skin" aria-hidden="true"></span></span>
+          <span class="cover-wrap"><img class="cover" src="assets/covers/07-holding.webp" alt="Holding album art" width="400" height="400" loading="lazy"/><span class="seal-skin" aria-hidden="true"></span></span>
           <blockquote class="quote">Joy is not the opposite of suffering
 but the ground
 suffering rests on.</blockquote>
@@ -290,29 +290,27 @@ what was always here.</blockquote>
 
     <footer class="site-footer">
       <div class="dawn" aria-hidden="true"></div>
-      <div></div>
       <div class="who">
-        <div class="who-toggle">
-          <img class="who-face" src="assets/wave-persona.webp" alt="The Wave" width="264" height="264"/>
+        <div class="who-portrait">
+          <img class="who-face" src="assets/wave-persona.webp" alt="The Wave" width="520" height="520" loading="lazy"/>
         </div>
-        <h2 class="who-head">Who is the Wave?</h2>
-        <div class="who-panel" id="who-panel">
-          <div class="inner">
-            <p class="who-copy">An orchestration in consciousness, music, and rewriting. Created by humans. Composed with AI. An extension of the book.</p>
-            <span class="who-when">The book surfaces 30 September.</span>
-          </div>
+        <div class="who-panel">
+          <h2 class="who-head">Who is the Wave?</h2>
+          <p class="who-copy">An orchestration in consciousness, music, and rewriting. Created by humans. Composed with AI. An extension of the book.</p>
+          <a class="who-link" href="../">Visit the book ↗</a>
         </div>
       </div>
     </footer>
   </div>
 
-  <div class="sound-dock" id="soundDock">
+  <div class="sound-dock" id="soundDock" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4z"/></svg>
     <span class="lbl">Sound</span>
     <button class="switch" id="soundToggle" type="button" aria-pressed="false" aria-label="Toggle ambient sound"><i></i></button>
   </div>
   <audio id="drone" loop preload="none"></audio>
 
+  <script src="../seal.js"></script>
   <script src="js/wave.js"></script>
   <script src="js/player.js"></script>
   <script src="js/energy.js"></script>

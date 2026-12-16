@@ -21,7 +21,7 @@ html {
 }
 
 .tear-edge {
-  top: calc(100svh - var(--band));
+  top: calc(var(--book-height, 100svh) - var(--band));
   height: var(--band);
   filter: brightness(calc(1 + var(--ignition) * 0.7))
     drop-shadow(0 5px 6px #08060199)
@@ -95,7 +95,7 @@ html {
   position: relative;
   z-index: 15;
   margin-top: 0;
-  padding: 3.5rem 1.5rem 5rem;
+  padding: clamp(3.6rem, 13svh, 8.5rem) 1.25rem clamp(4rem, 11svh, 7rem);
   text-align: center;
   color: #2a2520;
   background: transparent;
@@ -124,10 +124,6 @@ html {
   mask-repeat: no-repeat;
 }
 
-.return-rip {
-  display: none;
-}
-
 @keyframes emberBreathe {
   0%, 100% { filter: brightness(1) drop-shadow(0 0 0 rgba(214, 168, 84, 0)); }
   50% { filter: brightness(1.55) drop-shadow(0 6px 22px rgba(214, 168, 84, 0.55)); }
@@ -151,23 +147,54 @@ html {
   position: relative;
   z-index: 2;
   max-width: 46rem;
+  text-wrap: balance;
   margin: 0 auto;
 }
 
 .return-glyphs {
-  display: flex;
+  --step: clamp(1.85rem, 5vw, 3.25rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, var(--step));
   justify-content: center;
-  gap: clamp(0.9rem, 3vw, 2.2rem);
-  margin: 0 0 2.6rem;
-  font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+  align-items: center;
+  height: 2.4rem;
+  margin: 0 0 clamp(1.7rem, 6svh, 3.7rem);
+  font-size: clamp(1.2rem, 2.1vw, 1.8rem);
   line-height: 1;
-  color: #b08d3f;
-  text-shadow: 0 0 10px rgba(217, 180, 106, 0.35);
+  color: #8a642c;
 }
+.return-glyphs span {
+  transition: transform 1.65s 0.15s ease, opacity 1.1s 0.65s ease;
+}
+.return-glyphs span:nth-child(1) { --crossing: 2.5; }
+.return-glyphs span:nth-child(2) { --crossing: 1.5; }
+.return-glyphs span:nth-child(3) { --crossing: 0.5; }
+.return-glyphs span:nth-child(4) { --crossing: -0.5; }
+.return-glyphs span:nth-child(5) { --crossing: -1.5; }
+.return-glyphs span:nth-child(6) { --crossing: -2.5; }
+.return-body.settled .return-glyphs span {
+  transform: translateX(calc(var(--step) * var(--crossing))) scale(0.7);
+  opacity: 0;
+}
+.return-circle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.85rem;
+  aspect-ratio: 1;
+  border: 1px solid #94672d;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  box-shadow: 0 0 1rem #c18a3d4a, inset 0 0 0.65rem #c18a3d2c;
+  transition: opacity 0.85s 1.35s ease;
+}
+.return-body.settled .return-circle { opacity: 1; }
 
 .return-line {
-  font-size: clamp(1.6rem, 3vw, 2.5rem);
-  font-weight: 300;
+  font-size: clamp(2.3rem, 6vw, 4.65rem);
+  font-weight: 400;
   font-style: italic;
   line-height: 1.25;
   margin: 0 0 0.75rem;
@@ -175,16 +202,18 @@ html {
 }
 
 .return-sub {
-  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  font-size: clamp(1.15rem, 2.2vw, 1.6rem);
   font-style: italic;
-  font-weight: 300;
+  font-weight: 400;
   color: #5a4e3e;
   margin: 0 0 2.6rem;
 }
 
 .return-link {
-  display: inline-block;
-  font-size: clamp(0.72rem, 1vw, 0.85rem);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: clamp(0.82rem, 1vw, 0.94rem);
   font-variant: small-caps;
   letter-spacing: 0.22em;
   color: #5a4e3e;
@@ -195,8 +224,8 @@ html {
   transition: color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
 }
 
-.return-link:hover {
-  color: #b08d3f;
+.return-link:is(:hover, :focus-visible) {
+  color: #714e29;
   border-color: #b08d3f;
   box-shadow: 0 0 16px rgba(217, 180, 106, 0.25);
 }
@@ -205,7 +234,7 @@ html {
   margin-top: 3rem;
   font-size: 0.72rem;
   letter-spacing: 0.12em;
-  color: #8a7e6e;
+  color: #645546;
 }
 
 .return-colophon a {
@@ -222,30 +251,14 @@ html {
   backdrop-filter: blur(6px);
 }
 
-/* ═══ 5. THE WAVE DISSOLVES AND RE-FORMS ═══ */
-.who-toggle {
-  position: relative;
-}
-
-.who-face {
-  transition: opacity 0.6s linear;
-}
-
-.who-embers {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
 /* ═══ CALM MODE ═══ */
 @media (prefers-reduced-motion: reduce) {
   .tear-edge,
   .return-rip-edge { animation: none; }
   .veil { transition: none; }
-  .who-embers { display: none; }
-  .who-face { opacity: 1 !important; }
+  html { scroll-behavior: auto; }
+  .return-glyphs span { visibility: hidden; }
+  .return-circle { opacity: 1; transition: none; }
 }
 
 @media (max-width: 768px) {

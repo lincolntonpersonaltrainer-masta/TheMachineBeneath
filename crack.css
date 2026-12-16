@@ -112,3 +112,10 @@ html {
   stroke-width: 0.8px;
   opacity: calc(0.38 + var(--ignition) * 0.42);
 }
+
+#bookWorld[data-repaired] .crack-layer .crack-main {
+  stroke-dashoffset: 0;
+  stroke: #ad7b38;
+  filter: drop-shadow(0 0 3px #f9d377);
+}
+#bookWorld[data-repaired] .crack-layer .crack-branch { opacity: 0; }

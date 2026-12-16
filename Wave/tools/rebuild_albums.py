@@ -26,7 +26,7 @@ ALBUMS = [
   dict(n=3, glyph="▼", title="The Fall", cover="03-fall.webp", soon=False, dur="04:37",
        quote="This is it.\nThe complete\nannihilation\nof\nme.",
        tracks=["Kuchuy", "Sutiy", "Wasi Chusaq", "Ancestral Gift", "Kani Kani"]),
-  dict(n=4, glyph="■", title="Holding", cover="05-ceremony-1.webp", soon=False, dur="04:52",
+  dict(n=4, glyph="■", title="Holding", cover="07-holding.webp", soon=False, dur="04:52",
        quote="Joy is not the opposite of suffering\nbut the ground\nsuffering rests on.",
        tracks=["Tinkuy", "Ukhu Ukhu", "Wañuy Mana Wañuy", "Uchpamanta"]),
   dict(n=5, glyph="○", title="Return", cover="04-return.webp", soon=False, dur="05:58",

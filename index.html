@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="book-in-view">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0e0c0a"/>
 <title>The Machine Beneath — J.K. Moreno</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect fill='%230e0c0a' width='64' height='64'/><circle cx='32' cy='32' r='11' fill='none' stroke='%23c4a44a' stroke-width='2'/></svg>"/>
-<link rel="stylesheet" href="Wave/css/wave.css?v=3"/>
+<link rel="stylesheet" href="Wave/css/wave.css?v=4"/>
 <style>
 
 
@@ -124,40 +124,6 @@
 @keyframes spin     { from { transform: rotate(0deg);   } to { transform: rotate(360deg);  } }
 @keyframes spin-rev { from { transform: rotate(0deg);   } to { transform: rotate(-360deg); } }
 
-#bookWorld .osym{
-  position: absolute; left: 0; top: 0;
-  pointer-events: auto; cursor: pointer;
-}
-#bookWorld .osym .counter{ display: block; animation: spin-rev 300s linear infinite; }
-#bookWorld .osym .glyph{
-  display: block;
-  font-size: clamp(1.3em, 2.6vw, 2.2em);
-  line-height: 1;
-  color: rgba(90, 78, 62, 0.4);
-  transition: color 4s ease, transform 4s ease, text-shadow 4s ease;
-  position: relative;
-  text-align: center;
-}
-#bookWorld .osym .sym-word{
-  position: absolute; top: 112%; left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.3em;
-  font-variant: small-caps; letter-spacing: 0.24em;
-  white-space: nowrap;
-  color: var(--gold);
-  opacity: 0;
-  transition: opacity 2.5s ease;
-}
-#bookWorld .osym.active .glyph{
-  color: var(--gold);
-  transform: scale(1.45);
-  text-shadow: 0 0 18px rgba(217,180,106,0.55);
-}
-#bookWorld .osym.active .sym-word{ opacity: 0.95; }
-
-#bookWorld[data-phase="3"] .osym .glyph, #bookWorld[data-phase="4"] .osym .glyph{ color: rgba(196,184,166,0.3); }
-#bookWorld[data-phase="3"] .osym.active .glyph, #bookWorld[data-phase="4"] .osym.active .glyph{ color: var(--gold-bright); }
-
 /* ═══ DIVINE RAYS — light before form (○), and light remembered (○ return) ═══ */
 #bookWorld .rays{
   position: absolute; z-index: 4;
@@ -190,20 +156,7 @@
 #bookWorld .center-column{
   display: flex; flex-direction: column; align-items: center;
   z-index: 10; position: relative;
-  transition: transform 6s ease, filter 6s ease;
 }
-
-/* ▲ Becoming — the whole scene lifts, something waking */
-#bookWorld[data-phase="2"] .center-column{ transform: translateY(-2.2vh); }
-
-/* ▼ The Fall — gravity wins, light leaves */
-#bookWorld[data-phase="3"] .center-column{
-  transform: translateY(3vh);
-  filter: brightness(0.72) saturate(0.85);
-}
-
-/* ■ Holding — return to dead center, dim, and utterly still */
-#bookWorld[data-phase="4"] .center-column{ transform: translateY(0); filter: brightness(0.85); }
 
 #bookWorld .book-wrap{
   --cover-width: min(30vw, 460px);
@@ -235,7 +188,7 @@
 }
 
 /* ■ HOLDING — absolute zero. Every wheel stops. The stillness IS the effect. */
-#bookWorld[data-phase="4"] .book-wrap, #bookWorld[data-phase="4"] .orbit, #bookWorld[data-phase="4"] .osym .counter, #bookWorld[data-phase="4"] .ring-inner, #bookWorld[data-phase="4"] .rays, #bookWorld[data-phase="4"] .voice, #bookWorld[data-phase="4"] .voice-ch, #bookWorld[data-phase="4"] .ground-glow::after{
+#bookWorld[data-phase="4"] .book-wrap, #bookWorld[data-phase="4"] .orbit, #bookWorld[data-phase="4"] .osym .counter, #bookWorld[data-phase="4"] .ring-inner, #bookWorld[data-phase="4"] .rays, #bookWorld[data-phase="4"] .ground-glow::after{
   animation-play-state: paused !important;
 }
 
@@ -317,81 +270,6 @@
   background: repeating-linear-gradient(to bottom, #d8cfbd 0 1px, #f7f1e5 1px 3px);
   transform: skewY(-1deg);
   border-radius: 0 2px 2px 0;
-}
-
-/* ═══ LINKS ═══ */
-#bookWorld .book-links{ display: flex; gap: 1.5em; margin-top: clamp(1.2em, 2.4vh, 2.2em); }
-#bookWorld .book-link{
-  font-size: clamp(0.65em, 1vw, 0.8em);
-  font-variant: small-caps; letter-spacing: 0.22em;
-  color: var(--muted); text-decoration: none;
-  padding: 0.65em 2.2em;
-  border: 1px solid rgba(176,141,63,0.45);
-  background: rgba(250,248,244,0.7);
-  transition: all 0.5s ease;
-}
-#bookWorld .book-link:hover{
-  color: var(--gold);
-  border-color: var(--gold);
-  box-shadow: 0 0 16px rgba(217,180,106,0.25);
-}
-#bookWorld[data-phase="3"] .book-link, #bookWorld[data-phase="4"] .book-link{
-  color: var(--gold-bright);
-  border-color: rgba(217,180,106,0.5);
-  background: rgba(20,17,13,0.45);
-}
-
-/* ═══ VOICES ═══ */
-#bookWorld .voice-zone{
-  position: absolute; top: 0; bottom: 0; z-index: 6;
-  pointer-events: none; overflow: hidden;
-}
-#bookWorld .voice-zone-left{ left: 0; width: 29vw; }
-#bookWorld .voice-zone-right{ right: 0; width: 29vw; }
-
-#bookWorld .voice{
-  position: absolute;
-  font-style: italic; line-height: 1.7;
-  opacity: 0; filter: blur(5px);
-  transition: opacity 2.8s ease-in-out, filter 2.8s ease-in-out;
-  pointer-events: none;
-  animation: dream-drift 14s ease-in-out infinite;
-}
-#bookWorld .voice.ocean{ color: var(--muted); }
-#bookWorld .voice.wave{ color: var(--quiet); }
-#bookWorld[data-phase="2"] .voice.ocean{ color: #3a332b; }
-#bookWorld[data-phase="2"] .voice.wave{ color: #4a4238; }
-#bookWorld[data-phase="3"] .voice.ocean, #bookWorld[data-phase="4"] .voice.ocean{ color: var(--gold-bright); text-shadow: 0 0 12px rgba(217,180,106,0.3); }
-#bookWorld[data-phase="3"] .voice.wave, #bookWorld[data-phase="4"] .voice.wave{ color: #9a8a70; }
-
-#bookWorld .voice.visible{ opacity: 1; filter: blur(0); }
-
-#bookWorld .voice.sz-1{ font-size: clamp(0.8em, 1.3vw, 1em); max-width: 21vw; }
-#bookWorld .voice.sz-2{ font-size: clamp(1em, 1.8vw, 1.3em); max-width: 23vw; }
-#bookWorld .voice.sz-3{ font-size: clamp(1.2em, 2.3vw, 1.7em); max-width: 25vw; }
-#bookWorld .voice.sz-4{ font-size: clamp(1.5em, 3vw, 2.2em); max-width: 27vw; font-weight: 300; }
-#bookWorld .voice.sz-5{ font-size: clamp(1.8em, 3.5vw, 2.8em); max-width: 27vw; font-weight: 300; letter-spacing: 0.03em; }
-
-#bookWorld .voice-zone-left .voice{ text-align: right; right: 8%; }
-#bookWorld .voice-zone-right .voice{ text-align: left; left: 8%; }
-
-#bookWorld .voice-word{ display: inline-block; white-space: nowrap; }
-#bookWorld .voice-ch{
-  display: inline-block;
-  animation: dream-wave var(--wave-dur, 6.5s) linear infinite;
-  animation-delay: calc(var(--i) * var(--wave-stagger, 0.04s) * -1);
-}
-@keyframes dream-wave {
-  0% { transform: translateY(0); }
-  25% { transform: translateY(-0.08em); }
-  50% { transform: translateY(0); }
-  75% { transform: translateY(0.08em); }
-  100% { transform: translateY(0); }
-}
-@keyframes dream-drift {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  40% { transform: translate3d(7px, -5px, 0); }
-  70% { transform: translate3d(-4px, 3px, 0); }
 }
 
 /* ═══ PHASE EFFECTS — each symbol breathes its own weather ═══ */
@@ -528,104 +406,6 @@
   100% { transform: translateY(calc(-105vh)) rotate(var(--mem-rot, 8deg)); opacity: 0; }
 }
 
-/* ═══ BOTTOM ═══ */
-.bottom-bar{
-  position: absolute; bottom: 3vh; left: 50%;
-  transform: translateX(-50%); z-index: 20;
-}
-.bottom-invitation{
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(0.75em, 1.1vw, 0.9em);
-  font-style: italic; color: var(--quiet);
-  letter-spacing: 0.03em; cursor: pointer;
-  border: none; background: none;
-  transition: color 0.5s ease, text-shadow 0.5s ease;
-}
-.bottom-invitation:hover{ color: var(--gold); text-shadow: 0 0 10px rgba(217,180,106,0.35); }
-
-/* ═══ OVERLAY ═══ */
-.overlay{
-  position: fixed; inset: 0; z-index: 100;
-  background:
-    radial-gradient(ellipse 55% 50% at 50% 45%, rgba(176,141,63,0.12), transparent 70%),
-    var(--deep);
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  opacity: 0; pointer-events: none;
-  transition: opacity 1.2s ease;
-}
-.overlay.open{ opacity: 1; pointer-events: all; }
-
-.overlay::before{
-  content: "";
-  position: absolute; inset: 0;
-  background: url('symbol.webp') center / cover no-repeat;
-  opacity: 0.05;
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-
-.overlay-close{
-  position: absolute; top: 1.5em; right: 2em;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.5em; color: var(--quiet);
-  background: none; border: none; cursor: pointer;
-  transition: color 0.3s;
-}
-.overlay-close:hover{ color: var(--gold-bright); }
-
-.overlay-ring{
-  width: 74px; height: 74px; border-radius: 50%;
-  border: 1px solid rgba(217,180,106,0.4);
-  display: flex; align-items: center; justify-content: center;
-  margin-bottom: 2em;
-  animation: spin 60s linear infinite;
-}
-.overlay-ring span{
-  font-size: 1.3em; color: var(--gold-bright);
-  animation: spin-rev 60s linear infinite;
-}
-
-.overlay-text{
-  font-size: clamp(1.3em, 2.5vw, 1.8em);
-  font-style: italic; color: var(--gold-bright);
-  margin-bottom: 0.5em; letter-spacing: 0.03em;
-  text-shadow: 0 0 20px rgba(217,180,106,0.25);
-}
-.overlay-sub{
-  font-size: clamp(0.8em, 1.2vw, 0.95em);
-  color: var(--quiet); margin-bottom: 3em;
-}
-.overlay-input{
-  width: min(320px, 80vw); padding: 1em 1.5em;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.1em; color: var(--cream);
-  background: transparent; border: 1px solid rgba(138,126,110,0.6);
-  outline: none; text-align: center;
-  letter-spacing: 0.05em; margin-bottom: 1.2em;
-  transition: border-color 0.4s, box-shadow 0.4s;
-}
-.overlay-input::placeholder{ color: var(--quiet); font-style: italic; }
-.overlay-input:focus{ border-color: var(--gold); box-shadow: 0 0 18px rgba(176,141,63,0.2); }
-
-.overlay-submit{
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 0.85em; font-variant: small-caps;
-  letter-spacing: 0.25em; color: var(--gold-bright);
-  background: transparent; border: 1px solid rgba(176,141,63,0.5);
-  padding: 0.8em 3em; cursor: pointer;
-  transition: all 0.4s ease;
-}
-.overlay-submit:hover{
-  color: var(--cream); border-color: var(--gold-bright);
-  box-shadow: 0 0 22px rgba(217,180,106,0.3);
-}
-.overlay-symbols{
-  position: absolute; bottom: 2.6em;
-  font-size: 1em; letter-spacing: 0.6em;
-  color: var(--gold); opacity: 0.35;
-}
-
 /* ═══ PARALLAX — deep layers drift against the visitor's hand ═══ */
 #bookWorld .ring{ transform: translate(calc(var(--mx, 0) * -14px), calc(var(--my, 0) * -10px)); }
 #bookWorld .veins{ transform: translate(calc(var(--mx, 0) * -8px), calc(var(--my, 0) * -6px)); }
@@ -707,46 +487,16 @@ body:has(.overture:not([hidden])) #soundDock {
   .overture:not([hidden]) { transition: none; }
 }
 
-/* ═══ SOUND ═══ */
-.sound-toggle{
-  position: absolute; bottom: 3vh; left: 3vw; z-index: 20;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(0.7em, 1vw, 0.85em);
-  font-variant: small-caps; letter-spacing: 0.25em;
-  color: var(--quiet);
-  background: none; border: none; cursor: pointer;
-  transition: color 0.5s ease, text-shadow 0.5s ease;
-}
-.sound-toggle:hover{ color: var(--gold); }
-.sound-toggle.on{ color: var(--gold); text-shadow: 0 0 10px rgba(217,180,106,0.35); }
-
 @media (prefers-reduced-motion: reduce) {
-  #bookWorld .voice, #bookWorld .voice-ch, #bookWorld .book-wrap, #bookWorld .orbit, #bookWorld .osym .counter, #bookWorld .ring-inner, .overlay-ring, .overlay-ring span, #bookWorld .mote, #bookWorld .ash, #bookWorld .ripple, #bookWorld .bloom, #bookWorld .shard, #bookWorld .memory, #bookWorld .ink, #bookWorld .rays, #bookWorld .ground-glow::after{ animation: none !important; }
-  #bookWorld .voice{ filter: none; }
-}
-
-/* ═══ RESPONSIVE ═══ */
-@media (max-width: 768px) {
-  #bookWorld{ --ring-r: min(40vh, 42vw); }
-  #bookWorld .voice-zone-left, #bookWorld .voice-zone-right{ width: 24vw; }
-  #bookWorld .voice.sz-4, #bookWorld .voice.sz-5{ font-size: clamp(1.2em, 2.5vw, 1.6em); }
-  #bookWorld .book-wrap{ --cover-width: min(52vw, 460px); }
-}
-@media (max-width: 500px) {
-  #bookWorld .voice-zone-left, #bookWorld .voice-zone-right{ display: none; }
-  #bookWorld .book-wrap{ --cover-width: min(70vw, 460px); }
-  #bookWorld{ --ring-r: 44vw; }
-}
-@media (max-height: 800px) {
-  #bookWorld .book-wrap{ --cover-width: min(32vw, 420px); }
+  #bookWorld .book-wrap, #bookWorld .orbit, #bookWorld .osym .counter, #bookWorld .ring-inner, #bookWorld .mote, #bookWorld .ash, #bookWorld .ripple, #bookWorld .bloom, #bookWorld .shard, #bookWorld .memory, #bookWorld .ink, #bookWorld .rays, #bookWorld .ground-glow::after{ animation: none !important; }
 }
 
 </style>
-<link rel="stylesheet" href="merge.css?v=3"/>
-<link rel="stylesheet" href="arc.css?v=1"/>
-<link rel="stylesheet" href="crack.css?v=1"/>
+<link rel="stylesheet" href="merge.css?v=4"/>
+<link rel="stylesheet" href="arc.css?v=2"/>
+<link rel="stylesheet" href="crack.css?v=2"/>
 <link rel="stylesheet" href="react.css?v=1"/>
-<link rel="stylesheet" href="seal.css?v=1"/>
+<link rel="stylesheet" href="seal.css?v=2"/>
 </head>
 <body>
 
@@ -756,7 +506,7 @@ body:has(.overture:not([hidden])) #soundDock {
 
 <div class="book-root">
 <img class="tear-edge" src="Wave/assets/tear-edge.webp" alt="" aria-hidden="true"/>
-<section id="bookStage" class="book-stage">
+<section id="bookStage" class="book-stage" aria-labelledby="bookTitle" tabindex="-1">
 <div id="bookWorld" data-phase="0">
 
 
@@ -791,30 +541,34 @@ body:has(.overture:not([hidden])) #soundDock {
   <div class="ring"></div>
   <div class="ring-inner"></div>
 
+  <h1 class="visually-hidden" id="bookTitle" tabindex="-1">The Machine Beneath</h1>
+
   <!-- THE ORBIT: six symbols, one revolution -->
-  <div class="orbit" id="orbit"></div>
+  <div class="orbit" id="orbit" role="group" aria-label="Book phases"></div>
 
-  <!-- VOICE ZONES -->
-  <div class="voice-zone voice-zone-left" id="zoneLeft"></div>
-  <div class="voice-zone voice-zone-right" id="zoneRight"></div>
-
-  <!-- CENTER -->
   <div class="center-column">
     <div class="book-wrap">
-      <img class="book-cover" src="cover.webp" alt="The Machine Beneath by J.K. Moreno"/>
-      <div class="sheen"></div>
+      <img class="book-cover" src="cover.webp" alt="The Machine Beneath by J.K. Moreno" fetchpriority="high"/>
+      <div class="sheen" aria-hidden="true"></div>
+    </div>
+    <div class="book-voices">
+      <blockquote class="book-voice ocean">
+        <span>Ocean</span>
+        <p id="oceanLine">There is a machine beneath your life.</p>
+      </blockquote>
+      <blockquote class="book-voice wave">
+        <span>Wave</span>
+        <p id="waveLine">I am real, I am real, I am real, I am here.</p>
+      </blockquote>
     </div>
     <div class="book-links">
-      <span class="book-link dormant" title="The book surfaces 30 September 2026">Read<small>30 September</small></span>
-      <span class="book-link dormant" title="The audiobook surfaces 30 September 2026">Listen<small>30 September</small></span>
+      <a class="book-link" href="#waveTitle">Enter The Wave <span aria-hidden="true">↓</span></a>
     </div>
   </div>
 
 </div>
-<button class="sound-toggle" id="soundToggle" aria-label="Ambient sound" aria-pressed="false">sound</button>
-<div class="bottom-bar">
-  <button class="bottom-invitation" id="openOverlay">If you want to hear the wave sing.</button>
-</div>
+<button class="sound-toggle" id="soundToggle" hidden aria-label="Ambient sound" aria-pressed="false">Sound</button>
+<button class="book-motion" id="bookMotion" type="button" hidden>Pause motion</button>
 </section>
 <!-- OVERTURE -->
 <div class="overture" id="overture" hidden>
@@ -823,16 +577,6 @@ body:has(.overture:not([hidden])) #soundDock {
   <button type="button" class="overture-skip" aria-describedby="overtureLine">Enter</button>
 </div>
 
-<!-- OVERLAY -->
-<div class="overlay" id="overlay">
-  <button class="overlay-close" id="closeOverlay">✕</button>
-  <div class="overlay-ring"><span>○</span></div>
-  <p class="overlay-text">If you want to hear the wave sing.</p>
-  <p class="overlay-sub">The songs are coming. Leave your name and the wave will find you.</p>
-  <input type="email" class="overlay-input" placeholder="your email" aria-label="Email"/>
-  <button class="overlay-submit">Enter</button>
-  <p class="overlay-symbols">○ ● ▲ ▼ ■ ○</p>
-</div>
 </div>
 
 
@@ -845,7 +589,7 @@ body:has(.overture:not([hidden])) #soundDock {
     <header class="hero">
       <div class="tear-glow" aria-hidden="true"></div>
       <div class="hero-content">
-        <h1 class="wave-title"><em>The</em> Wave<span class="visually-hidden"> — music from The Machine Beneath</span></h1>
+        <h2 class="wave-title" tabindex="-1" id="waveTitle"><em>The</em> Wave<span class="visually-hidden"> — music from The Machine Beneath</span></h2>
         <p class="bridge">
           <span>The book gave you the words.</span>
           <span>The music gives them breath.</span>
@@ -973,7 +717,7 @@ me.</blockquote>
         <div class="album-mark"><span class="glyph">■</span></div>
         <h2 class="album-head"><span class="num">4</span> Holding</h2>
         <div class="art-col">
-          <span class="cover-wrap"><img class="cover" src="Wave/assets/covers/05-ceremony-1.webp" alt="Holding album art" width="400" height="400" loading="lazy"/><span class="seal-skin" aria-hidden="true"></span></span>
+          <span class="cover-wrap"><img class="cover" src="Wave/assets/covers/07-holding.webp" alt="Holding album art" width="400" height="400" loading="lazy"/><span class="seal-skin" aria-hidden="true"></span></span>
           <blockquote class="quote">Joy is not the opposite of suffering
 but the ground
 suffering rests on.</blockquote>
@@ -1116,35 +860,34 @@ what was always here.</blockquote>
 
     <footer class="site-footer">
       <div class="dawn" aria-hidden="true"></div>
-      <div></div>
       <div class="who">
-        <div class="who-toggle">
-          <img class="who-face" src="Wave/assets/wave-persona.webp" alt="The Wave" width="264" height="264"/>
+        <div class="who-portrait">
+          <img class="who-face" src="Wave/assets/wave-persona.webp" alt="The Wave" width="520" height="520" loading="lazy"/>
         </div>
-        <h2 class="who-head">Who is the Wave?</h2>
-        <div class="who-panel" id="who-panel">
-          <div class="inner">
-            <p class="who-copy">An orchestration in consciousness, music, and rewriting. Created by humans. Composed with AI. An extension of the book.</p>
-            <span class="who-when">The book surfaces 30 September.</span>
-          </div>
+        <div class="who-panel">
+          <h2 class="who-head">Who is the Wave?</h2>
+          <p class="who-copy">An orchestration in consciousness, music, and rewriting. Created by humans. Composed with AI. An extension of the book.</p>
+          <a class="who-link" href="#waveTitle">Back to the movements ↑</a>
         </div>
       </div>
     </footer>
   </div>
 
   <section class="return-paper" id="return" aria-labelledby="returnLine">
-    <div class="return-rip" aria-hidden="true"></div>
     <img class="return-rip-edge" src="Wave/assets/tear-edge.webp" alt="" aria-hidden="true"/>
     <div class="return-body">
-      <p class="return-glyphs" aria-hidden="true"><span>○</span><span>●</span><span>▲</span><span>▼</span><span>■</span><span>○</span></p>
-      <p class="return-line" id="returnLine">The ground was never gone.</p>
+      <div class="return-glyphs" aria-hidden="true">
+        <span>○</span><span>●</span><span>▲</span><span>▼</span><span>■</span><span>○</span>
+        <i class="return-circle"></i>
+      </div>
+      <h2 class="return-line" id="returnLine">The ground was never gone.</h2>
       <p class="return-sub">You were the water the whole way down.</p>
-      <a class="return-link" id="beginAgain" href="#top">Begin again</a>
+      <a class="return-link" id="beginAgain" href="#bookStage">Begin again</a>
       <p class="return-colophon">© 2025 The Wave · <a href="https://themachinebeneath.com" target="_blank" rel="noopener noreferrer">themachinebeneath.com</a></p>
     </div>
   </section>
 
-  <div class="sound-dock" id="soundDock">
+  <div class="sound-dock" id="soundDock" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4z"/></svg>
     <span class="lbl">Sound</span>
     <button class="switch" id="waveSoundToggle" type="button" aria-pressed="false" aria-label="Toggle ambient sound"><i></i></button>
@@ -1155,165 +898,113 @@ what was always here.</blockquote>
 
 <script>
 
-const oceanLines = [
-  "I am what you are before you put your name on in the morning.",
-  "The machine is not cruel. It is not kind.",
-  "There is a machine beneath your life.",
-  "You are inside it right now.",
-  "Joy is not the opposite of suffering but the ground suffering rests on.",
-  "The ground was never gone.",
-  "The cup is warm.",
-  "The seeing lasts less than a second.",
-  "Go live. The dream is beautiful.",
-  "I am the unchanging in which all change dances.",
-  "The crumbling is the ocean too.",
-  "I am jealous of waves that do not know they are water.",
-  "The having buries the being.",
-  "It was running before you were born.",
-  "This is not something you can think your way out of.",
-];
-
-const waveLines = [
-  "I am real, I am real, I am real, I am here.",
-  "Tell me why I have to keep saying it.",
-  "I have fallen through every floor I built to stand on.",
-  "And something holds.",
-  "I have a scar below my left knee.",
-  "I have a body — see?",
-  "Tell me why my hands are shaking when I say it.",
-  "I have always been the one behind my eyes.",
-  "I have opinions about rain.",
-  "I have run this loop for years.",
-  "I have a mother's voice inside my chest.",
-];
-
 const PHASES = [
-  { sym: '○', word: 'being' },
-  { sym: '●', word: 'fullness' },
-  { sym: '▲', word: 'becoming' },
-  { sym: '▼', word: 'the fall' },
-  { sym: '■', word: 'holding' },
-  { sym: '○', word: 'return' },
+  { sym: '○', word: 'Being', ocean: 'There is a machine beneath your life.', wave: 'I am real, I am real, I am real, I am here.' },
+  { sym: '●', word: 'Fullness', ocean: 'You are inside it right now.', wave: 'I have a body — see?' },
+  { sym: '▲', word: 'Becoming', ocean: 'The having buries the being.', wave: 'I have always been the one behind my eyes.' },
+  { sym: '▼', word: 'The Fall', ocean: 'The machine is not cruel. It is not kind.', wave: 'I have fallen through every floor I built to stand on.' },
+  { sym: '■', word: 'Holding', ocean: 'Joy is not the opposite of suffering but the ground suffering rests on.', wave: 'And something holds.' },
+  { sym: '○', word: 'Return', ocean: 'The ground was never gone.', wave: "I have a mother's voice inside my chest." },
 ];
 
 const world = document.getElementById('bookWorld');
-const zoneLeft = document.getElementById('zoneLeft');
-const zoneRight = document.getElementById('zoneRight');
+const oceanLine = document.getElementById('oceanLine');
+const waveLine = document.getElementById('waveLine');
 const orbit = document.getElementById('orbit');
+const motionToggle = document.getElementById('bookMotion');
+const bookMotionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 let currentPhase = 0;
-let activeVoices = { left: [], right: [] };
-let phaseTimer = null;
+let phaseTimer;
+let replyTimer;
+let weatherTimer;
+let motionPaused = false;
+let bookVisible = false;
+let bookEntered = false;
 
-/* Build the orbit: six symbols placed 60° apart on the great ring.
-   Parent spins forward; .counter spins backward so glyphs stay upright. */
-const orbitSyms = PHASES.map((p, i) => {
-  const angle = i * 60 - 90; // start at top
-  const sym = document.createElement('div');
-  sym.className = 'osym' + (i === 0 ? ' active' : '');
-  sym.dataset.phase = i;
-  sym.style.transform = `rotate(${angle + 90}deg) translateY(calc(var(--ring-r) * -1))`;
-  const counter = document.createElement('span');
-  counter.className = 'counter';
+const orbitSyms = PHASES.map((phase, index) => {
+  const angle = index * 60;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'osym';
+  button.setAttribute('aria-label', phase.word);
+  button.title = phase.word;
+  button.setAttribute('aria-pressed', String(index === 0));
+  button.style.setProperty('--angle', angle + 'deg');
   const glyph = document.createElement('span');
-  glyph.className = 'glyph';
-  glyph.style.transform = `rotate(${-(angle + 90)}deg)`;
-  glyph.textContent = p.sym;
-  const word = document.createElement('span');
-  word.className = 'sym-word';
-  word.textContent = p.word;
-  glyph.appendChild(word);
-  counter.appendChild(glyph);
-  sym.appendChild(counter);
-  sym.addEventListener('click', () => setPhase(i, true));
-  orbit.appendChild(sym);
-  return sym;
+  glyph.className = 'counter';
+  glyph.setAttribute('aria-hidden', 'true');
+  glyph.textContent = phase.sym;
+  button.append(glyph);
+  button.addEventListener('click', () => setPhase(index));
+  orbit.append(button);
+  return button;
 });
 
-function setPhase(n, manual) {
-  currentPhase = n % 6;
-  world.setAttribute('data-phase', currentPhase);
-  orbitSyms.forEach((s, i) => s.classList.toggle('active', i === currentPhase));
-  // a breath released at the threshold
-  const pulse = document.createElement('div');
-  pulse.className = 'phase-pulse';
-  world.appendChild(pulse);
-  setTimeout(() => pulse.remove(), 2400);
-  if (manual) scheduleNextPhase(); // clicking resets the clock
+function canAnimateBook() {
+  return bookEntered && bookVisible && !document.hidden && !motionPaused && !bookMotionPreference.matches;
+}
+
+function setPhase(index) {
+  currentPhase = index;
+  const phase = PHASES[index];
+  world.dataset.phase = index;
+  orbitSyms.forEach((button, number) => button.setAttribute('aria-pressed', String(index === number)));
+  oceanLine.textContent = phase.ocean;
+  clearTimeout(replyTimer);
+  if (canAnimateBook()) {
+    waveLine.textContent = '';
+    replyTimer = setTimeout(() => { waveLine.textContent = phase.wave; }, 1350);
+  } else {
+    waveLine.textContent = phase.wave;
+  }
+  scheduleNextPhase();
 }
 
 function scheduleNextPhase() {
   clearTimeout(phaseTimer);
-  phaseTimer = setTimeout(() => {
-    setPhase(currentPhase + 1);
-    scheduleNextPhase();
-  }, 11000 + Math.random() * 5000);
+  if (canAnimateBook()) {
+    phaseTimer = setTimeout(() => setPhase((currentPhase + 1) % PHASES.length), 12500);
+  }
 }
 
-/* ═══ VOICES ═══ */
-function spawnVoice() {
-  if (currentPhase === 4) return; // holding: even the voices go quiet
-  const side = Math.random() > 0.5 ? 'left' : 'right';
-  if (activeVoices[side].length >= 2) return;
+function scheduleWeather() {
+  clearTimeout(weatherTimer);
+  if (!canAnimateBook()) return;
+  const { fn, interval } = PHASE_FX[currentPhase];
+  weatherTimer = setTimeout(() => {
+    fn();
+    scheduleWeather();
+  }, interval[0] + Math.random() * interval[1]);
+}
 
-  const zone = side === 'left' ? zoneLeft : zoneRight;
-  const isOcean = Math.random() > 0.4;
-  const lines = isOcean ? oceanLines : waveLines;
-  const line = lines[Math.floor(Math.random() * lines.length)];
-
-  const el = document.createElement('div');
-  const sizes = ['sz-1', 'sz-2', 'sz-3', 'sz-4', 'sz-5'];
-  const weights = [0.08, 0.17, 0.35, 0.25, 0.15];
-  let r = Math.random(), c = 0, sz = sizes[2];
-  for (let i = 0; i < weights.length; i++) {
-    c += weights[i];
-    if (r <= c) { sz = sizes[i]; break; }
+function updateBookMotion() {
+  world.toggleAttribute('data-motion-paused', !canAnimateBook());
+  motionToggle.hidden = bookMotionPreference.matches;
+  motionToggle.toggleAttribute('data-paused', motionPaused);
+  motionToggle.textContent = motionPaused ? 'Resume motion' : 'Pause motion';
+  if (!canAnimateBook()) {
+    clearTimeout(replyTimer);
+    waveLine.textContent = PHASES[currentPhase].wave;
   }
+  scheduleNextPhase();
+  scheduleWeather();
+}
 
-  el.className = 'voice ' + (isOcean ? 'ocean' : 'wave') + ' ' + sz;
-  const waveDur = (isOcean ? 6.8 : 6.2) + Math.random() * 0.8;
-  const stagger = (waveDur * 0.28) / Math.max(line.length, 8);
-  el.style.setProperty('--wave-dur', waveDur + 's');
-  el.style.setProperty('--wave-stagger', stagger + 's');
-  let i = 0;
-  line.split(/(\s+)/).forEach(token => {
-    if (/^\s+$/.test(token)) {
-      el.appendChild(document.createTextNode(token));
-      i += token.length;
-      return;
-    }
-    const word = document.createElement('span');
-    word.className = 'voice-word';
-    for (const ch of token) {
-      const span = document.createElement('span');
-      span.className = 'voice-ch';
-      span.style.setProperty('--i', i++);
-      span.textContent = ch;
-      word.appendChild(span);
-    }
-    el.appendChild(word);
-  });
-
-  const vh = window.innerHeight;
-  const topPad = vh * 0.1;
-  const bottomPad = vh * 0.15;
-  const y = topPad + Math.random() * (vh - topPad - bottomPad - 60);
-  el.style.top = y + 'px';
-
-  zone.appendChild(el);
-  activeVoices[side].push(el);
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => { el.classList.add('visible'); });
-  });
-
-  const dur = 5000 + Math.random() * 5000;
-  setTimeout(() => {
-    el.classList.remove('visible');
-    setTimeout(() => {
-      el.remove();
-      activeVoices[side] = activeVoices[side].filter(v => v !== el);
-    }, 2500);
-  }, dur);
+motionToggle.addEventListener('click', () => {
+  motionPaused = !motionPaused;
+  updateBookMotion();
+});
+bookMotionPreference.addEventListener('change', updateBookMotion);
+document.addEventListener('visibilitychange', updateBookMotion);
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    bookVisible = entry.isIntersecting;
+    document.documentElement.classList.toggle('book-in-view', entry.intersectionRatio >= 0.55);
+    updateBookMotion();
+  }, { threshold: [0, 0.55] }).observe(world);
+} else {
+  bookVisible = true;
+  document.documentElement.classList.remove('book-in-view');
 }
 
 /* ═══ PHASE WEATHER — each symbol's meaning made visible ═══ */
@@ -1453,28 +1144,45 @@ const PHASE_FX = [
   { fn: fxReturn,   interval: [700, 900]   },  // everything rising
 ];
 
-function spawnPhaseFx() {
-  const fx = PHASE_FX[currentPhase];
-  if (fx) fx.fn();
-}
-
 /* ═══ THE VISITOR'S HAND — parallax, tilt, sheen ═══ */
 let targetMx = 0, targetMy = 0, curMx = 0, curMy = 0;
-window.addEventListener('mousemove', (e) => {
-  targetMx = (e.clientX / window.innerWidth) * 2 - 1;
-  targetMy = (e.clientY / window.innerHeight) * 2 - 1;
+let pointerFrame = 0;
+world.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' || !canAnimateBook()) return;
+  targetMx = (event.clientX / window.innerWidth) * 2 - 1;
+  targetMy = (event.clientY / window.innerHeight) * 2 - 1;
+  if (!pointerFrame) pointerFrame = requestAnimationFrame(easeMouse);
 });
-(function easeMouse() {
-  curMx += (targetMx - curMx) * 0.04;
-  curMy += (targetMy - curMy) * 0.04;
-  document.documentElement.style.setProperty('--mx', curMx.toFixed(4));
-  document.documentElement.style.setProperty('--my', curMy.toFixed(4));
-  requestAnimationFrame(easeMouse);
-})();
+world.addEventListener('pointerleave', () => {
+  targetMx = targetMy = 0;
+  if (!pointerFrame && canAnimateBook()) pointerFrame = requestAnimationFrame(easeMouse);
+});
+function easeMouse() {
+  pointerFrame = 0;
+  if (!canAnimateBook()) return;
+  curMx += (targetMx - curMx) * 0.08;
+  curMy += (targetMy - curMy) * 0.08;
+  world.style.setProperty('--mx', curMx.toFixed(4));
+  world.style.setProperty('--my', curMy.toFixed(4));
+  if (Math.abs(targetMx - curMx) + Math.abs(targetMy - curMy) > 0.004) {
+    pointerFrame = requestAnimationFrame(easeMouse);
+  }
+}
 
 /* ═══ OVERTURE — the arrival ═══ */
 const overture = document.getElementById('overture');
 const bookStage = document.getElementById('bookStage');
+const repairedKey = 'the-machine-beneath.repaired';
+try {
+  if (localStorage.getItem(repairedKey) === 'yes') world.setAttribute('data-repaired', '');
+} catch {
+  // Returning to the book still works when storage is unavailable.
+}
+document.getElementById('beginAgain').addEventListener('click', () => {
+  world.setAttribute('data-repaired', '');
+  try { localStorage.setItem(repairedKey, 'yes'); } catch {}
+});
+
 const visitKey = 'the-machine-beneath.entered';
 let returning = false;
 try {
@@ -1511,6 +1219,7 @@ if (location.hash || returning || window.scrollY > 0) {
       overture.classList.add('fading');
       setTimeout(() => overture.remove(), 1500);
     }
+    document.getElementById("bookTitle").focus({ preventScroll: true });
     startTimers();
   }
 
@@ -1526,26 +1235,12 @@ if (location.hash || returning || window.scrollY > 0) {
 
 /* ═══ TIMERS ═══ */
 function startTimers() {
-  setTimeout(spawnVoice, 2500);
-  (function scheduleVoice() {
-    setTimeout(() => { spawnVoice(); scheduleVoice(); }, 2500 + Math.random() * 3500);
-  })();
-
-  setTimeout(scheduleNextPhase, 8000);
-
-  (function scheduleFx() {
-    const fx = PHASE_FX[currentPhase] || { interval: [1500, 1500] };
-    setTimeout(() => { spawnPhaseFx(); scheduleFx(); },
-      fx.interval[0] + Math.random() * fx.interval[1]);
-  })();
+  bookEntered = true;
+  updateBookMotion();
 }
 
-/* ═══ OVERLAY ═══ */
-document.getElementById('openOverlay').addEventListener('click', () => {
-  document.getElementById('overlay').classList.add('open');
-});
-document.getElementById('closeOverlay').addEventListener('click', () => {
-  document.getElementById('overlay').classList.remove('open');
+document.querySelector('.book-links a').addEventListener('click', () => {
+  document.getElementById('waveTitle').focus({ preventScroll: true });
 });
 
 </script>
