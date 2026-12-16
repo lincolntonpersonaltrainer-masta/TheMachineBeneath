@@ -1,0 +1,126 @@
+/* Reserve a margin for the marks outside each printed square. */
+.album .cover-wrap {
+  width: min(82%, 24rem);
+  justify-self: center;
+}
+.album .cover-wrap::before {
+  inset: -34%;
+  border: none;
+  outline: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--art-halo) 45%, transparent);
+}
+.engraving {
+  pointer-events: none;
+  position: absolute;
+  width: 200%; height: 200%;
+  left: -50%; top: -50%;
+  z-index: -1;
+  mask-image: radial-gradient(closest-side, black 64%, transparent 98%);
+}
+.album-2 .engraving { mask-image: radial-gradient(closest-side,black 80%,transparent); }
+.album-3 .engraving { height: 270%; }
+.album-4 .engraving { mask-image: radial-gradient(closest-side,black 71%,transparent); }
+.album-6 .engraving { mask-image: radial-gradient(closest-side,black 82%,transparent); }
+.album-7 .cover-wrap::before { background: radial-gradient(closest-side,#fff1c394 38%,#ffb14345 65%,transparent); }
+.album-3 .tracks { border-left: 1px solid #9e5b3f80; padding-left: .8rem; }
+.album-3 .quote { max-width: 20ch; }
+.album-4 .quote { border-radius: 0 0 45% 45%; padding: 1.4rem .8rem 2rem; text-align: center; }
+.album-5 .album-head { letter-spacing: .01em; }
+.album-5 .cover-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 101% 0 auto;
+  height: 23%;
+  background: var(--reflection) center bottom / 100% 270%;
+  transform: scaleY(-1);
+  mask-image: linear-gradient(transparent,#0007), repeating-linear-gradient(#000 0 1px,transparent 1px 3px);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+.album .tracks .n { color: #e0bc7a; }
+.album .cover { box-shadow: 0 0 0 1px #e8bd74a1, 14px 22px 32px #000a; }
+@media(max-width: 760px) {
+  .album .cover-wrap { width: min(75%,21rem); margin-block: 15%; }
+  .album-3 .quote { justify-self: center; }
+  .album-6 .cover-wrap { margin-block: 24%; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .album-1 .engraving { animation: fullness 14s ease-in-out infinite; }
+  .album-6 .engraving { animation: ritual 260s linear infinite; }
+  .album:not(.plate-visible) .engraving { animation-play-state: paused; }
+  @keyframes fullness { 50% { transform: scale(1.02); } }
+  @keyframes ritual { to { transform: rotate(360deg); } }
+}
+.inspect-print {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  z-index: 3;
+  cursor: zoom-in;
+}
+.inspect-print:is(:hover,:focus-visible) {
+  background: linear-gradient(115deg,transparent calc(var(--glint,50%) - 20%), #ffeec716 var(--glint,50%), transparent calc(var(--glint,50%) + 20%));
+}
+.album .cover { transition: transform .22s ease-out; }
+.viewing-print { overflow: hidden; }
+dialog.sleeve-view {
+  height: 100dvh;
+  width: 100vw;
+  max-width: none;
+  max-height: none;
+  border: none;
+  background: radial-gradient(ellipse,#332a1a,#0a0b0b 75%);
+  color: #f7eace;
+  padding: 1rem clamp(1rem,4vw,4rem);
+}
+.sleeve-view[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  gap: 1rem;
+}
+.sleeve-view :is(header,footer) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font: italic 1.25rem var(--serif);
+}
+.sleeve-view h2 { font: 400 clamp(1.25rem,3vw,2.4rem)/1 var(--serif); }
+.sleeve-view button {
+  min-height: 44px;
+  color: #f2d598;
+  font: 600 1.05rem var(--serif);
+  border-bottom: 1px solid #b99450;
+}
+.sleeve-view .print { overflow: auto; overscroll-behavior: contain; }
+.print img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; display: block; }
+.print.magnified img {
+  width: 175vmin;
+  min-width: 100%;
+  height: auto;
+  max-width: none;
+  margin: auto;
+  cursor: zoom-out;
+}
+.inspect-print:focus-visible, .sleeve-view :focus-visible {
+  outline: 3px double #ffe4a5;
+  outline-offset: 4px;
+}
+@media(prefers-reduced-motion:reduce) {
+  .album .cover { transition: none; transform: none !important; }
+}
+.interlude {
+  position: absolute;
+  left: 50%;
+  width: min(80%, 22rem);
+  bottom: 0;
+  transform: translate(-50%,50%);
+  mask-image: linear-gradient(90deg,transparent,#000 36% 64%,transparent);
+  pointer-events: none;
+  z-index: 2;
+  stroke: var(--movement-accent);
+  stroke-width: .8;
+  fill: none;
+}
+.interlude circle { fill: #ffe3a4; filter: drop-shadow(0 0 5px #ffd586); }

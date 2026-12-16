@@ -77,6 +77,8 @@ Use these questions to judge the result.
 
 - [x] **D07–D12,D57 · Codex · 2026-12-16 UTC** — Two entrances share canvas contours, a curved desktop constellation and alternating mobile links in Wave/css/tide.css and Wave/js/tide.js. Both index pages updated. crack.js and crack.css open a reversible jagged dark seam with fibers. Used the existing torn mask with drawn lips in place of detached paper fragments. D08 still needs separate moving fragments. Seven Chromium sizes passed on both routes plus motion. Reviewed /tmp/f1440.png, /tmp/t390.png and /tmp/wave-review-x20n5bgr.
 
+- [x] **D13–D23a · Codex · 2026-12-16 UTC** — Both index pages now share Wave/js/plates.js and Wave/css/plates.css. Verified all seven plates in /tmp/sheet.png and mobile captures. Journey passed seven Chromium sizes. Tested 21 zoom, Escape and focus returns and six interludes at two widths. Remaining refinements include motion between plates, verified artwork credits, active playback typography and translated titles.
+
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
 ## Live preview
