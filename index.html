@@ -811,7 +811,7 @@ body:has(.overture:not([hidden])) #soundDock {
   </div>
 
 </div>
-<button class="sound-toggle" id="soundToggle" aria-pressed="false">sound</button>
+<button class="sound-toggle" id="soundToggle" aria-label="Ambient sound" aria-pressed="false">sound</button>
 <div class="bottom-bar">
   <button class="bottom-invitation" id="openOverlay">If you want to hear the wave sing.</button>
 </div>
@@ -1238,7 +1238,6 @@ function setPhase(n, manual) {
   pulse.className = 'phase-pulse';
   world.appendChild(pulse);
   setTimeout(() => pulse.remove(), 2400);
-  audioPhase(currentPhase);
   if (manual) scheduleNextPhase(); // clicking resets the clock
 }
 
@@ -1472,101 +1471,6 @@ window.addEventListener('mousemove', (e) => {
   document.documentElement.style.setProperty('--my', curMy.toFixed(4));
   requestAnimationFrame(easeMouse);
 })();
-
-/* ═══ SOUND — a living drone, generated, that dies in the holding ═══ */
-let audio = null;
-function buildAudio() {
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const master = ctx.createGain();
-  master.gain.value = 0;
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'lowpass';
-  filter.frequency.value = 700;
-  filter.connect(master);
-  master.connect(ctx.destination);
-
-  // two low strings, barely detuned — the machine humming beneath
-  const oscs = [[55, 'sine', 0.5], [55.4, 'sine', 0.5], [110.3, 'triangle', 0.12], [164.8, 'sine', 0.06]]
-    .map(([f, type, g]) => {
-      const o = ctx.createOscillator();
-      o.type = type; o.frequency.value = f;
-      const og = ctx.createGain(); og.gain.value = g;
-      o.connect(og); og.connect(filter);
-      o.start();
-      return { o, og };
-    });
-
-  // slow shimmer on the high partial
-  const lfo = ctx.createOscillator();
-  lfo.frequency.value = 0.07;
-  const lfoGain = ctx.createGain();
-  lfoGain.gain.value = 0.04;
-  lfo.connect(lfoGain); lfoGain.connect(oscs[3].og.gain);
-  lfo.start();
-
-  return { ctx, master, filter, oscs, heartTimer: null };
-}
-
-function heartThump() {
-  if (!audio || audio.master.gain.value === 0) return;
-  const { ctx, filter } = audio;
-  const beat = (t, vol) => {
-    const o = ctx.createOscillator();
-    o.type = 'sine'; o.frequency.setValueAtTime(48, t);
-    o.frequency.exponentialRampToValueAtTime(34, t + 0.18);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
-    o.connect(g); g.connect(filter);
-    o.start(t); o.stop(t + 0.4);
-  };
-  const now = audio.ctx.currentTime + 0.05;
-  beat(now, 0.55);        // lub
-  beat(now + 0.42, 0.35); // dub
-}
-
-/* per-phase sound character */
-const AUDIO_PHASE = [
-  { cutoff: 900,  gain: 0.5, heart: true  },  // ○ being — open, breathing, heartbeat
-  { cutoff: 1400, gain: 0.6, heart: false },  // ● fullness — richer, brighter
-  { cutoff: 1900, gain: 0.55, heart: false }, // ▲ becoming — lifting, airier
-  { cutoff: 300,  gain: 0.45, heart: false }, // ▼ the fall — darkening, closing
-  { cutoff: 120,  gain: 0.0, heart: false },  // ■ holding — silence. absolute zero.
-  { cutoff: 1100, gain: 0.55, heart: true  }, // ○ return — open again, heartbeat in gold
-];
-
-let soundOn = false;
-function audioPhase(n) {
-  if (!audio || !soundOn) return;
-  const p = AUDIO_PHASE[n];
-  const t = audio.ctx.currentTime;
-  audio.filter.frequency.cancelScheduledValues(t);
-  audio.filter.frequency.setTargetAtTime(p.cutoff, t, 3.5);
-  audio.master.gain.cancelScheduledValues(t);
-  audio.master.gain.setTargetAtTime(p.gain * 0.28, t, n === 4 ? 2.5 : 4);
-  clearInterval(audio.heartTimer);
-  if (p.heart) {
-    heartThump();
-    audio.heartTimer = setInterval(heartThump, 5500); // matches the visual heartbeat
-  }
-}
-
-const soundToggle = document.getElementById('soundToggle');
-soundToggle.addEventListener('click', () => {
-  if (!audio) audio = buildAudio();
-  if (audio.ctx.state === 'suspended') audio.ctx.resume();
-  soundOn = !soundOn;
-  soundToggle.classList.toggle('on', soundOn);
-  soundToggle.setAttribute('aria-pressed', String(soundOn));
-  if (soundOn) {
-    audioPhase(currentPhase);
-  } else {
-    const t = audio.ctx.currentTime;
-    audio.master.gain.setTargetAtTime(0, t, 1.2);
-    clearInterval(audio.heartTimer);
-  }
-});
 
 /* ═══ OVERTURE — the arrival ═══ */
 const overture = document.getElementById('overture');

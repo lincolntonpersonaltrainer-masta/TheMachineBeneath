@@ -2,7 +2,7 @@
 
 **Stage — alpha.** The book comes first. The surface cracks. Beneath it, the music lets consciousness experience separation and find itself again. The visitor returns to the same paper with a different understanding of it.
 
-**Next suggested task — A01.** Unify the book and Wave ambient audio controls, preference and master volume. Test mute across sections. Song masters are still absent.
+**Next suggested task — A02.** Build the music player. Keep the song audio element in the document for A01 ducking. Test with temporary fixtures until approved masters arrive.
 
 ## How we work
 
@@ -34,6 +34,8 @@
 - [x] **C01 · Codex · 2026-12-16 UTC** — Unified paper and stone paths in crack.js and crack.css. Updated index.html, merge.css, arc.css, arc.js and seal.js to replace the timed flare with reversible light and align the edge on short screens. Chromium verified both scroll directions with motion on and reduced at 1440×900, 390×844, 844×390 and 320×568. Browser previews use the existing art.
 
 - [x] **C02 · Codex · 2026-12-16 UTC** — Routed the fracture around reading areas to the last circle in crack.js and crack.css. Replaced measurement timers in arc.js and crack.js with layout observers and added font readiness in crack.js. Chromium checked the tip, reading areas and Begin Again at 1440×900, 390×844, 844×390 and 320×568 with reduced motion. Simulated expansion and collapse in album 3 because lyrics templates are empty.
+
+- [x] **A01 · Codex · 2026-12-16 UTC** — Consolidated index.html and Wave/js/wave.js ambience into one opt-in engine per page. The heartbeat returns on the last paper. Headless Chromium at 390×844 and 1440×900 on / and /Wave/ verified silent startup, one context, synchronized controls, Becoming navigation, ducking and pause recovery using a temporary silent WAV, and mute through Begin again on /. Forced the book Holding phase to check gain. Physical devices and the musical balance with approved masters still need review.
 
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
@@ -101,7 +103,7 @@ The Ocean is awareness before separation. The Wave is the individual voice that 
 - [ ] **M05** Art-direct Return using the scene brief above. Verify the layout, quote and all tracks at both widths.
 - [ ] **M06** Art-direct Ceremony Songs Vol. 1 using the scene brief above. Verify the layout, quote and all tracks at both widths.
 - [ ] **M07** Art-direct Ceremony Songs Vol. 2 using the scene brief above. Verify the layout, quote and all tracks at both widths.
-- [ ] **A01** Unify ambient audio with one preference and master volume. Start silent, fade ambience under songs and verify mute across sections.
+- [x] **A01** Unify ambient audio with one preference and master volume. Start silent, fade ambience under songs and verify mute across sections.
 - [ ] **A02** Build playback with play, pause, seek, time, volume, previous, next, queue and recovery from unavailable audio. Test with approved recordings.
 - [ ] **A03** Support uninterrupted album order, resume, media keys, lock screen where available, direct track links and timestamp sharing. Test interruptions and slow connections.
 - [ ] **A04** Explore full-screen listening, paired words, stillness and ceremony modes. Derive waveforms and restrained lighting cues from actual audio. Silence should settle the scene.
