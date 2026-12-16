@@ -47,11 +47,11 @@ html {
 
 /* the hero line that says what is happening, once */
 .surfacing {
-  margin: 1.6rem auto 0;
-  font-size: 0.72rem;
-  font-variant: small-caps;
-  letter-spacing: 0.22em;
-  color: rgba(232, 197, 106, 0.72);
+  margin: 2rem auto 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  text-wrap: balance;
+  color: #dbc8a5;
 }
 
 /* Fine mineral texture over forthcoming releases. */
@@ -90,7 +90,6 @@ html {
 .overture-skip {
   font-size: max(0.82rem, 13px);
 }
-.surfacing,
 .who-when,
 .return-colophon,
 .sound-dock .lbl {

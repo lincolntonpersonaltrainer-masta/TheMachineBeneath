@@ -112,10 +112,9 @@
     });
     if (passed !== lit) {
       lit = passed;
-      var symAlbum = [1, 1, 2, 3, 4, 5];
-      symbols.forEach(function (s, i) { s.classList.toggle("lit", symAlbum[i] <= passed); });
+      symbols.forEach(function (s, i) { s.classList.toggle("lit", i < passed); });
       var nav = document.querySelector(".symbols");
-      if (nav) nav.classList.toggle("complete", passed >= 5);
+      if (nav) nav.classList.toggle("complete", passed >= albums.length);
     }
     if (albums.length) {
       var first = albums[0].getBoundingClientRect(), last = albums[albums.length - 1].getBoundingClientRect();
@@ -140,15 +139,6 @@
   setTimeout(function () { measure(); frame(); }, 300);
   setTimeout(function () { measure(); frame(); }, 2500);
   measure(); frame();
-
-  /* Listen: flare the embers while the paper opens */
-  var listen = document.getElementById("listenLink");
-  if (listen) {
-    listen.addEventListener("click", function () {
-      html.classList.add("opening");
-      setTimeout(function () { html.classList.remove("opening"); }, 2800);
-    });
-  }
 
   /* return to the beginning */
   var back = document.getElementById("beginAgain");

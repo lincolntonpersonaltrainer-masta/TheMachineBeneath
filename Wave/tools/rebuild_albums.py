@@ -127,18 +127,6 @@ def rebuild(path, prefix):
         out.append("\n".join(s))
     t = t[:start] + "\n".join(out) + "\n" + t[end:]
 
-    # hero symbols: five book albums; ○ and ● both belong to Being / Fullness
-    hero = [("#album-1", "warm-white", "○", "#album-1", "Being / Fullness"),
-            ("#album-2", "warm-gold", "●", "#album-1", "Being / Fullness"),
-            ("#album-3", "amber", "▲", "#album-2", "Becoming"),
-            ("#album-4", "cool-gold", "▼", "#album-3", "The Fall"),
-            ("#album-5", "still", "■", "#album-4", "Holding"),
-            ("#album-6", "pulse", "○", "#album-5", "Return")]
-    for old_href, temp, g, new_href, title in hero:
-        t = re.sub(r'<a href="%s" data-temp="%s" title="[^"]*">%s</a>' % (re.escape(old_href), temp, g),
-                   '<a href="%s" data-temp="%s" title="%s">%s</a>' % (new_href, temp, title, g), t)
-        t = re.sub(r'<a href="%s" data-temp="%s" title="[^"]*">%s</a>' % (re.escape(new_href), temp, g),
-                   '<a href="%s" data-temp="%s" title="%s">%s</a>' % (new_href, temp, title, g), t)
     open(path, "w", encoding="utf-8").write(t)
     carried = sum(1 for a in ALBUMS if not a["soon"] for s in a["tracks"] if s in arts)
     print(path, "albums:", len(re.findall(r'<section class="album ', t)),

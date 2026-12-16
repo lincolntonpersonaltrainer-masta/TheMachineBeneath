@@ -112,8 +112,15 @@
 
   if (!soundBtn) return;
 
+  var ambient = document.querySelector(".listen-ambient");
+  if (ambient) {
+    ambient.hidden = false;
+    ambient.addEventListener("click", function () { soundBtn.click(); });
+  }
+
   soundBtn.addEventListener("click", function () {
     soundOn = !soundOn;
+    if (ambient) ambient.setAttribute("aria-pressed", String(soundOn));
     soundDock.classList.toggle("on", soundOn);
     soundBtn.setAttribute("aria-pressed", String(soundOn));
 

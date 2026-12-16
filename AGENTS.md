@@ -2,7 +2,7 @@
 
 **Stage — alpha.** The book comes first. The surface cracks. Beneath it, the music lets consciousness experience separation and find itself again. The visitor returns to the same paper with a different understanding of it.
 
-**Next suggested task — C03.** Give The Wave a named threshold and direct navigation to every movement.
+**Next suggested task — B01.** Make the overture skippable and remember repeat visits. Recheck deep links.
 
 ## How we work
 
@@ -26,6 +26,8 @@
 - [x] **DOC01 · Codex · 2026-12-16 UTC** — Created `AGENTS.md` with the creative brief, task IDs, ownership, verification and push workflow. Cross-checked the seven releases and 44 song slots against the alpha. Find this change with `git log --oneline --grep=DOC01`.
 
 - [x] **F01 · Codex · 2026-12-16 UTC** — Recomposed all seven movements in Wave/css/wave.css and seal.css, routed crack.js through the new gutter and tucked mobile sound into the margin. Chromium verified 44 tracks on both routes at 320, 390, 720 (1440 at 200% equivalent), 1024 and 1440 CSS px, album links, sound and return. Actual browser zoom and physical phones remain for Q03.
+
+- [x] **C03 · Codex · 2026-12-16 UTC** — Both HTML entrances now show The Wave, the ambient action and seven named destinations. Updated Wave CSS, wave.js, seal.css, arc.js, merge.js and rebuild_albums.py. Chromium checked every link, both ambient controls and return where available at 1440/390 (root) and 1024/320 (standalone). Tested reduced motion during navigation. A01 still needs to unify book and music audio.
 
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
@@ -85,7 +87,7 @@ The Ocean is awareness before separation. The Wave is the individual voice that 
 
 - [ ] **C01** Prototype a continuous cover-to-stone tear. Check forward and reverse scroll, mobile rotation and low-motion fallback. Remove straight seams and abrupt rectangular edges.
 - [ ] **C02** Extend the surviving gold line to the ending. Recompute after font load, resize and lyrics expansion. Keep the path clear of reading text.
-- [ ] **C03** Give The Wave a distinct threshold, a clear listening action and accessible navigation to all seven movements.
+- [x] **C03** Give The Wave a distinct threshold, a clear listening action and accessible navigation to all seven movements.
 - [ ] **M01** Art-direct Being / Fullness using the scene brief above. Verify the layout, quote and all tracks at both widths.
 - [ ] **M02** Art-direct Becoming using the scene brief above. Verify the layout, quote and all tracks at both widths.
 - [ ] **M03** Art-direct The Fall using the scene brief above. Verify the layout, quote and all tracks at both widths.
