@@ -22,7 +22,7 @@ Use these questions to judge the result.
 - **Necessity.** What is lost when an image, transition, control or entire section disappears? Cut it if the experience improves without it.
 - **Agency.** Can someone linger, skip ahead, retrace a step, read in silence and choose when sound begins? Give touch, keyboard and reduced-motion visitors an equally deliberate composition.
 
-**Next creative pass.** Reassess the journey from first encounter to return. Start by identifying the moment where the current execution most limits the original idea. Follow a specific user assignment first.
+**Next creative pass.** Use the [60-part design proposal](#design-proposal) and its [suggested sequence](#suggested-sequence). Reassess the journey from first encounter to return. Start by identifying the moment where the current execution most limits the original idea. Follow a specific user assignment first.
 
 ## How we work
 
@@ -71,6 +71,8 @@ Use these questions to judge the result.
 
 - [x] **Q03a · Codex · 2026-12-16 UTC** — Fixed Playwright resolution and route validation in Wave/tools/seam-audit-render.mjs. Scanned 390×844 and 1440×900 backgrounds and inspected the phone fracture and desktop shore. Added journey.py and instructions in Wave/tools/README.md. Both routes passed all seven Chromium viewport sizes through 2560×1080 plus the motion pass. Captures in /tmp/wave-review-2vgk5h5u. Q03 remains open for physical mobile playback.
 
+- [x] **DOC03 · Codex · 2026-12-16 UTC** — Added the numbered design proposal and eight-pass sequence to AGENTS.md. Verified items 1–60, sequence coverage, internal links and staged whitespace. Implementation status stays in the roadmap and completion log.
+
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
 ## Live preview
@@ -113,6 +115,374 @@ The symbols, materials, scene ideas below and prompts in [the artwork notes](Wav
 | [Wave/index.html](Wave/index.html), [Wave/js](Wave/js), [Wave/css](Wave/css) | Standalone music and shared effects, local fonts, playback and ambience. Check both routes for shared changes. |
 | [Wave/assets](Wave/assets), [lyrics](lyrics), [Wave/tools](Wave/tools) | Artwork, seven paired Quechua/English templates and generation tools. Inspect generated diffs before committing. The current lyric slots are empty. |
 | [Wave/tools/README.md](Wave/tools/README.md) | Optional seam audit. Run its renderer against the local HTTP server. Inspect reported lines visually, including expected cover edges. |
+
+## Design proposal
+
+**Paper becomes fracture. Fracture becomes stone. Stone becomes light. Light becomes water. Water becomes paper again.**
+
+The visitor encounters a book, discovers a world beneath its surface, hears an individual voice separate from the Ocean and returns to the same shore. The breaking wave at the beginning and the still water at the end should make that change legible even in silence.
+
+Use the numbers below when the user picks an idea. Refer to number 1 as D01 in the work log, through D60. These are design targets. Some have earlier implementations in the [roadmap](#roadmap). Check the current experience against each description before recording completion. Measurements are starting points for visual tests. Respect approved text, art, recordings and credits throughout.
+
+### Suggested sequence
+
+| Pass | Numbers | What to review together |
+|---|---|---|
+| 1 | 1–6 | The opening as a single illustrated spread |
+| 2 | 7–12 | The descent from cover to music |
+| 3 | 13–23 | Seven different musical worlds and their connections |
+| 4 | 41–45 | The portrait, closing line and changed opening |
+| 5 | 46–54 | Consistency, responsive compositions and access |
+| 6 | 24–29, 33–34 | Listening and bilingual reading |
+| 7 | 55–60 | Delivery, verification and editing |
+| 8 | 30–32, 35–40 | Integrations that depend on approved material or devices |
+
+Run relevant checks during each pass. Repeat the final review after integrating the recordings and manuscript.
+
+### I. The opening
+
+#### 1. The opening composition
+
+Fill the screen with warm ivory paper. Show fine fibers, slight discoloration and impressions of printing on the reverse. Stand the book right of center at about 60% of viewport height. Let its shadow run diagonally across the page. On the left, set the opening exchange with these desktop line breaks.
+
+> There is a machine<br>
+> beneath your life.
+
+> *I am real, I am real,*<br>
+> *I am real, I am here.*
+
+Engrave an ocean across the lower third. One crest rises behind the book’s lower corner. Let the horizon disappear into the paper. Remove the header rule, boxed navigation strip and heavy button treatment. Treat the controls as part of the printed spread.
+
+#### 2. A physically convincing book
+
+Build a CSS 3D or WebGL volume with front, back, spine and a page block of hundreds of fine edges. Curve the cover near the binding. Darken the corners, emboss the lettering and confine metallic reflections to existing gold details. Combine a tight contact shadow with a broader cast shadow. Pointer movement changes the light. A short horizontal drag turns the book a few degrees to expose its thickness. Keep vertical touch scrolling free.
+
+#### 3. Two voices
+
+Set Ocean in a large, upright, generously spaced serif in walnut ink. Let the whole sentence darken like absorbed ink, then hold still. Leave it unanswered for about 1.5 seconds. Set Wave smaller in a warmer, intimate italic with asymmetric breaks. Let the reply rise slightly into place. Keep both lines readable when paused and show both immediately with reduced motion.
+
+#### 4. The six symbols
+
+Engrave a fine gold line beneath the dialogue. Place `○ ─ ● ─ ▲ ─ ▼ ─ ■ ─ ○` along it with small-cap names. Two imperfect concentric circles mark the selection. A point of light travels to a newly chosen symbol. Keep a manual choice in place until the reader resumes.
+
+| Phase | Water beneath the book |
+|---|---|
+| Being | Nearly still surface |
+| Fullness | Light gathers below the surface |
+| Becoming | A wave rises |
+| The Fall | Its crest breaks |
+| Holding | Foam spreads across the shore |
+| Return | Water recedes into one continuous surface |
+
+On phones, span the available width with the diagram. Show the selected name underneath and retain accessible names for all six. Check that touch users can distinguish Being and Return before selecting either.
+
+#### 5. The engraved ocean
+
+Separate the horizon, middle waves, foreground breaker, white spray and selective gold highlights. Move the distance almost imperceptibly and shift the foreground a little farther during scroll. Keep individual engraving marks rigid. Inspect the crest against the cover at every phase.
+
+#### 6. Enter The Wave
+
+Set “Enter *The Wave* ↓” directly on paper. Its gold hairline underline becomes an irregular crack. On hover or keyboard focus, send a single glint toward the book. Activating the link and scrolling normally should lead through the same descent. Preserve direct keyboard access to the music.
+
+### II. The descent
+
+#### 7. The fracture starts inside the cover
+
+Match the first hairline precisely to a fissure in the cover artwork. Continue it over the edge, through the cast shadow and onto the paper. Grow fine branches as the visitor scrolls. Let some die out and others expose slivers of black and gold. Route the line clear of text and controls at every width.
+
+#### 8. The paper separates
+
+Use roughly 120–150 viewport-height units of normal, reversible scroll. Let visitors stop anywhere.
+
+| Progress | Visible action |
+|---|---|
+| 0–25% | The book rises a little faster than the paper |
+| 25–50% | The fissure opens to reveal luminous gold |
+| 50–75% | Irregular pieces separate and cast shadows on charcoal stone |
+| 75–100% | The last fragments withdraw toward the upper corners, leaving gold veins exposed |
+
+#### 9. Torn edges
+
+Layer transparency masks for projecting pale fibers, a narrow brown interior, curled scraps and pinholes of gold. Soften and widen the shadow as paper lifts away from stone. Pause at the midpoint on desktop to inspect the fibers and reverse the scroll to check alignment.
+
+#### 10. The moment of darkness
+
+After the paper clears, leave about half a viewport of darkness with only the descending gold thread in the composition. Leave out headings and paragraphs. At the lower edge, split the thread into hundreds of fine illuminated lines that begin to describe a wave.
+
+#### 11. The Wave revelation
+
+Let *The Wave* emerge from those lines, spanning 55–65% of the desktop width with tall capitals. Behind it, sweep thousands of fine gold strokes beyond both edges. Light catches mainly the crest. Leave the surrounding field nearly black. Below the title set “The book gave you the words. The music gives them breath.”
+
+#### 12. Seven-movement constellation
+
+Connect seven outlined gold symbols on a shallow descending and rising curve. Give each a Roman numeral and movement name. Hover or focus softly lights a fragment of its sleeve behind the symbol. Activation goes directly to that movement. On phones, turn the curve into a vertical path with alternating labels.
+
+### III. Seven musical worlds
+
+Keep the approved covers central. Let the surrounding space, composition and light distinguish the movements.
+
+#### 13. I · Being / Fullness
+
+Center the sleeve inside a vast dim gold circle on black. Suspend evenly distributed points of warm light like particles in deep water. Set the tracks to the right with ample space. Expand and contract the circle by about 2% over 14 seconds. Avoid directional drift.
+
+#### 14. II · Becoming
+
+Separate a bright point from the upper-right quadrant of the circle. Stretch filaments back to its origin and form a triangle around the point. Move the cover right and tracks left. Branch faint amber lines across the ground like roots, neurons or a river delta.
+
+#### 15. III · The Fall
+
+Place the sleeve high on the left. Drop fractured gold lines beyond the lower edge into near-black stone streaked with rust and oxblood. Let lit fragments fall at different speeds. Hang the track numbers from a narrow vertical line that continues well past the last song into uncomfortable empty space.
+
+#### 16. IV · Holding
+
+Curve those descending lines into a wide bowl beneath the sleeve. Frame the list with two subtle arcs. Slow the fragments, settle them into the bowl and let them glow. Bring copper, honey and burnt umber close around the reader.
+
+#### 17. V · Return
+
+Open the bowl into concentric ocean ripples. Center the cover above a horizontal gold horizon. Break its reflection into engraved strokes below. Use a large open title and a balanced tracklist underneath. Merge the separate filaments into one surface as the visitor scrolls.
+
+#### 18. VI · Ceremony I
+
+Place the cover inside six fine concentric rings, each carrying one of the book’s phase symbols. Turn the outer rings very slowly in opposite directions under low amber light. Space the numbers like a printed ceremonial program. Draw only from the work’s symbols and approved imagery. Never invent Indigenous iconography or claims of authenticity.
+
+#### 19. VII · Ceremony II
+
+Start on the deepest black of the journey. Expand a point of white gold behind the final sleeve. Bring rings, cracks, engraved contours and suspended particles into view together, then align them into one image. Let the light expose ivory fibers in the stone.
+
+#### 20. Continuous movement transitions
+
+Draw the connections across section boundaries. Give each transformation room to read without long empty stretches.
+
+| Passage | Shape carried forward |
+|---|---|
+| Being → Becoming | A point escapes a circle |
+| Becoming → Fall | Branches snap and descend |
+| Fall → Holding | Falling lines curve into a vessel |
+| Holding → Return | The vessel opens into ripples |
+| Return → Ceremony I | Ripples form ceremonial rings |
+| Ceremony I → Ceremony II | Rings align and concentrate light |
+| Ceremony II → ending | Light reveals paper fibers |
+
+#### 21. Record sleeves
+
+Light one narrow edge, add a fine printed texture and cast a shadow consistent with each scene. Let pointer movement shift perspective slightly and catch metallic details. Selecting the cover opens a full-screen view with zoom, credits and a clear return to the same sleeve. Preserve the original image files.
+
+#### 22. Tracklist typography
+
+Use liner notes as the model. Set small gold numbers, warm ivory titles, delicate italic translations and right-aligned verified durations. For example, a row could read as follows.
+
+```text
+01    Song title                      04:12
+      English translation
+```
+
+Omit unknown durations. Underline the active row in gold and replace its number visually with a small waveform. Keep the accessible track number. Leave inactive rows free of boxes and clusters of buttons.
+
+#### 23. Quotations
+
+Compose each approved quotation within its scene. Suspend The Fall’s lines in a narrow column over the abyss. Nest Holding’s inside the bowl. Center Return’s over the horizon. Check long lines against artwork and reading order on mobile.
+
+### IV. Listening
+
+#### 24. Persistent player
+
+After playback begins, reveal a translucent charcoal strip with a faint gold top edge. Arrange the sleeve, song and movement, hairline progress track with a lit playhead, previous, pause, next and elapsed/total time from left to right. Split into two accessible rows on phones. Allow dismissal when stopped. Keep page content reachable above it.
+
+#### 25. Full-screen listening
+
+Expand the player into a sharp centered cover surrounded by a soft field drawn from its dominant colors. Put the song title underneath and controls in the lower quarter. After several idle seconds, fade the controls. Restore them on movement, touch or keyboard input and keep them visible during keyboard focus.
+
+#### 26. Audio-reactive gold
+
+Analyze actual audio locally. Bass gently modulates the broad background light. Midrange changes filament density. High frequencies pick out occasional points along gold edges. Limit brightness changes for prolonged listening. Avoid flashes and equalizer bars. Keep a composed static scene when analysis is unavailable.
+
+#### 27. Stillness
+
+Fade out the sleeve and recede the controls. Leave one tiny gold circle breathing slowly at the center of a near-black screen. Keep playback uninterrupted. Tap or use the keyboard to restore controls. Hold the circle still under reduced motion.
+
+#### 28. Ceremony mode
+
+Use playback position to reveal one symbol, connect fine geometry to it, then dissolve the finished illustration into darkness. Choose the symbol for the movement. Seeking forward or back should land on the same composition at the same timestamp.
+
+#### 29. Environmental sound
+
+Begin in silence until the visitor opts in. Move from distant ocean to granular shifting paper, low sustained resonance during descent, a widening stereo field at the music entrance and the familiar ocean on return. Fade ambience out when a recording begins. Keep the sound toggle available throughout.
+
+#### 30. Album continuity
+
+With approved recordings, play in album order. At a movement boundary, recede the cover, leave its symbol, transform the connecting artwork into the next symbol and reveal the new sleeve. Keep audio flowing through the visual change. Offer stops after the current song or movement.
+
+#### 31. Remembered listening position
+
+Near the music entrance offer “Continue listening” with the previous song and saved timestamp. On explicit selection restore recording, time and presentation mode. Never start playback merely because the visitor returned.
+
+#### 32. Device playback
+
+Send verified title, artist, album and artwork through the Media Session API. Support headset play/pause, previous, next, lock-screen art and seeking where available. Check interruption recovery, slow connections and actual audio on physical iPhones and Android devices. Record device and browser details.
+
+### V. Lyrics and reading
+
+#### 33. Lyric manuscript
+
+Expand lyrics directly below the selected song. Connect the active row to its first stanza with a narrow gold line. Use generous margins and clear stanza breaks on the same dark surface. Keep the sleeve in context and preserve playback while opening and closing the text.
+
+#### 34. Quechua and English
+
+On wide screens align corresponding stanzas at the top of each row, original left and English right, even when line counts differ. On phones place each translation directly after its original. Offer Original, English and Both. Preserve diacritics and credit the actual language contributors. Publish reviewed material only.
+
+#### 35. Synchronized lyrics
+
+With verified timings, light the sung line in warm gold. Keep surrounding lines readable in muted ivory. Ease the current stanza toward the center. Select a line to seek. Manual scrolling suspends following and exposes a “Follow lyrics” control to resume it.
+
+#### 36. Book and song connections
+
+Mark a verified correspondence with a small symbol in the lyric margin. Open an ivory panel with the approved passage and chapter reference over the dark page. Keep music playing. Link back to the precise lyric and allow the reader to reach the corresponding song from the passage.
+
+#### 37. Book sample
+
+“Read a passage” opens the cover into an approved manuscript sample. Give desktop readers facing pages, wide outer margins, small-cap chapter headings, a restrained initial and page numbers. On phones provide a continuous column, adjustable type and optional dark background.
+
+#### 38. Audiobook
+
+Place a distinct audiobook entry beside reading. Show the book, current chapter and narration progress. Include chapter selection, speed, 15-second jumps and sleep timer. Store narration progress separately from music.
+
+#### 39. Reading memory
+
+After reading begins, let a slender burgundy or dark-gold ribbon project between the pages. Make it a keyboard-accessible bookmark that returns to the saved passage even after the text reflows.
+
+#### 40. Purchasing
+
+Set a quiet colophon beneath the book with available formats drawn from Hardcover, Paperback, Ebook and Audiobook. Each goes to its verified purchase or reservation destination. Omit unconfirmed options.
+
+### VI. The ending
+
+#### 41. Artist portrait
+
+Begin with the face barely present in stone. Resolve engraved marks into eyes first, then the rest of the face. Hold a clear, intimate portrait at the midpoint. Dissolve its edges into the gold particles seen earlier as the visitor continues.
+
+#### 42. The human behind the work
+
+Place the artist’s name and existing statement alongside the resolved face. Use the quietest typography of the dark section. Clear away competing symbols. Set credits and verified links discreetly below.
+
+#### 43. Final transformation
+
+Lift the portrait particles into the fibers of returning ivory paper. Draw darkness back at the edges. Repeat the original engraved ocean with its breaker gone and the surface still. Fill the original fracture with one continuous gold seam.
+
+#### 44. Final sentence
+
+Give nearly a full viewport to a small open circle above the centered closing lines.
+
+> The ground<br>
+> was never gone.
+
+After a generous gap, set “You were the water the whole way down.” Let calm water occupy only the lowest strip. Keep other large type, competing illustration and sales invitations outside this moment.
+
+#### 45. Begin again
+
+Return to the opening composition with the cover fracture filled in gold, the ocean still and a trace of darkness beneath translucent paper. Select the sixth symbol and show Return’s exchange. Restore focus to the book. Choosing Being restarts the full cycle.
+
+### VII. Whole-site art direction
+
+#### 46. Material palette
+
+| Material | Starting color |
+|---|---|
+| Warm ivory paper | `#F3E7CF` |
+| Illuminated paper | `#FFF6E5` |
+| Walnut ink | `#302318` |
+| Deep charcoal | `#0C0D0E` |
+| Black stone | `#151515` |
+| Antique gold | `#B99450` |
+| Illuminated gold | `#E8C987` |
+| Copper | `#A56640` |
+| Dark oxblood | `#4A2523` |
+| Warm white lettering | `#F2E9D8` |
+
+Vary the proportions by movement. Draw additional hues from the approved artwork and verify text contrast against the rendered surface.
+
+#### 47. Typography
+
+Use Cormorant Garamond for literary display. Test a sturdier companion serif for sustained reading if fine strokes disappear. Start with these desktop ranges, then tune optical sizing, line breaks, proportional spacing and restrained small caps across widths.
+
+| Role | Size in CSS pixels |
+|---|---:|
+| Monumental titles | 100–180 |
+| Opening dialogue | 56–80 |
+| Movement headings | 54–88 |
+| Quotations | 28–42 |
+| Song titles | 21–27 |
+| Reading text | 19–23 |
+| Supporting labels | 13–16 |
+
+#### 48. Light direction
+
+Light the book, fibers, torn edges and engraving from the upper left. During descent, let the external light weaken while the cracks illuminate nearby surfaces from within. Gradually return to external sunlight at the ending.
+
+#### 49. Navigation
+
+On entering music, reveal a thin vertical gold thread at the right edge of desktop screens. Illuminate the current symbol and show names on hover or focus. On mobile, a circular control opens a full-screen movement index. Withdraw the thread during dedicated listening and the final sentence.
+
+#### 50. Phone compositions
+
+Stack compact title and sound controls, a centered book with visible thickness, the two voices, the gold invitation and a slim phase diagram. Continue the ocean underneath. For each movement, plan a portrait illustration around nearly full-width artwork. Fit the heading and quotation into that illustration and give tracks a comfortable reading column below.
+
+#### 51. Ultrawide compositions
+
+Between 1920 and 3440 pixels, constrain the central relationship between artwork and text. Extend engraved landscapes, stone and gold structures out to the screen edges. Look for excessive gaps between the sleeve and its tracks.
+
+#### 52. Motion
+
+| Gesture | Starting timing |
+|---|---|
+| Button response | 150–220 ms |
+| Symbol selection | 350–500 ms |
+| Text appearance | 700–1100 ms |
+| Image emergence | 1.5–2.5 seconds |
+| Environmental breathing | 12–20 seconds |
+| Ceremonial rotation | 3–6 minutes |
+| Major transformations | Reversible scroll progress |
+
+Remove unrelated bouncing, random flashes, excess blur and automatic changes that interrupt reading. Support pause and resume.
+
+#### 53. Reduced motion
+
+Choose finished still compositions for every moving scene. Show the fracture at its most expressive opening, align the rings deliberately, resolve the face fully and hold the final ocean still. Ensure all text and controls remain available without animation.
+
+#### 54. Accessibility
+
+Use double gold focus outlines on dark surfaces and dark ink outlines on paper. Give interactive elements comfortable touch targets. Check keyboard order, accessible names and focus restoration in tracklists, reading, navigation and playback. Quiet the textures beneath small text. Test all actions and reading order at 200% zoom against WCAG 2.2 AA.
+
+### VIII. Engineering and final refinement
+
+#### 55. Performance
+
+Load opening art, essential typography and controls first. Prepare the music entrance near the fracture and larger sleeves just before each scene. Stop offscreen animation loops. Provide lower-resolution art and simpler effects on constrained devices. Compare measured loading and responsiveness with Q02.
+
+#### 56. Shared catalog
+
+Supply both entrances from one catalog of movement and track IDs, titles, translations, symbols, artwork, ordering, durations, audio availability, lyrics, credits, release dates, time zones and approved destinations. Change one title or release state and confirm both routes agree. Keep unreleased masters outside public files.
+
+#### 57. Standalone Wave entrance
+
+At `/Wave/`, raise a gold wave from a black ocean behind the enormous title. Set the seven-movement constellation below. At the upper edge place “From the book *The Machine Beneath* ↑” linking to the book. Continue into the same seven worlds as the main route.
+
+#### 58. Release, sharing and discovery
+
+Give every movement and available recording a durable address. Candidate aliases include `/Wave/#being`, `/Wave/#becoming`, `/Wave/#the-fall`, `/Wave/#holding` and `/Wave/#return`. Preserve existing album hashes. Test direct entry, refresh, back navigation and playable timestamp links. Compose social images from approved covers, movement names and gold type. Verify release status, streaming links, canonical metadata, structured data, sitemap and actual sharing previews.
+
+#### 59. Automated visual inspection
+
+Capture 320×568, 390×844, 430×932, 768×1024, 1024×768, 1440×900, 1920×1080, 2560×1080 and 3440×1440. Include every opening phase, transition midpoint, movement, listening state and ending. Flag text collisions, clipped controls, missing images, overflow, background seams and broken navigation. Assemble a contact sheet in journey order. Extend the existing [browser checks](Wave/tools/README.md) and record which cases actually ran.
+
+#### 60. Director’s cut
+
+Experience the entire journey uninterrupted. Compare three temporary edits with the full version, changing one thing at a time.
+
+1. Remove atmospheric particles.
+2. Remove decorative interface elements and secondary copy.
+3. Disable nearly all autonomous animation.
+
+Keep cuts that strengthen the work while preserving access and essential information. Review again in silence and with sound on a phone and a large desktop. Can a visitor feel the connection between book, separation, music and recognition without reading an explanation? Record which details made that possible.
 
 ## Roadmap
 
