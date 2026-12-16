@@ -94,8 +94,10 @@ html {
 .return-paper {
   position: relative;
   z-index: 15;
-  margin-top: 0;
-  padding: clamp(3.6rem, 13svh, 8.5rem) 1.25rem clamp(4rem, 11svh, 7rem);
+  min-height: 96svh;
+  display: grid;
+  align-items: center;
+  padding: clamp(3.6rem, 11svh, 8.5rem) 1.25rem clamp(7rem, 19svh, 14rem);
   text-align: center;
   color: #2a2520;
   background: transparent;
@@ -113,7 +115,7 @@ html {
   top: calc(var(--rrip) * -0.9);
   bottom: 0;
   z-index: 0;
-  background: linear-gradient(#fff6e6aa, #fff6e677), url("ocean.webp") center bottom / 100% 100% no-repeat, #faf8f4;
+  background: linear-gradient(#fff6e6aa 75%, #fff6e63b), url("ocean.webp") left bottom / 240% 100% no-repeat, #faf8f4;
   -webkit-mask-image: var(--tear-mask-flip), linear-gradient(#000, #000);
   -webkit-mask-size: 100% var(--rrip), 100% calc(100% - var(--rrip) + 1px);
   -webkit-mask-position: top, bottom;
@@ -219,8 +221,7 @@ html {
   color: #5a4e3e;
   text-decoration: none;
   padding: 0.65em 2.2em;
-  border: 1px solid rgba(176, 141, 63, 0.45);
-  background: rgba(250, 248, 244, 0.7);
+  border-bottom: 1px solid #9b723e;
   transition: color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
 }
 
@@ -232,7 +233,7 @@ html {
 
 .return-colophon {
   margin-top: 3rem;
-  font-size: 0.72rem;
+  font-size: 0.87rem;
   letter-spacing: 0.12em;
   color: #645546;
 }
@@ -271,3 +272,20 @@ html {
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
+
+/* Trace the split along the cover's printed contours on returning. */
+.mended {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #edc571;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px #f8b638);
+  pointer-events: none;
+  opacity: 0;
+}
+#bookWorld[data-repaired][data-phase="5"] .mended { opacity: .92; }
+#bookWorld[data-repaired][data-phase="5"] .shore { filter: sepia(.12) brightness(.95); }

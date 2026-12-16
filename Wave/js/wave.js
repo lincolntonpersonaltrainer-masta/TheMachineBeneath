@@ -272,7 +272,7 @@
   host.appendChild(cv);
   var ctx = cv.getContext("2d");
   var parts = [], W = 0, H = 0, ready = false, visible = false, t0 = 0, raf = 0;
-  var CYCLE = 16000;
+  var settled = false;
 
   function sample() {
     var w = face.clientWidth || 132, h = face.clientHeight || 132;
@@ -312,9 +312,14 @@
 
   function draw(now) {
     if (!ready) return;
-    var t = ((now - t0) % CYCLE) / CYCLE;
-    /* formed 0-0.32, dissolving 0.32-0.58, drifting 0.58-0.7, re-forming 0.7-0.98 */
-    var dis = t < 0.32 ? 0 : t < 0.58 ? ease((t - 0.32) / 0.26) : t < 0.7 ? 1 : t < 0.98 ? 1 - ease((t - 0.7) / 0.28) : 0;
+    // The supplied portrait is a silhouette. Bring the lit brow out first.
+    var entering = Math.min(1, Math.max(0, (now - t0) / 2400));
+    var rect = host.getBoundingClientRect();
+    var leaving = Math.min(1, Math.max(0, (.22 * innerHeight - rect.top) / (.22 * innerHeight + rect.height * .65)));
+    var dis = Math.max(1 - ease(entering), ease(leaving));
+    settled = entering === 1 && leaving === 0;
+    var radius = 8 + (1 - dis) * 110;
+    face.style.maskImage = dis < .001 ? "" : "radial-gradient(circle at 77% 36%,black " + radius + "%,transparent " + (radius+21) + "%)";
     face.style.opacity = (1 - 0.82 * dis).toFixed(3);
     ctx.clearRect(0, 0, W, H);
     if (dis <= 0.001) return;
@@ -333,14 +338,17 @@
   }
 
   function loop(now) {
+    raf = 0;
     draw(now);
-    raf = requestAnimationFrame(loop);
+    if (ready && !settled && now - t0 < 2400) raf = requestAnimationFrame(loop);
   }
 
   function update() {
     cancelAnimationFrame(raf);
     raf = 0;
     face.style.opacity = "";
+    face.style.maskImage = "";
+    settled = false;
     ctx.clearRect(0, 0, W, H);
     if (!visible || document.hidden || reducedMotion.matches) return;
     t0 = performance.now();
@@ -348,8 +356,11 @@
   }
 
   if (face.complete && face.naturalWidth) sample();
-  else face.addEventListener("load", sample, { once: true });
-  window.addEventListener("resize", sample);
+  else face.addEventListener("load", function () { sample(); update(); }, { once: true });
+  window.addEventListener("resize", function () { sample(); update(); });
+  window.addEventListener("scroll", function () {
+    if (!raf && visible && !document.hidden && !reducedMotion.matches) raf = requestAnimationFrame(loop);
+  }, { passive: true });
   reducedMotion.addEventListener("change", update);
   document.addEventListener("visibilitychange", update);
   if ("IntersectionObserver" in window) {

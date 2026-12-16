@@ -79,6 +79,8 @@ Use these questions to judge the result.
 
 - [x] **D13–D23a · Codex · 2026-12-16 UTC** — Both index pages now share Wave/js/plates.js and Wave/css/plates.css. Verified all seven plates in /tmp/sheet.png and mobile captures. Journey passed seven Chromium sizes. Tested 21 zoom, Escape and focus returns and six interludes at two widths. Remaining refinements include motion between plates, verified artwork credits, active playback typography and translated titles.
 
+- [x] **D41–D45a · Codex · 2026-12-16 UTC** — Both index pages and Wave/js/wave.js now resolve the lit brow of the supplied silhouette and hold the face until scroll. arc.css brings back the calmer shore, a two-line closing and a seam traced over the printed cover. Seven-size Chromium journey passed. Final motion captures /tmp/end390.png and /tmp/again1440.png confirmed the return. Portrait settled at full opacity at both sizes. Further work listed in Roadmap.
+
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
 ## Live preview
@@ -491,6 +493,15 @@ Experience the entire journey uninterrupted. Compare three temporary edits with 
 Keep cuts that strengthen the work while preserving access and essential information. Review again in silence and with sound on a phone and a large desktop. Can a visitor feel the connection between book, separation, music and recognition without reading an explanation? Record which details made that possible.
 
 ## Roadmap
+
+### Remaining design work after the first four passes
+
+- [ ] **D02/D05** Refine the embossed cover lighting and isolate metal highlights. Check touch rotation on devices and refine the calm and foam states.
+- [ ] **D07–D12** Test the fracture registration at intermediate widths. Separate moving fragments from the paper and carry the fine threads into the music crest.
+- [ ] **D13–D23** Review the movement contact sheet for stronger spatial changes. Animate the connections and add verified cover credits, translations and active playback state.
+- [ ] **D41–D43** Carry the portrait particles across the torn edge into the paper. Verify the artist attribution before adding a personal name.
+- [ ] **D46–D56, D58–D60** Continue with pass five. Check the current implementation against each target and revisit the director’s cut after media integration.
+- [ ] **D24–D40** Revisit the existing listening tools in passes six and eight. Confirm the actual recordings, text, timing data and book links before publishing them.
 
 Use this as a record of the alpha and a set of candidate tasks. Reopen, combine or retire items when the creative direction changes. Record the reason and preserve the history. Keep working links, accessible navigation, listening controls and approved content usable through redesigns.
 
