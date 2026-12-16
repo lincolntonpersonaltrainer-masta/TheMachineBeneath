@@ -429,7 +429,7 @@
 }
 
 </style>
-<link rel="stylesheet" href="merge.css?v=5"/>
+<link rel="stylesheet" href="merge.css?v=6"/>
 <link rel="stylesheet" href="arc.css?v=3"/>
 <link rel="stylesheet" href="crack.css?v=2"/>
 <link rel="stylesheet" href="react.css?v=1"/>
@@ -846,20 +846,24 @@ let bookVisible = false;
 let bookEntered = false;
 
 const orbitSyms = PHASES.map((phase, index) => {
-  const angle = index * 60;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'osym';
   button.setAttribute('aria-label', phase.word);
   button.title = phase.word;
   button.setAttribute('aria-pressed', String(index === 0));
-  button.style.setProperty('--angle', angle + 'deg');
   const glyph = document.createElement('span');
   glyph.className = 'counter';
   glyph.setAttribute('aria-hidden', 'true');
   glyph.textContent = phase.sym;
-  button.append(glyph);
-  button.addEventListener('click', () => setPhase(index));
+  button.append(glyph, phase.word);
+  button.addEventListener('click', () => {
+    if (!bookMotionPreference.matches) {
+      motionPaused = true;
+      updateBookMotion();
+    }
+    setPhase(index);
+  });
   orbit.append(button);
   return button;
 });

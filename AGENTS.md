@@ -67,6 +67,8 @@ Use these questions to judge the result.
 
 - [x] **EV01 · Codex · 2026-12-16 UTC** — The timed opening repeated the first thought and delayed the dialogue. Tried a plain spread and an illustrated one. Both let readers begin immediately. The illustrated shore gives the Wave a visible destination and returns in softer light beneath the closing line. Begin again now carries that line back into the book. Changed index.html, merge.css, arc.css, crack.js, the seam audit renderer and added generated ocean.webp. Chromium passed both routes at six emulated sizes from 320×568 to 1920×1080, including reduced motion, sound controls, seven movements, 44 track slots and return focus. Also checked timed replies, keyboard phases, pause and portrait motion. Captures in /workspace/scratch/ev01. Physical devices untested.
 
+- [x] **EV02 · Codex · 2026-12-16 UTC** — Named the six book controls in index.html and merge.css so Being and Return are distinguishable without hover. Manual choice holds both voices until Resume motion. Checked keyboard hold beyond 12.5 seconds and resume, all six phases at eleven viewport sizes and both routes at six sizes in Chromium. Captures in /workspace/scratch/ev02.
+
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
 ## Live preview
