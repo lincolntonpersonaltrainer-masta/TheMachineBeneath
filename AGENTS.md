@@ -1,8 +1,28 @@
-# The Machine Beneath · shared handoff
+# The Machine Beneath · creative mandate
 
-**Stage — alpha.** The book comes first. The surface cracks. Beneath it, the music lets consciousness experience separation and find itself again. The visitor returns to the same paper with a different understanding of it.
+**Make the most powerful version of the original work you can imagine.** Begin with what the visitor should experience. Give every existing choice the same scrutiny you would give a new proposal. The alpha is one interpretation of the work.
 
-**Next suggested task — A03.** Add resume, media keys, lock screen controls where available, and direct track links. Use temporary audio until approved masters arrive. Add approved recording URLs to the album and track map in `Wave/js/player.js` and retest playback with the actual masters.
+## What makes this The Machine Beneath
+
+The book gives language to a mystery. The Ocean is awareness before separation. The Wave is the individual voice that fears the shore. A fracture opens between what the reader understands and what they can feel. Music takes them through separation and recognition. When they return, something familiar carries a different meaning.
+
+Protect that relationship between book, fracture, music and return. Respect the author’s language, the artist’s recordings, the meaning of the Quechua and English, and the identity of each movement. Distinguish proposed creative material from approved work. Keep credits and publication claims accurate.
+
+## Freedom to reinvent
+
+Within the requested scope, you may replace artwork, rearrange the journey, rebuild the page structure, change typography and materials, invent a different motion language, merge scenes, or remove features. This applies equally to the latest addition and the oldest part of the site. A checked box records an iteration. It gives that design no special standing.
+
+For a substantial creative pass, start with the weakest moment in the whole experience. Describe what the visitor should notice, feel and be able to do there. Try a direction that starts from the source material and a simpler version that removes the most prominent effect. Compare both with the current experience in context. Choose the one that best serves the work, even when the strongest move is silence, an empty space or a cut.
+
+Use these questions to judge the result.
+
+- **Identity.** If the title disappeared, what detail would still belong unmistakably to this book and this music?
+- **Attention.** Where does the eye land first? Can the reader finish a thought before the next gesture asks for attention?
+- **Transformation.** What changes when the music enters? Which detail from the opening has a different meaning by the end?
+- **Necessity.** What is lost when an image, transition, control or entire section disappears? Cut it if the experience improves without it.
+- **Agency.** Can someone linger, skip ahead, retrace a step, read in silence and choose when sound begins? Give touch, keyboard and reduced-motion visitors an equally deliberate composition.
+
+**Next open-ended creative task — EV01.** Reconsider the complete journey from first encounter to return. Start by identifying the moment where the current execution most limits the original idea. Follow a specific user assignment first.
 
 ## How we work
 
@@ -43,6 +63,8 @@
 
 - [x] **VIS02 · Codex · 2026-12-16 UTC** — Both entrances share full-screen listening, Stillness and Ceremony in Wave/js/listening.js and Wave/css/listening.css. Audio analysis drives the trace and light. Wave/js/player.js supports paired lines, language selection and timed seeking. Chromium checked 320, 390, 844 and 1440 px, Escape and focus return. Temporary recordings and paired lines exercised playback and lyric controls on both routes. Updated the HTTP seam renderer and scanned 390 and 1440 px. Inspected the desktop cover shadow. Approved text, song cues and excerpt links remain pending.
 
+- [x] **DOC02 · Codex · 2026-12-16 UTC** — Rewrote the creative mandate, roadmap priorities and review criteria in AGENTS.md. Verified local links and task IDs. EV01 is the next creative pass.
+
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
 ## Live preview
@@ -55,14 +77,14 @@ CHOKIDAR_USEPOLLING=true npm --cache /tmp/tmb-npm exec --yes --package=browser-s
 
 Open the root on port 3000 in the Cloud desktop browser. Check the port BrowserSync actually reports. The standalone music page is at `/Wave/`. Saving watched files in this checkout updates the preview. Pull or integrate teammates’ pushed changes into this checkout before expecting to see them. Restart the watcher after a new Cloud session. For a simple static check, use `python3 -m http.server 8765 --bind 127.0.0.1` or Windows `start.bat` and refresh manually.
 
-## Creative direction
+## Dramatic questions for the next interpretation
 
-The Ocean is awareness before separation. The Wave is the individual voice that fears the shore. Give them distinct rhythms and space to answer each other. Preserve the author's language. Treat new passages and synchronizations as proposals until reviewed.
+- **The book.** How can the first encounter make someone want to open this particular book? Let the Ocean and Wave speak with distinct rhythms. Give the reader time to hear the distance between them.
+- **The fracture.** What makes the surface feel suddenly unreliable? Experiment with a break in a line of type, a shift in scale, a change in sound or an actual tear. One convincing rupture may carry the whole transition.
+- **The music.** “The book gave you the words. The music gives them breath.” Let the listener discover that change. Give each movement its own pace and let the recordings guide the composition.
+- **The return.** What can the visitor recognize without being told? Bring back one precise detail from the opening and let the experience of the music change how it reads.
 
-- **Paper and book.** Keep the existing cover dominant against warm ivory. Let the opening circle breathe before “There is a machine beneath your life.” Make entering immediate for anyone who wants to skip. Use shadows, paper edges, restrained reflections and precise orbital motion to suggest a physical object.
-- **The crack.** Follow a fracture from the cover into the paper. Let fibers, shadows and a glint of gold reveal depth as the reader scrolls. Carry one recognizable line through every movement. Let it disappear almost entirely in The Fall and mend during Holding. Preserve natural scrolling in either direction.
-- **The threshold.** Give the visitor a pause on black stone. Keep “The book gave you the words. The music gives them breath.” Let the first recording take over when the listener chooses to play.
-- **The return.** Let the portrait dissolve into the surrounding material. Return to paper with “The ground was never gone.” and “You were the water the whole way down.” Let the six symbols resolve to the original circle. A proposed second visit shows the same book with one repaired gold crack.
+The symbols, materials, scene ideas below and prompts in [the artwork notes](Wave/AI-IMAGE-PROMPTS.md) are sketches to draw from. Reimagine any of them when a stronger idea emerges.
 
 **○ ● ▲ ▼ ■ ○** begins and ends with the same circle. Being and Fullness share the first release. The two Ceremony volumes carry recognition into ordinary life. Dates below come from the alpha markup. Confirm actual publication with the artist.
 
@@ -87,6 +109,10 @@ The Ocean is awareness before separation. The Wave is the individual voice that 
 | [Wave/tools/README.md](Wave/tools/README.md) | Optional seam audit. Run its renderer against the local HTTP server. Inspect reported lines visually, including expected cover edges. |
 
 ## Roadmap
+
+Use this as a record of the alpha and a set of candidate tasks. Reopen, combine or retire items when the creative direction changes. Record the reason and preserve the history. Keep working links, accessible navigation, listening controls and approved content usable through redesigns.
+
+- [ ] **EV01** Compare the current journey with a fresh interpretation and a stripped-back alternative. Implement the strongest direction and document which decisions made the experience more specific to the work.
 
 ### Foundation and book
 
@@ -133,4 +159,6 @@ The Ocean is awareness before separation. The Wave is the individual voice that 
 
 ## Verification before checking a box
 
-For site work, open the affected route and check browser errors and failed local assets. On the main page enter the overture, follow the crack, navigate to Becoming, toggle sound on and off, reach the final paper and try Begin again. Check the standalone music page when touching shared code. Use 1440×900 and 390×844 as repeatable starting sizes. Record actual devices, skipped checks and outstanding defects. For documentation, verify paths, commands, task IDs and staged changes. Use `git diff --cached --check` before committing.
+For creative work, review the opening, the transition into music and the ending together. Watch the sequence at reading speed on desktop and mobile. Test silence and reduced motion. Capture the changed scenes and explain what you kept, replaced or removed and how that changed the visitor’s experience.
+
+For site work, open the affected route and check browser errors and failed local assets. Adapt the checks to the design. In the alpha, enter the overture, follow the crack, navigate to Becoming, toggle sound on and off, reach the final paper and try Begin again. Check the standalone music page when touching shared code. Use 1440×900 and 390×844 as repeatable starting sizes. Record actual devices, skipped checks and outstanding defects. For documentation, verify paths, commands, task IDs and staged changes. Use `git diff --cached --check` before committing.
