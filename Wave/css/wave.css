@@ -1306,3 +1306,94 @@ button {
     left: 10px;
   }
 }
+
+.song-player {
+  display: grid;
+  gap: 0.55rem;
+  padding-block: 0.65rem;
+  border-block: 1px solid #dec48a55;
+  color: #f0e8d6;
+}
+
+.song-player-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.song-player-transport,
+.song-player-progress,
+.song-player-volume {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.song-player-transport {
+  flex-wrap: wrap;
+}
+
+.song-player button,
+.song-player-track {
+  min-height: 2.75rem;
+  font: inherit;
+  color: #f0e8d6;
+  cursor: pointer;
+}
+
+.song-player button {
+  padding-inline: 0.7rem;
+  background: #1c1714;
+  border: 1px solid #dec48a80;
+  border-radius: 0.25rem;
+}
+
+.song-player [data-play] {
+  color: #1c1714;
+  background: #e9cb8f;
+}
+
+.song-player button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.song-player input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  min-height: 2rem;
+  accent-color: #e9cb8f;
+}
+
+.song-player-progress [data-time] {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.song-player-status {
+  margin: 0;
+}
+
+.song-player-status:empty {
+  position: absolute;
+}
+
+.song-player-track {
+  padding: 0;
+  text-align: start;
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.song-player-track[aria-current="true"] {
+  color: #e9cb8f;
+  font-weight: 650;
+}
+
+.song-player :focus-visible,
+.song-player-track:focus-visible {
+  outline: 2px solid #e9cb8f;
+  outline-offset: 2px;
+}
