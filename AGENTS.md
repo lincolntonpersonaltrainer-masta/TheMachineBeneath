@@ -69,6 +69,8 @@ Use these questions to judge the result.
 
 - [x] **EV02 · Codex · 2026-12-16 UTC** — Named the six book controls in index.html and merge.css so Being and Return are distinguishable without hover. Manual choice holds both voices until Resume motion. Checked keyboard hold beyond 12.5 seconds and resume, all six phases at eleven viewport sizes and both routes at six sizes in Chromium. Captures in /workspace/scratch/ev02.
 
+- [x] **Q03a · Codex · 2026-12-16 UTC** — Fixed Playwright resolution and route validation in Wave/tools/seam-audit-render.mjs. Scanned 390×844 and 1440×900 backgrounds and inspected the phone fracture and desktop shore. Added journey.py and instructions in Wave/tools/README.md. Both routes passed all seven Chromium viewport sizes through 2560×1080 plus the motion pass. Captures in /tmp/wave-review-2vgk5h5u. Q03 remains open for physical mobile playback.
+
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
 ## Live preview
