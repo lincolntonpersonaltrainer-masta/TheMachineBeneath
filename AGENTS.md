@@ -2,7 +2,7 @@
 
 **Stage — alpha.** The book comes first. The surface cracks. Beneath it, the music lets consciousness experience separation and find itself again. The visitor returns to the same paper with a different understanding of it.
 
-**Next suggested task — B01.** Make the overture skippable and remember repeat visits. Recheck deep links.
+**Next suggested task — C01.** Refine the paper fracture at the book-to-stone transition. Inspect the actual tear mask, rift veins and scroll behavior in merge.css, arc.css and arc.js before editing. Test both directions and reduced motion. The overture remembers entry via the-machine-beneath.entered in local storage. Use a fresh context to replay it.
 
 ## How we work
 
@@ -28,6 +28,8 @@
 - [x] **F01 · Codex · 2026-12-16 UTC** — Recomposed all seven movements in Wave/css/wave.css and seal.css, routed crack.js through the new gutter and tucked mobile sound into the margin. Chromium verified 44 tracks on both routes at 320, 390, 720 (1440 at 200% equivalent), 1024 and 1440 CSS px, album links, sound and return. Actual browser zoom and physical phones remain for Q03.
 
 - [x] **C03 · Codex · 2026-12-16 UTC** — Both HTML entrances now show The Wave, the ambient action and seven named destinations. Updated Wave CSS, wave.js, seal.css, arc.js, merge.js and rebuild_albums.py. Chromium checked every link, both ambient controls and return where available at 1440/390 (root) and 1024/320 (standalone). Tested reduced motion during navigation. A01 still needs to unify book and music audio.
+
+- [x] **B01 · Codex · 2026-12-16 UTC** — Updated index.html, merge.css and seal.css. Verified the gold circle, Enter key, tap, wheel, reduced motion, auto reveal, repeat visits and direct #album-6 navigation in Chromium. Cover cleared the top edge at scroll position zero on 320×568, 390×844, 700×375 and 1440×900. The separate book audio control remains for A01.
 
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
@@ -78,7 +80,7 @@ The Ocean is awareness before separation. The Wave is the individual voice that 
 
 - [x] **F01** Establish fluid Cormorant Garamond typography, stronger contrast and consistent spacing. Start with Being / Fullness. Keep artwork, quote, tracks and release information visually connected. Check long titles and 200% zoom.
 - [ ] **F02** Consolidate duplicate layout rules and share movement data across both routes. Preserve existing hashes, track order, names, diacritics and the standalone page.
-- [ ] **B01** Make the overture skippable by keyboard, touch and scroll. Shorten repeat visits. Keep the cover and invitations visible on small screens.
+- [x] **B01** Make the overture skippable by keyboard, touch and scroll. Shorten repeat visits. Keep the cover and invitations visible on small screens.
 - [ ] **B02** Refine cover depth, spine, contact shadow, orbit and lighting. Ensure the title stays legible during interaction and reduced motion.
 - [ ] **B03** Choreograph Ocean and Wave exchanges with readable pauses. Prevent collisions with the cover and controls.
 - [ ] **B04** Wire verified reading and audiobook destinations, sample reading and return position. Distinguish the audiobook from entry into the music.

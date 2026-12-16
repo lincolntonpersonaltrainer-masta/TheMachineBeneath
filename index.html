@@ -644,53 +644,68 @@
 }
 
 /* ═══ OVERTURE — the arrival ═══ */
-.overture{
-  position: fixed; inset: 0; z-index: 300;
-  background: #0b0906;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
+.overture:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 43%, #36271266, #080706eb 70%),
+    url("Wave/assets/bg-mid.webp") center / cover;
   cursor: pointer;
-  transition: opacity 3.5s ease;
+  transition: opacity 1.4s ease;
 }
-.overture.fading{ opacity: 0; pointer-events: none; }
-.overture-glyph{
-  font-size: clamp(3em, 8vw, 6em);
-  color: rgba(217, 180, 106, 0.0);
-  line-height: 1;
-  animation: overture-heart 5.5s ease-in-out infinite;
-  transition: color 3s ease, text-shadow 3s ease;
-}
-.overture.lit .overture-glyph{
-  color: rgba(217, 180, 106, 0.85);
-  text-shadow: 0 0 40px rgba(217, 180, 106, 0.4);
-}
-@keyframes overture-heart {
-  0%, 100% { transform: scale(1); }
-  14% { transform: scale(1.06); }
-  28% { transform: scale(1.01); }
-  42% { transform: scale(1.08); }
-  60% { transform: scale(1); }
-}
-.overture-line{
-  margin-top: 2.5em;
-  font-style: italic;
-  font-size: clamp(1.1em, 2.2vw, 1.6em);
-  letter-spacing: 0.04em;
-  color: var(--ornament);
+.overture.fading {
   opacity: 0;
-  filter: blur(6px);
-  transition: opacity 3s ease, filter 3s ease;
+  pointer-events: none;
+}
+.overture-glyph {
+  width: clamp(4rem, 8vw, 7rem);
+  aspect-ratio: 1;
+  border: 1px solid #f3ce84;
+  border-radius: 50%;
+  box-shadow: 0 0 1rem #f6b54d85, inset 0 0 1rem #f6b54d66;
+  animation: first-breath 5s ease-in-out infinite;
+}
+@keyframes first-breath {
+  0%, 100% { opacity: 0.6; transform: scale(0.92); }
+  45% { opacity: 1; transform: scale(1.05); }
+}
+.overture-line {
+  margin: 2.8rem 1.5rem 1.6rem;
+  font: italic 400 clamp(1.45rem, 2.5vw, 2rem)/1.4 var(--serif);
+  color: #f3e9d7;
+  text-wrap: balance;
   text-align: center;
-  padding: 0 1em;
+  animation: arrival 1.6s 0.4s both;
 }
-.overture-line.on{ opacity: 0.9; filter: blur(0); }
-.overture-skip{
-  position: absolute; bottom: 3vh;
-  font-size: 0.75em; font-variant: small-caps;
-  letter-spacing: 0.3em; color: rgba(138, 126, 110, 0.5);
-  opacity: 0; transition: opacity 2s ease;
+@keyframes arrival {
+  from { opacity: 0; transform: translateY(0.4rem); }
+  to { opacity: 1; transform: none; }
 }
-.overture.lit .overture-skip{ opacity: 1; }
+.overture-skip {
+  padding: 0.9rem 1.4rem;
+  color: #efd39b;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #d6b36c70;
+}
+.overture-skip:focus-visible {
+  outline: 1px solid #efd39b99;
+  outline-offset: 4px;
+  border-radius: 3rem;
+  border-color: transparent;
+}
+body:has(.overture:not([hidden])) #soundDock {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .overture-glyph, .overture-line { animation: none; }
+  .overture:not([hidden]) { transition: none; }
+}
 
 /* ═══ SOUND ═══ */
 .sound-toggle{
@@ -872,10 +887,10 @@
 </div>
 </section>
 <!-- OVERTURE -->
-<div class="overture" id="overture">
-  <div class="overture-glyph">○</div>
+<div class="overture" id="overture" hidden>
+  <div class="overture-glyph" aria-hidden="true"></div>
   <p class="overture-line" id="overtureLine">There is a machine beneath your life.</p>
-  <p class="overture-skip">enter</p>
+  <button type="button" class="overture-skip" aria-describedby="overtureLine">Enter</button>
 </div>
 
 <!-- OVERLAY -->
@@ -1624,23 +1639,55 @@ soundToggle.addEventListener('click', () => {
 });
 
 /* ═══ OVERTURE — the arrival ═══ */
-let entered = false;
 const overture = document.getElementById('overture');
-const overtureLine = document.getElementById('overtureLine');
-let overtureTimers = [];
+const bookStage = document.getElementById('bookStage');
+const visitKey = 'the-machine-beneath.entered';
+let returning = false;
+try {
+  returning = localStorage.getItem(visitKey) === 'yes';
+} catch {
+  // Private browsers may disable storage. Entry still works without it.
+}
 
-overtureTimers.push(setTimeout(() => overture.classList.add('lit'), 900));
-overtureTimers.push(setTimeout(() => overtureLine.classList.add('on'), 4200));
-overtureTimers.push(setTimeout(enterWorld, 9500));
-overture.addEventListener('click', enterWorld);
-
-function enterWorld() {
-  if (entered) return;
-  entered = true;
-  overtureTimers.forEach(clearTimeout);
-  overture.classList.add('fading');
-  setTimeout(() => overture.remove(), 3800);
+if (location.hash || returning || window.scrollY > 0) {
+  overture.remove();
   startTimers();
+} else {
+  overture.hidden = false;
+  bookStage.inert = true;
+  const enterButton = overture.querySelector('button');
+  enterButton.focus({ preventScroll: true });
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal, passive: true };
+  const reveal = setTimeout(() => enterWorld(false), 6500);
+
+  function enterWorld(skip) {
+    listeners.abort();
+    clearTimeout(reveal);
+    bookStage.inert = false;
+    overture.inert = true;
+    try {
+      localStorage.setItem(visitKey, 'yes');
+    } catch {
+      // Continue even if the visit cannot be saved.
+    }
+    if (skip || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      overture.remove();
+    } else {
+      overture.classList.add('fading');
+      setTimeout(() => overture.remove(), 1500);
+    }
+    startTimers();
+  }
+
+  const skipIntro = () => enterWorld(true);
+  overture.addEventListener('click', skipIntro, options);
+  window.addEventListener('wheel', skipIntro, options);
+  window.addEventListener('touchmove', skipIntro, options);
+  window.addEventListener('scroll', skipIntro, options);
+  window.addEventListener('keydown', event => {
+    if (['Escape', 'ArrowDown', 'PageDown', 'End', 'Tab'].includes(event.key)) skipIntro();
+  }, options);
 }
 
 /* ═══ TIMERS ═══ */

@@ -221,13 +221,13 @@ html:not(.unlocked) #soundDock {
 }
 
 /* Keep the whole cover plus its buttons inside the paper that survives above
-   the rip (cover aspect is ~1.55, so 38svh wide ≈ 59svh tall). */
+   the rip (cover aspect is ~1.55, so 32svh wide ≈ 50svh tall). */
 #bookWorld .book-wrap {
-  --cover-width: min(30vw, 460px, 38svh);
+  --cover-width: min(30vw, 460px, 32svh);
 }
 
 @media (max-width: 768px) {
-  #bookWorld .book-wrap { --cover-width: min(70vw, 460px, 36svh); }
+  #bookWorld .book-wrap { --cover-width: min(70vw, 460px, 32svh); }
 }
 
 /* The light shaft under the rip used to start exactly at the hero's top edge

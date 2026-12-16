@@ -16,6 +16,16 @@ html {
   #bookWorld .book-links { margin-top: clamp(0.8em, 1.6vh, 1.4em); }
 }
 
+/* Leave room for both book invitations above the tear on short screens. */
+@media (max-height: 700px) {
+  #bookWorld .book-wrap { --cover-width: min(70vw, 31svh); }
+  #bookWorld .book-links { margin-top: 0.8rem; gap: 0.7rem; }
+}
+@media (max-height: 480px) {
+  #bookWorld .book-wrap { --cover-width: min(70vw, 24svh); }
+  #bookWorld .book-links .book-link { padding-block: 0.35rem; }
+}
+
 /* phones: the lyrics are the longest read on the page */
 @media (max-width: 680px) {
   .lyric-pair .q,
