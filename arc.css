@@ -2,7 +2,7 @@
    Scroll-driven behaviour for the merged page. Loaded after merge.css. */
 
 html {
-  /* how far the rip has opened: 0.55 on arrival, 1 after the first descent */
+  /* how far the rip has opened: 0.3 on arrival, 1 after the first descent */
   --rip: 0.3;
   --band: calc(var(--tear-h) * var(--rip));
   /* descent veils, written by arc.js from scroll position */
@@ -16,39 +16,20 @@ html {
 
 /* ═══ 1. THE RIP OPENS UNDER THE READER'S HAND ═══ */
 #bookStage {
-  -webkit-mask-size: 100% calc(100% - var(--band) + 1px), 100% var(--band);
-  mask-size: 100% calc(100% - var(--band) + 1px), 100% var(--band);
+  -webkit-mask-size: 100% calc(100% - var(--band) + 5px), 100% var(--band);
+  mask-size: 100% calc(100% - var(--band) + 5px), 100% var(--band);
 }
 
 .tear-edge {
   top: calc(100svh - var(--band));
   height: var(--band);
-  /* embers under the paper breathe; something is alive down there */
-  animation: emberBreathe 11s ease-in-out infinite;
-  transform-origin: 50% 100%;
+  filter: brightness(calc(1 + var(--ignition) * 0.7))
+    drop-shadow(0 5px 6px #08060199)
+    drop-shadow(0 0 12px rgb(242 181 69 / calc(var(--ignition) * 0.8)));
 }
 
-@keyframes emberBreathe {
-  0%, 100% { filter: brightness(1) drop-shadow(0 0 0 rgba(214, 168, 84, 0)); }
-  50% { filter: brightness(1.55) drop-shadow(0 6px 22px rgba(214, 168, 84, 0.55)); }
-}
-
-/* Listen pressed: the embers under the paper flare and the paper's own cracks
-   ignite while the rip opens */
-html.opening .tear-edge {
-  animation: emberFlare 2.6s ease-out 1;
-}
-html.opening #bookWorld .rift-veins {
-  filter: brightness(2.2) drop-shadow(0 0 10px rgba(232, 197, 106, 0.9));
-  transition: filter 0.6s ease;
-}
-#bookWorld .rift-veins {
-  transition: filter 2.4s ease;
-}
-@keyframes emberFlare {
-  0% { filter: brightness(1); }
-  18% { filter: brightness(2.4) drop-shadow(0 8px 34px rgba(232, 197, 106, 0.95)); }
-  100% { filter: brightness(1); }
+html {
+  --ignition: 0;
 }
 
 /* ═══ 2. DESCENT: the stone cools and darkens, then dawn answers ═══ */
@@ -145,6 +126,11 @@ html.opening #bookWorld .rift-veins {
 
 .return-rip {
   display: none;
+}
+
+@keyframes emberBreathe {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 0 rgba(214, 168, 84, 0)); }
+  50% { filter: brightness(1.55) drop-shadow(0 6px 22px rgba(214, 168, 84, 0.55)); }
 }
 
 .return-rip-edge {

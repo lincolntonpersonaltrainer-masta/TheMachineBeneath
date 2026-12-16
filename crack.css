@@ -84,3 +84,27 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .crack-layer .crack-main { stroke-dashoffset: 0; transition: none; }
 }
+
+/* A dark cut, with a raised gold lip that catches light as the paper opens. */
+#bookWorld .crack-layer {
+  z-index: 4;
+  overflow: hidden;
+}
+#bookWorld .crack-glow {
+  stroke: #573921;
+  stroke-width: 2.6px;
+  opacity: 0.7;
+  filter: drop-shadow(1px 1px 1px #fff4c8);
+}
+#bookWorld .crack-main {
+  stroke: #f9d377;
+  stroke-width: 1.5px;
+  stroke-dashoffset: calc(1 - var(--rip));
+  filter: drop-shadow(0 0 5px #eaad38);
+  transition: none;
+}
+#bookWorld .crack-branch {
+  stroke: #86582f;
+  stroke-width: 0.8px;
+  opacity: calc(0.38 + var(--ignition) * 0.42);
+}

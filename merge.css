@@ -94,7 +94,7 @@ html.unlocked body {
   position: relative;
   width: 100%;
   height: 100svh;
-  min-height: 520px;
+  min-height: 0;
   overflow: hidden;
   background: #faf8f4;
   /* Torn bottom edge: solid paper above, deckled rip across the last --tear-h. */
@@ -147,45 +147,6 @@ html.unlocked body {
 
 #waveStage .hero-content {
   padding-top: clamp(2.5rem, 5vw, 5rem);
-}
-
-.rift-veins {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 60%;
-  pointer-events: none;
-  z-index: 3;
-  opacity: 0.95;
-}
-
-.seam {
-  /* The hand-built SVG seam duplicated the real fracture in bg-top.webp and
-     created a beige slab plus a rectangular black void. The Wave's painted
-     top plate now owns the transition on its own. */
-  display: none;
-}
-
-.seam-void {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 38%;
-  bottom: -40%;
-  z-index: 0;
-  background:
-    radial-gradient(ellipse 48% 70% at 50% 18%, rgba(232, 190, 96, 0.38), transparent 58%),
-    radial-gradient(ellipse 90% 80% at 50% 70%, #090807, #050403);
-}
-
-.seam-svg {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 html:not(.unlocked) #soundDock {

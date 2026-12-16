@@ -3,7 +3,12 @@
   "use strict";
 
   var html = document.documentElement;
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var reduce = motion.matches;
+  motion.addEventListener("change", function () {
+    reduce = motion.matches;
+    frame();
+  });
 
   var albums = Array.prototype.slice.call(document.querySelectorAll(".album"));
   var symbols = Array.prototype.slice.call(document.querySelectorAll(".symbols a"));
@@ -87,8 +92,11 @@
     var vh = window.innerHeight || 1;
 
     /* 1. the rip opens across the first 70% of a screen of scrolling */
-    var rip = reduce ? 1 : 0.3 + 0.7 * clamp01(sy / (vh * 0.7));
-    html.style.setProperty("--rip", rip.toFixed(4));
+    var descent = reduce ? 1 : clamp01(sy / (vh * 0.7));
+    var ease = descent * descent * (3 - 2 * descent);
+    html.style.setProperty("--rip", (0.3 + 0.7 * ease).toFixed(4));
+    // A reversible glint at the point of greatest tension.
+    html.style.setProperty("--ignition", (4 * ease * (1 - ease)).toFixed(4));
 
     /* 2. veils follow the viewport centre through the albums */
     if (keys.length) {

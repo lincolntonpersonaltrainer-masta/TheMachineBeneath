@@ -15,15 +15,4 @@
     /* never show a completely uncracked slab; the first hairline is already there */
     a.style.setProperty("--seal", (0.06 + 0.94 * p).toFixed(3));
   });
-
-  /* with the lock gone, the embers flare the first time the reader opens the paper */
-  var flared = false;
-  function firstScroll() {
-    if (flared || (window.scrollY || 0) < 8) return;
-    flared = true;
-    document.documentElement.classList.add("opening");
-    setTimeout(function () { document.documentElement.classList.remove("opening"); }, 2800);
-    window.removeEventListener("scroll", firstScroll);
-  }
-  window.addEventListener("scroll", firstScroll, { passive: true });
 })();

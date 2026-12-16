@@ -32,6 +32,8 @@
     return svg;
   }
 
+  var paper = document.getElementById("bookWorld");
+  var paperLayer = makeLayer(paper);
   var waveLayer = makeLayer(wave);
   var retLayer = ret ? makeLayer(ret) : null;
 
@@ -43,15 +45,28 @@
   /* landmarks in document space: where the crack must pass */
   function waypoints() {
     var W = html.clientWidth;
-    var wv = docRect(wave);
     var pts = [];
     var rand = rng(7);
     var wob = function (amt) { return (rand() - 0.5) * amt; };
 
-    /* enters the stone from under the paper, right of centre */
-    pts.push([W * 0.56 + wob(20), wv.top + 10]);
-    var hero = document.querySelector(".hero");
-    if (hero) { var hr = docRect(hero); pts.push([W * 0.6 + wob(30), hr.bottom - 40]); }
+    // Start behind the book. The same path is clipped by the paper and
+    // exposed in the stone as the torn mask changes height.
+    var cover = docRect(paper.querySelector(".book-cover"));
+    var links = docRect(paper.querySelector(".book-links"));
+    var surface = docRect(paper);
+    var center = surface.left + surface.w / 2;
+    var gap = surface.bottom - links.bottom;
+    pts.push([center, cover.bottom - 16]);
+    pts.push([center, links.bottom + 3]);
+    pts.push([center - gap * 0.16, links.bottom + gap * 0.23]);
+    pts.push([center - gap * 0.09, links.bottom + gap * 0.34]);
+    pts.push([center - gap * 0.43, links.bottom + gap * 0.62]);
+    pts.push([center - gap * 0.38, links.bottom + gap * 0.76]);
+    pts.push([center - gap * 0.65, surface.bottom]);
+
+    var hero = docRect(wave.querySelector(".hero"));
+    pts.push([W * 0.08, hero.top + hero.h * 0.35]);
+    pts.push([W * 0.04, hero.bottom - 40]);
 
     albums.forEach(function (a) {
       var ar = docRect(a);
@@ -84,16 +99,18 @@
     for (var i = 0; i < pts.length - 1; i++) {
       var a = pts[i], b = pts[i + 1];
       var len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      var steps = Math.max(4, Math.round(len / 22));
+      var steps = Math.max(4, Math.round(len / (i < 7 ? 5 : 22)));
       var drift = 0;
       for (var s = 0; s < steps; s++) {
         var t = s / steps;
-        drift += (rand() - 0.5) * 9; drift *= 0.82;
+        var roughness = i === 0 ? 3 : 9;
+        drift = (drift + (rand() - 0.5) * roughness) * 0.82;
         var nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len;
+        if (i === 0) drift = Math.max(-3, Math.min(3, drift));
         var x = a[0] + (b[0] - a[0]) * t + nx * drift;
         var y = a[1] + (b[1] - a[1]) * t + ny * drift;
         out.push([x, y]);
-        if (rand() < 0.045) {
+        if (i > 0 && rand() < (i < 6 ? 0.11 : 0.045)) {
           /* a short side-fracture that dies out */
           var dir = rand() < 0.5 ? -1 : 1, bl = 18 + rand() * 70, bx = x, by = y, seg = [[x, y]];
           for (var k = 0; k < 6; k++) { bx += dir * bl / 6 * (0.6 + rand() * 0.8); by += bl / 6 * (0.3 + rand() * 0.9); seg.push([bx, by]); }
@@ -118,7 +135,7 @@
     var pts = waypoints();
     var t = trace(pts);
     mainPts = t.main;
-    [[waveLayer, wave], [retLayer, ret]].forEach(function (pair) {
+    [[paperLayer, paper], [waveLayer, wave], [retLayer, ret]].forEach(function (pair) {
       var layer = pair[0], host = pair[1];
       if (!layer || !host) return;
       var hr = docRect(host);

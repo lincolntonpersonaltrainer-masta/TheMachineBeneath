@@ -2,7 +2,7 @@
 
 **Stage — alpha.** The book comes first. The surface cracks. Beneath it, the music lets consciousness experience separation and find itself again. The visitor returns to the same paper with a different understanding of it.
 
-**Next suggested task — C01.** Refine the paper fracture at the book-to-stone transition. Inspect the actual tear mask, rift veins and scroll behavior in merge.css, arc.css and arc.js before editing. Test both directions and reduced motion. The overture remembers entry via the-machine-beneath.entered in local storage. Use a fresh context to replay it.
+**Next suggested task — C02.** Route the fracture around the reading areas through to the final paper and recompute on layout changes.
 
 ## How we work
 
@@ -30,6 +30,8 @@
 - [x] **C03 · Codex · 2026-12-16 UTC** — Both HTML entrances now show The Wave, the ambient action and seven named destinations. Updated Wave CSS, wave.js, seal.css, arc.js, merge.js and rebuild_albums.py. Chromium checked every link, both ambient controls and return where available at 1440/390 (root) and 1024/320 (standalone). Tested reduced motion during navigation. A01 still needs to unify book and music audio.
 
 - [x] **B01 · Codex · 2026-12-16 UTC** — Updated index.html, merge.css and seal.css. Verified the gold circle, Enter key, tap, wheel, reduced motion, auto reveal, repeat visits and direct #album-6 navigation in Chromium. Cover cleared the top edge at scroll position zero on 320×568, 390×844, 700×375 and 1440×900. The separate book audio control remains for A01.
+
+- [x] **C01 · Codex · 2026-12-16 UTC** — Unified paper and stone paths in crack.js and crack.css. Updated index.html, merge.css, arc.css, arc.js and seal.js to replace the timed flare with reversible light and align the edge on short screens. Chromium verified both scroll directions with motion on and reduced at 1440×900, 390×844, 844×390 and 320×568. Browser previews use the existing art.
 
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
@@ -87,7 +89,7 @@ The Ocean is awareness before separation. The Wave is the individual voice that 
 
 ### Fracture and music
 
-- [ ] **C01** Prototype a continuous cover-to-stone tear. Check forward and reverse scroll, mobile rotation and low-motion fallback. Remove straight seams and abrupt rectangular edges.
+- [x] **C01** Prototype a continuous cover-to-stone tear. Check forward and reverse scroll, mobile rotation and low-motion fallback. Remove straight seams and abrupt rectangular edges.
 - [ ] **C02** Extend the surviving gold line to the ending. Recompute after font load, resize and lyrics expansion. Keep the path clear of reading text.
 - [x] **C03** Give The Wave a distinct threshold, a clear listening action and accessible navigation to all seven movements.
 - [ ] **M01** Art-direct Being / Fullness using the scene brief above. Verify the layout, quote and all tracks at both widths.
