@@ -54,132 +54,17 @@ html {
   color: rgba(232, 197, 106, 0.72);
 }
 
-/* ── sealed albums ── */
-.album.sealed .cover-wrap {
-  position: relative;
-  display: block;
-}
-.album.sealed .cover {
-  filter: brightness(0.62) saturate(0.75) contrast(1.05);
-  transition: filter 1.2s ease;
-}
-/* the stone skin over the art; thins as the date approaches (--seal 0..1) */
+/* Fine mineral texture over forthcoming releases. */
 .album.sealed .seal-skin {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: url("Wave/assets/bg-mid.webp") center / cover;
   mix-blend-mode: multiply;
-  opacity: calc(0.7 - 0.5 * var(--seal, 0));
-}
-.album.sealed .seal-skin::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 70% 60% at 50% 55%, rgba(232, 197, 106, calc(0.08 + 0.22 * var(--seal, 0))), transparent 70%);
-  mix-blend-mode: screen;
+  opacity: calc(0.36 - 0.28 * var(--seal, 0));
 }
 
-.album.sealed .tracks li { color: rgba(240, 232, 214, 0.62); }
-.album.sealed .tracks .n { opacity: 0.5; }
-
-.sealed-line {
-  margin-top: 0.9rem;
-  font-size: 0.78rem;
-  font-style: italic;
-  font-weight: 300;
-  letter-spacing: 0.04em;
-  color: rgba(232, 197, 106, 0.6);
-}
-
-/* the slab: where the player will be */
-.seal-card {
-  position: relative;
-  border: 1px solid rgba(196, 164, 74, 0.22);
-  border-radius: 8px;
-  padding: 1.1rem 1.25rem 1.2rem;
-  background:
-    linear-gradient(180deg, rgba(24, 21, 17, 0.9), rgba(12, 10, 9, 0.95)),
-    url("Wave/assets/bg-mid.webp") center / cover;
-  box-shadow: inset 0 1px 0 rgba(250, 244, 230, 0.05), 0 16px 34px rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-}
-.seal-card .sc-title {
-  font-size: 1.05rem;
-  color: var(--ink, #f0e8d6);
-  letter-spacing: 0.02em;
-}
-.seal-card .sc-when {
-  margin-top: 0.3rem;
-  font-size: 0.72rem;
-  font-variant: small-caps;
-  letter-spacing: 0.2em;
-  color: rgba(232, 197, 106, 0.8);
-}
-.seal-card .sc-when time { color: #e8c56a; }
-.seal-card .sc-crack {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 2.2rem;
-  margin-top: 0.9rem;
-}
-.seal-card .sc-crack svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.seal-card .sc-crack path {
-  fill: none;
-  stroke: #e8c56a;
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 4px rgba(232, 197, 106, 0.75));
-}
-.seal-card .sc-crack path.faint {
-  stroke: rgba(232, 197, 106, 0.2);
-  filter: none;
-}
-/* the lit part of the crack has travelled --seal of the way across the slab */
-.seal-card .sc-lit {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: calc(var(--seal, 0) * 100%);
-  overflow: hidden;
-  transition: width 1.4s ease-out;
-}
-.seal-card .sc-lit svg {
-  width: auto;
-  aspect-ratio: 100 / 20;
-  height: 100%;
-}
-.seal-card .sc-note {
-  margin-top: 0.7rem;
-  font-size: 0.72rem;
-  font-style: italic;
-  font-weight: 300;
-  color: rgba(240, 232, 214, 0.5);
-}
-
-/* when the date has passed but the table has not been flipped yet: fully cracked */
-.album.sealed.surfaced .seal-card .sc-when { color: #f0e8d6; }
-.album.sealed.surfaced .cover { filter: none; }
-.album.sealed.surfaced .seal-skin { opacity: 0.12; }
-
-/* sealed albums do not need dead outbound links */
 .album.sealed .stream-links { display: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .seal-card .sc-crack path { transition: none; }
-  .album.sealed .cover { transition: none; }
-}
 
 /* the Wave panel: the book's own door, still closed */
 .who-when {
@@ -206,22 +91,14 @@ html {
   font-size: max(0.82rem, 13px);
 }
 .surfacing,
-.seal-card .sc-when,
-.seal-card .sc-note,
 .who-when,
 .return-colophon,
 .sound-dock .lbl {
   font-size: max(0.72rem, 12.5px);
-}
-.sealed-line {
-  font-size: max(0.78rem, 13.5px);
 }
 .return-link {
   font-size: max(0.75rem, 13px);
 }
 .return-sub {
   font-size: max(0.95rem, 15px);
-}
-.quote {
-  font-size: max(0.92rem, 14.5px);
 }

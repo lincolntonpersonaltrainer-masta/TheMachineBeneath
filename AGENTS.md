@@ -2,7 +2,7 @@
 
 **Stage — alpha.** The book comes first. The surface cracks. Beneath it, the music lets consciousness experience separation and find itself again. The visitor returns to the same paper with a different understanding of it.
 
-**Next suggested task — F01.** Start with readable type and spacing on one representative movement at desktop and phone sizes. Preserve the opening composition. Use the roadmap to coordinate work within the current request. The proposed design ideas are open for creative review.
+**Next suggested task — C03.** Give The Wave a named threshold and direct navigation to every movement.
 
 ## How we work
 
@@ -24,6 +24,8 @@
 - [x] **BASE01 · Codex · 2026-12-16 UTC** — Reviewed alpha at `725832c`. Chromium verified the opening on `/` at 1440×900, album navigation and ambient switches on desktop and on `/Wave/` at 390×844. Reviewed the main journey at both widths. Song playback awaits recordings.
 - [x] **LIVE01 · Codex · 2026-12-16 UTC** — Ran BrowserSync on port 3000 and opened the book in shared Chromium. Verified both page titles and automatic reload after editing a temporary HTML page. Removed the test page. Restart instructions below. Session service only.
 - [x] **DOC01 · Codex · 2026-12-16 UTC** — Created `AGENTS.md` with the creative brief, task IDs, ownership, verification and push workflow. Cross-checked the seven releases and 44 song slots against the alpha. Find this change with `git log --oneline --grep=DOC01`.
+
+- [x] **F01 · Codex · 2026-12-16 UTC** — Recomposed all seven movements in Wave/css/wave.css and seal.css, routed crack.js through the new gutter and tucked mobile sound into the margin. Chromium verified 44 tracks on both routes at 320, 390, 720 (1440 at 200% equivalent), 1024 and 1440 CSS px, album links, sound and return. Actual browser zoom and physical phones remain for Q03.
 
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
@@ -72,7 +74,7 @@ The Ocean is awareness before separation. The Wave is the individual voice that 
 
 ### Foundation and book
 
-- [ ] **F01** Establish fluid Cormorant Garamond typography, stronger contrast and consistent spacing. Start with Being / Fullness. Keep artwork, quote, tracks and release information visually connected. Check long titles and 200% zoom.
+- [x] **F01** Establish fluid Cormorant Garamond typography, stronger contrast and consistent spacing. Start with Being / Fullness. Keep artwork, quote, tracks and release information visually connected. Check long titles and 200% zoom.
 - [ ] **F02** Consolidate duplicate layout rules and share movement data across both routes. Preserve existing hashes, track order, names, diacritics and the standalone page.
 - [ ] **B01** Make the overture skippable by keyboard, touch and scroll. Shorten repeat visits. Keep the cover and invitations visible on small screens.
 - [ ] **B02** Refine cover depth, spine, contact shadow, orbit and lighting. Ensure the title stays legible during interaction and reduced motion.

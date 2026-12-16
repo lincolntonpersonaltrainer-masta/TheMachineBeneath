@@ -53,22 +53,14 @@
     var hero = document.querySelector(".hero");
     if (hero) { var hr = docRect(hero); pts.push([W * 0.6 + wob(30), hr.bottom - 40]); }
 
-    albums.forEach(function (a, i) {
+    albums.forEach(function (a) {
       var ar = docRect(a);
-      var play = a.querySelector(".play-col");
-      var tracks = a.querySelector(".tracks-col");
-      var x;
-      if (play && tracks && window.innerWidth > 980) {
-        var pr = docRect(play), tr = docRect(tracks);
-        /* the gutter between the words and the player */
-        x = (tr.right + pr.left) / 2 + wob(24);
-      } else {
-        x = W * 0.86 + wob(30);
-      }
-      /* the Fall pulls the crack toward the centre; Return sends it back out */
-      if (i === 2) x -= (x - W * 0.5) * 0.35;
+      var sleeve = docRect(a.querySelector(".cover"));
+      var tracks = docRect(a.querySelector(".tracks-col"));
+      // Stay between the sleeve and the type, or beside the mobile spine.
+      var x = tracks.left > sleeve.right ? (sleeve.right + tracks.left) / 2 : tracks.left / 2;
       pts.push([x + wob(10), ar.top + ar.h * 0.22 + wob(30)]);
-      pts.push([x + wob(40), ar.top + ar.h * 0.7 + wob(30)]);
+      pts.push([x + wob(14), ar.top + ar.h * 0.7 + wob(30)]);
     });
 
     if (footer) {
