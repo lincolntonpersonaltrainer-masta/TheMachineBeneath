@@ -142,225 +142,175 @@ html.book-in-view #soundDock {
   pointer-events: none;
 }
 
-#bookStage :is(.sound-toggle, .book-motion) {
+/* The first spread. Leave the lower edge to the breaking wave. */
+#bookWorld {
+  background: #f8ecd7;
+  padding: 0;
+  justify-content: start;
+}
+#bookWorld::before {
+  content: "";
   position: absolute;
-  z-index: 22;
-  top: max(0.4rem, env(safe-area-inset-top));
+  inset: 0;
+  background: url("ocean.webp") center bottom / 100% 100% no-repeat;
+  filter: saturate(.62);
+}
+#bookStage { --ink: #302316; }
+#bookStage .masthead {
+  position: relative;
+  width: 89%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  min-height: clamp(4rem, 10svh, 6rem);
+  border-bottom: 1px solid #70491f55;
+  z-index: 21;
+  color: var(--ink);
+}
+.masthead h1 {
+  margin-right: auto;
+  font: 600 clamp(1rem, 1.55vw, 1.55rem)/1 var(--serif);
+}
+.masthead button {
+  font-size: .88rem;
   min-height: 44px;
-  padding: 0.35rem 0.6rem;
-  color: #503e28;
-  background: #faf4e8;
-  border: 1px solid #8e704842;
-  border-radius: 2rem;
-  font: 600 0.82rem/1.1 var(--serif);
+  font-weight: 600;
 }
-#bookStage .sound-toggle { left: max(0.65rem, env(safe-area-inset-left)); }
-#bookStage .book-motion { right: max(0.65rem, env(safe-area-inset-right)); }
-#bookStage button[hidden] { display: none; }
-#bookStage :is(.sound-toggle[aria-pressed="true"], .book-motion[data-paused]) {
-  background: #503e28;
-  color: #fff2da;
-}
-
+.masthead .sound-toggle::before { content: "○ "; }
+.masthead .sound-toggle.on::before { content: "● "; }
 #bookWorld .center-column {
-  width: min(100%, 76rem);
-  padding-inline: clamp(0.8rem, 5vw, 5rem);
+  width: min(80%, 68rem);
+  height: 66svh;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-areas: ". cover ." ". links .";
-  gap: clamp(0.65rem, 1.8svh, 1.3rem) clamp(1rem, 4.8vw, 5rem);
+  grid-template-columns: 1.28fr 1fr;
+  grid-template-areas: "voices cover" "links cover";
+  gap: 1.7rem 7vw;
+  align-content: center;
+  align-items: center;
+  color: var(--ink);
 }
 #bookWorld .book-wrap {
   grid-area: cover;
-  --cover-width: min(29vw, 460px, 30svh);
-  z-index: 1;
+  justify-self: center;
+  --cover-width: min(29vw, 36svh, 440px);
+  animation: none;
 }
-#bookWorld .book-wrap::before,
-#bookWorld .book-wrap::after { pointer-events: none; }
 #bookWorld .book-wrap::after {
-  inset: 0.9% -2.4% 1.1% auto;
-  width: 3.4%;
-  background:
-    linear-gradient(90deg, #44372a82, transparent 38%, #5b46364d),
-    repeating-linear-gradient(5deg, #c7aa7e 0 1px, #e9d8b9 1px 3px);
-  border-radius: 0 0.3rem 0.3rem 0;
-  box-shadow: 0 0 0 1px #6f53344f, 0.8rem 0.9rem 1.1rem #2b201e47;
+  width: 3.5%;
+  right: -2.4%;
+  box-shadow: .7rem .9rem 1rem #36241966;
 }
-#bookWorld .book-cover { border-radius: 0.18rem 0.32rem 0.32rem 0.18rem; }
+#bookWorld .book-cover { border-radius: 2px 5px 5px 2px; }
 #bookWorld .sheen {
-  inset: 0;
-  border-radius: inherit;
-  background:
-    linear-gradient(90deg, #2b211bb3, #e9c38150 2%, #15100d72 3%, transparent 6%),
-    linear-gradient(114deg, transparent 32%, #fff1cf35 49%, transparent 66%);
+  background: linear-gradient(90deg,#30201880,#fff4db66 2%,#21140445 3%,transparent 6%),
+    linear-gradient(114deg,transparent 30%,#fff4db38,transparent 68%);
 }
-#bookWorld .book-voices {
-  display: grid;
-  grid-template-columns: subgrid;
-  grid-column: 1 / -1;
-  grid-row: 1;
-  align-items: center;
-  pointer-events: none;
-}
-.book-voice {
-  color: #4a3826;
-  max-width: 17em;
-  text-wrap: pretty;
-  font: italic 500 clamp(1.05rem, 2vw, 1.68rem)/1.25 var(--serif);
-}
-.book-voice.ocean { grid-column: 1; text-align: end; justify-self: end; }
-.book-voice.wave { grid-column: 3; }
+.book-voices { grid-area: voices; align-self: end; }
 .book-voice span {
-  display: block;
-  margin-bottom: 0.5em;
-  color: #714e29;
-  font: 600 0.69em/1 var(--serif);
-  letter-spacing: 0.2em;
+  display: flex;
+  gap: .8rem;
+  align-items: center;
+  margin-bottom: .7rem;
   text-transform: uppercase;
+  letter-spacing: .24em;
+  font: 600 .76rem/1 var(--serif);
+  color: #73461d;
 }
-#bookWorld:is([data-phase="3"], [data-phase="4"]) .book-voice {
-  position: relative;
-  isolation: isolate;
-  color: #fff2dc;
-}
-#bookWorld:is([data-phase="3"], [data-phase="4"]) .book-voice::before {
+.book-voice span::after {
   content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -0.35rem -0.45rem;
-  border-radius: 0.4rem;
-  background: #21180de6;
-  box-shadow: 0 0 0.85rem #21180d7a;
+  width: 3.5rem;
+  height: 1px;
+  background: currentColor;
+  opacity: .55;
 }
-#bookWorld:is([data-phase="3"], [data-phase="4"]) .book-voice span { color: #f3c883; }
-
+#oceanLine {
+  font: 500 clamp(2rem,min(4.7vw,7svh),5rem)/1.03 var(--serif);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+#bookWorld[data-phase="4"] #oceanLine { font-size: clamp(1.7rem,min(3.6vw,5svh),3.4rem); }
+.book-voice.wave { margin-top: clamp(1rem, 3.6svh, 2.3rem); }
+#waveLine {
+  min-height: 2.35em;
+  font: italic 500 clamp(1.2rem,2vw,1.85rem)/1.18 var(--serif);
+  text-wrap: pretty;
+}
 #bookWorld .book-links {
   grid-area: links;
-  z-index: 3;
-  justify-self: center;
+  align-self: start;
+  justify-self: start;
 }
 #bookWorld .book-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.65em;
+  gap: 1.6rem;
+  padding: .7rem 1.35rem;
   min-height: 44px;
-  margin: 0;
-  padding: 0.4rem 1.15rem;
-  white-space: nowrap;
-  color: #fff1d4;
-  background: #292018;
-  border: 1px solid #927243;
-  border-radius: 2rem;
-  font-size: clamp(0.92rem, 1.2vw, 1rem);
-  font-weight: 600;
-  text-decoration: none;
+  background: #271f17;
+  color: #fff1d9;
+  font-size: 1rem;
 }
-#bookWorld .book-link:is(:hover, :focus-visible) { background: #503d26; }
-#bookStage :focus-visible { outline: 2px solid #a46c23; outline-offset: 3px; }
-
+#bookWorld .book-link:hover { background: #53371f; }
 #bookWorld .orbit {
-  top: 0;
-  z-index: 11;
-  width: 100%;
-  height: 100%;
-  left: 0;
+  position: absolute;
+  inset: auto auto 20svh;
+  width: auto;
+  height: auto;
   animation: none;
-  pointer-events: none;
+  display: flex;
+  pointer-events: auto;
+  background: #f9eed9ed;
+  border-radius: 2rem;
+  box-shadow: 0 2px 18px #432a1517;
 }
 #bookWorld .osym {
-  position: absolute;
+  color: #694726;
   width: 44px;
   height: 44px;
-  left: calc(50% - 22px);
-  top: calc(50% - 22px);
-  transform: rotate(var(--angle)) translateY(calc(-1 * var(--ring-r))) rotate(calc(-1 * var(--angle)));
+  font-size: 1.2rem;
   border-radius: 50%;
-  border: 1px solid transparent;
-  background: transparent;
-  color: #5a4229;
-  font: 500 1.45rem/1 var(--serif);
-  pointer-events: auto;
 }
-#bookWorld .orbit [aria-pressed="true"] {
-  color: #6b461e;
-  border-color: #94632e66;
-  background: #faf3e9d9;
-}
-#bookWorld:is([data-phase="3"], [data-phase="4"]) .osym { color: #f6d695; }
-#bookWorld:is([data-phase="3"], [data-phase="4"]) .orbit [aria-pressed="true"] {
-  color: #fff1d4;
-  background: #382518;
-}
-
-#bookWorld[data-motion-paused] *,
-#bookWorld[data-motion-paused] *::after { animation-play-state: paused !important; }
-
-@media (max-width: 900px) {
+#bookWorld .osym[aria-pressed=true] { background: #322417; color: #ffdf9b; }
+#bookStage :focus-visible { outline: 2px solid #95501e; outline-offset: 3px; }
+#bookWorld[data-motion-paused] * { animation-play-state: paused !important; }
+#bookWorld .wash, #bookWorld .ember, #bookWorld .rays, #bookWorld .veins { display: none; }
+#bookWorld .ground-glow, #bookWorld .vignette { display: none; }
+#bookWorld .crack-layer { z-index: 4; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .book-root { --book-height: max(100svh, 46rem); }
+  #bookWorld::before { background-size: auto 60%; background-position: 78% bottom; mask-image: linear-gradient(transparent 40%, black 72%); }
+  #bookStage .masthead { gap: .75rem; min-height: 3.5rem; }
+  .masthead button { font-size: .8rem; }
   #bookWorld .center-column {
+    width: 92%;
+    height: auto;
     grid-template-columns: 1fr;
     grid-template-areas: "cover" "voices" "links";
-    justify-items: center;
+    gap: 1rem;
+    margin-top: 1.1rem;
+    text-align: center;
   }
-  #bookWorld .book-wrap { --cover-width: min(61vw, 365px, 27svh); }
-  #bookWorld .book-voices {
-    grid-area: voices;
-    width: min(100%, 30rem);
-    min-height: 4.65rem;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(0.7rem, 4vw, 1.6rem);
-    align-items: start;
-  }
-  .book-voice { font-size: clamp(0.95rem, 3.9vw, 1.25rem); }
-  .book-voice.wave { grid-column: 2; }
-  #bookWorld .orbit {
-    width: min(100%, 34rem);
-    height: auto;
-    left: 50%;
-    top: calc(50% - var(--tear-h) * 0.5 - 3.5rem);
-    transform: translateX(-50%);
-  }
-  #bookWorld .osym {
-    top: 0;
-    left: 0.28rem;
-    transform: translateY(calc(var(--rail-offset, 0) * 3.1rem - 50%));
-  }
-  #bookWorld .osym:nth-child(n+4) { left: auto; right: 0.28rem; }
-  #bookWorld .osym:is(:nth-child(1), :nth-child(6)) { --rail-offset: -1; }
-  #bookWorld .osym:is(:nth-child(3), :nth-child(4)) { --rail-offset: 1; }
+  #bookWorld .book-wrap { --cover-width: min(46vw, 22svh); }
+  .book-voice span { justify-content: center; font-size: .69rem; margin-bottom: .35rem; }
+  .book-voice span::after { display: none; }
+  #oceanLine, #bookWorld[data-phase="4"] #oceanLine { font-size: clamp(1.5rem, 7.4vw, 2.1rem); }
+  .book-voice.wave { margin-top: .9rem; }
+  #waveLine { font-size: 1.1rem; min-height: 0; }
+  #bookWorld .book-links { justify-self: center; }
+  #bookWorld .orbit { position: relative; inset: auto; margin-top: 1rem; }
 }
-
-@media (max-height: 520px) and (min-width: 560px) {
-  #bookWorld .center-column {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    grid-template-areas: ". cover ." ". links .";
-  }
-  #bookWorld .book-voices { display: contents; }
-  #bookWorld .book-wrap { --cover-width: min(27vw, 29svh); }
-  .book-voice { align-self: center; font-size: clamp(1rem, 2.3vw, 1.2rem); }
-  #bookWorld .book-voice.wave { grid-column: 3; grid-row: 1; }
-  #bookWorld .book-voice.ocean { grid-row: 1; }
-  #bookWorld { --ring-r: min(31svh, 28vw); }
-  #bookWorld .orbit { width: 100%; height: 100%; left: 0; top: 0; transform: none; }
-  #bookWorld .orbit .osym {
-    top: calc(50% - 22px);
-    left: calc(50% - 22px);
-    right: auto;
-    transform: rotate(var(--angle)) translateY(calc(-1 * var(--ring-r))) rotate(calc(-1 * var(--angle)));
-  }
-}
-
-@media (max-width: 559px) {
-  .book-root { --book-height: max(100svh, 33.5rem); }
-  #bookWorld { --ring-r: min(39vw, 25svh); }
+@media (max-height: 680px) and (orientation: landscape) {
+  .book-root { --book-height: max(100svh, 35rem); }
+  #bookWorld .center-column { height: 21rem; gap: .75rem 3vw; width: 88%; }
+  #bookWorld .book-wrap { --cover-width: min(28vw, 12rem); }
+  #oceanLine { font-size: 2rem; }
+  #bookWorld .orbit { bottom: 13%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #bookWorld *, #bookWorld *::after {
-    transition: none !important;
-    animation: none !important;
-  }
-  #bookWorld :is(.book-cover, .sheen, .ring, .veins) { transform: none; }
+  #bookWorld *, #bookWorld *::after { transition: none !important; animation: none !important; }
+  #bookWorld :is(.book-cover, .sheen) { transform: none; }
 }
-
 /* The light shaft under the rip used to start exactly at the hero's top edge
    with its gradient still bright there, so the box clipped it into a hard
    horizontal line. Start it under the solid paper and fade out well inside

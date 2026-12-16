@@ -52,17 +52,16 @@
     // Start behind the book. The same path is clipped by the paper and
     // exposed in the stone as the torn mask changes height.
     var cover = docRect(paper.querySelector(".book-cover"));
-    var links = docRect(paper.querySelector(".book-links"));
     var surface = docRect(paper);
-    var center = surface.left + surface.w / 2;
-    var gap = surface.bottom - links.bottom;
-    pts.push([center, cover.bottom - 16]);
-    pts.push([center, links.bottom + 3]);
-    pts.push([center - gap * 0.16, links.bottom + gap * 0.23]);
-    pts.push([center - gap * 0.09, links.bottom + gap * 0.34]);
-    pts.push([center - gap * 0.43, links.bottom + gap * 0.62]);
-    pts.push([center - gap * 0.38, links.bottom + gap * 0.76]);
-    pts.push([center - gap * 0.65, surface.bottom]);
+    var controls = docRect(paper.querySelector(".orbit"));
+    var stacked = cover.bottom < docRect(paper.querySelector(".book-voices")).top;
+    // Follow the outer margin around stacked type, or pass right of the phase controls.
+    var start = stacked ? cover.left + 8 : cover.left + cover.w / 2;
+    var edge = stacked ? W * 0.045 : Math.max(controls.right + 28, start - W * 0.08);
+    pts.push([start, cover.bottom - 26]);
+    pts.push([edge, cover.bottom + 6]);
+    pts.push([edge, Math.max(cover.bottom + 12, controls.bottom + 10)]);
+    pts.push([stacked ? W * 0.11 : W * 0.44, surface.bottom]);
 
     var hero = docRect(wave.querySelector(".hero"));
     var navigation = docRect(wave.querySelector(".symbols"));

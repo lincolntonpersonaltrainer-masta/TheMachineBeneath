@@ -22,7 +22,7 @@ Use these questions to judge the result.
 - **Necessity.** What is lost when an image, transition, control or entire section disappears? Cut it if the experience improves without it.
 - **Agency.** Can someone linger, skip ahead, retrace a step, read in silence and choose when sound begins? Give touch, keyboard and reduced-motion visitors an equally deliberate composition.
 
-**Next open-ended creative task — EV01.** Reconsider the complete journey from first encounter to return. Start by identifying the moment where the current execution most limits the original idea. Follow a specific user assignment first.
+**Next creative pass.** Reassess the journey from first encounter to return. Start by identifying the moment where the current execution most limits the original idea. Follow a specific user assignment first.
 
 ## How we work
 
@@ -64,6 +64,8 @@ Use these questions to judge the result.
 - [x] **VIS02 · Codex · 2026-12-16 UTC** — Both entrances share full-screen listening, Stillness and Ceremony in Wave/js/listening.js and Wave/css/listening.css. Audio analysis drives the trace and light. Wave/js/player.js supports paired lines, language selection and timed seeking. Chromium checked 320, 390, 844 and 1440 px, Escape and focus return. Temporary recordings and paired lines exercised playback and lyric controls on both routes. Updated the HTTP seam renderer and scanned 390 and 1440 px. Inspected the desktop cover shadow. Approved text, song cues and excerpt links remain pending.
 
 - [x] **DOC02 · Codex · 2026-12-16 UTC** — Rewrote the creative mandate, roadmap priorities and review criteria in AGENTS.md. Verified local links and task IDs. EV01 is the next creative pass.
+
+- [x] **EV01 · Codex · 2026-12-16 UTC** — The timed opening repeated the first thought and delayed the dialogue. Tried a plain spread and an illustrated one. Both let readers begin immediately. The illustrated shore gives the Wave a visible destination and returns in softer light beneath the closing line. Begin again now carries that line back into the book. Changed index.html, merge.css, arc.css, crack.js, the seam audit renderer and added generated ocean.webp. Chromium passed both routes at six emulated sizes from 320×568 to 1920×1080, including reduced motion, sound controls, seven movements, 44 track slots and return focus. Also checked timed replies, keyboard phases, pause and portrait motion. Captures in /workspace/scratch/ev01. Physical devices untested.
 
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
@@ -112,7 +114,7 @@ The symbols, materials, scene ideas below and prompts in [the artwork notes](Wav
 
 Use this as a record of the alpha and a set of candidate tasks. Reopen, combine or retire items when the creative direction changes. Record the reason and preserve the history. Keep working links, accessible navigation, listening controls and approved content usable through redesigns.
 
-- [ ] **EV01** Compare the current journey with a fresh interpretation and a stripped-back alternative. Implement the strongest direction and document which decisions made the experience more specific to the work.
+- [x] **EV01** Compare the current journey with a fresh interpretation and a stripped-back alternative. Implement the strongest direction and document which decisions made the experience more specific to the work.
 
 ### Foundation and book
 
@@ -161,4 +163,4 @@ Use this as a record of the alpha and a set of candidate tasks. Reopen, combine 
 
 For creative work, review the opening, the transition into music and the ending together. Watch the sequence at reading speed on desktop and mobile. Test silence and reduced motion. Capture the changed scenes and explain what you kept, replaced or removed and how that changed the visitor’s experience.
 
-For site work, open the affected route and check browser errors and failed local assets. Adapt the checks to the design. In the alpha, enter the overture, follow the crack, navigate to Becoming, toggle sound on and off, reach the final paper and try Begin again. Check the standalone music page when touching shared code. Use 1440×900 and 390×844 as repeatable starting sizes. Record actual devices, skipped checks and outstanding defects. For documentation, verify paths, commands, task IDs and staged changes. Use `git diff --cached --check` before committing.
+For site work, open the affected route and check browser errors and failed local assets. Adapt the checks to the design. Read both voices, change phases, follow the crack, navigate to Becoming, toggle sound on and off, reach the final paper and try Begin again. Check the standalone music page when touching shared code. Use 1440×900 and 390×844 as repeatable starting sizes. Record actual devices, skipped checks and outstanding defects. For documentation, verify paths, commands, task IDs and staged changes. Use `git diff --cached --check` before committing.

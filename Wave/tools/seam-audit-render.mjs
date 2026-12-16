@@ -6,13 +6,13 @@ const p = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFact
 const url = new URL(proj);
 await p.emulateMedia({ reducedMotion: "reduce" });
 await p.goto(url.href);
-await p.locator(".overture-skip").press("Enter");
+
 await p.evaluate(() => document.fonts.ready);
 await p.evaluate(() => {
   document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, 0);
   // hide content so only "ground" layers remain; keep their boxes (visibility) so layout is unchanged
   const st = document.createElement('style');
-  st.textContent = `.book-voices, .book-links, .book-motion, .orbit, .return-body, .hero-content, .albums > *:not(.spine), .spine, #soundDock, .sound-toggle, .who-panel, footer, .site-foot, .grain, #aura, #energy { visibility: hidden !important; }
+  st.textContent = `.masthead, .book-voices, .book-links, .book-motion, .orbit, .return-body, .hero-content, .albums > *:not(.spine), .spine, #soundDock, .sound-toggle, .who-panel, footer, .site-foot, .grain, #aura, #energy { visibility: hidden !important; }
     .album::before { visibility: visible !important; }
     * { animation: none !important; transition: none !important; }`;
   document.head.appendChild(st);

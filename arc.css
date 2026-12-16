@@ -113,7 +113,7 @@ html {
   top: calc(var(--rrip) * -0.9);
   bottom: 0;
   z-index: 0;
-  background: url("symbol.webp") center bottom / cover no-repeat, #faf8f4;
+  background: linear-gradient(#fff6e6aa, #fff6e677), url("ocean.webp") center bottom / 100% 100% no-repeat, #faf8f4;
   -webkit-mask-image: var(--tear-mask-flip), linear-gradient(#000, #000);
   -webkit-mask-size: 100% var(--rrip), 100% calc(100% - var(--rrip) + 1px);
   -webkit-mask-position: top, bottom;
