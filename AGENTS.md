@@ -1,0 +1,117 @@
+# The Machine Beneath · shared handoff
+
+**Stage — alpha.** The book comes first. The surface cracks. Beneath it, the music lets consciousness experience separation and find itself again. The visitor returns to the same paper with a different understanding of it.
+
+**Next suggested task — F01.** Start with readable type and spacing on one representative movement at desktop and phone sizes. Preserve the opening composition. Use the roadmap to coordinate work within the current request. The proposed design ideas are open for creative review.
+
+## How we work
+
+1. Read this file and the latest Git history. Check `git status -sb` and fetch the target branch. Preserve other contributors’ changes. Cloud tasks have isolated checkouts. Use the existing checkout unless the user requests a worktree.
+2. Pick a stable task ID. Add a row under Active work with your name, date, branch, files and next action. Share the claim before parallel work on the same files. Split broad items into independently verifiable subtasks when needed.
+3. Keep the live preview running while editing. Test the normal user path. For visual changes, check desktop and mobile, capture the affected scene and record what you verified.
+4. **Every completed item gets a checked box and a dated, attributed log entry.** Include the task ID, outcome, files, evidence and any follow-up. Remove its active row. Keep partial and blocked tasks unchecked with the remaining work explicit.
+5. **Commit and push each completed item immediately**, including its handoff update. Stage only the intended files. Put the ID in the commit subject so the log can point to that commit without a self-referential hash. Verify the remote includes the commit and report the SHA and branch. For a rejected push, reconcile incoming work safely or report the blocker and local SHA. Never force-push over a teammate.
+6. The shared branch for this handoff is `origin/master`. Check the assignment and branch before pushing. Use a designated feature branch when specified. Record pending review or merge explicitly. A published release needs its own verification.
+
+### Active work
+
+| ID | Owner · UTC date | Branch and files | State · next action or blocker |
+|---|---|---|---|
+| — | — | — | No active claims |
+
+### Completion log
+
+- [x] **BASE01 · Codex · 2026-12-16 UTC** — Reviewed alpha at `725832c`. Chromium verified the opening on `/` at 1440×900, album navigation and ambient switches on desktop and on `/Wave/` at 390×844. Reviewed the main journey at both widths. Song playback awaits recordings.
+- [x] **LIVE01 · Codex · 2026-12-16 UTC** — Ran BrowserSync on port 3000 and opened the book in shared Chromium. Verified both page titles and automatic reload after editing a temporary HTML page. Removed the test page. Restart instructions below. Session service only.
+- [x] **DOC01 · Codex · 2026-12-16 UTC** — Created `AGENTS.md` with the creative brief, task IDs, ownership, verification and push workflow. Cross-checked the seven releases and 44 song slots against the alpha. Find this change with `git log --oneline --grep=DOC01`.
+
+Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
+
+## Live preview
+
+From the repository root (Cloud path `/workspace/TheMachineBeneath`), reuse the running preview if present. Otherwise run this in a dedicated shell with Node and npm available. It uses an external cache and requires no site build.
+
+```sh
+CHOKIDAR_USEPOLLING=true npm --cache /tmp/tmb-npm exec --yes --package=browser-sync@3.0.4 -- browser-sync start --server --port 3000 --no-open --no-ui --no-notify --no-ghost-mode --files '**/*.html,**/*.css,**/*.js,**/*.webp,**/*.png,**/*.jpg,**/*.svg,**/*.woff2'
+```
+
+Open the root on port 3000 in the Cloud desktop browser. Check the port BrowserSync actually reports. The standalone music page is at `/Wave/`. Saving watched files in this checkout updates the preview. Pull or integrate teammates’ pushed changes into this checkout before expecting to see them. Restart the watcher after a new Cloud session. For a simple static check, use `python3 -m http.server 8765 --bind 127.0.0.1` or Windows `start.bat` and refresh manually.
+
+## Creative direction
+
+The Ocean is awareness before separation. The Wave is the individual voice that fears the shore. Give them distinct rhythms and space to answer each other. Preserve the author's language. Treat new passages and synchronizations as proposals until reviewed.
+
+- **Paper and book.** Keep the existing cover dominant against warm ivory. Let the opening circle breathe before “There is a machine beneath your life.” Make entering immediate for anyone who wants to skip. Use shadows, paper edges, restrained reflections and precise orbital motion to suggest a physical object.
+- **The crack.** Follow a fracture from the cover into the paper. Let fibers, shadows and a glint of gold reveal depth as the reader scrolls. Carry one recognizable line through every movement. Let it disappear almost entirely in The Fall and mend during Holding. Preserve natural scrolling in either direction.
+- **The threshold.** Give the visitor a pause on black stone. Keep “The book gave you the words. The music gives them breath.” Let the first recording take over when the listener chooses to play.
+- **The return.** Let the portrait dissolve into the surrounding material. Return to paper with “The ground was never gone.” and “You were the water the whole way down.” Let the six symbols resolve to the original circle. A proposed second visit shows the same book with one repaired gold crack.
+
+**○ ● ▲ ▼ ■ ○** begins and ends with the same circle. Being and Fullness share the first release. The two Ceremony volumes carry recognition into ordinary life. Dates below come from the alpha markup. Confirm actual publication with the artist.
+
+| ID | Movement | Tracks | Scheduled | Scene and listening direction |
+|---|---|---:|---|---|
+| M01 | ○ ● Being / Fullness | 4 | 2026-09-30 | Still black water, reflected circle, open space before thought |
+| M02 | ▲ Becoming | 4 | 2026-10-30 | Light divides, the composition shifts off center, a rhythm emerges |
+| M03 | ▼ The Fall | 5 | 2026-11-30 | Narrow the field, drain the gold, pause around the annihilation passage |
+| M04 | ■ Holding | 4 | 2026-12-30 | Restore a horizon and one steady source of warmth |
+| M05 | ○ Return | 5 | 2027-01-30 | Widen the scene and bring back the opening motif |
+| M06 | Ceremony Songs Vol. 1 | 11 | 2027-02-27 | Earth, pulse, intimacy and paired lyrics |
+| M07 | Ceremony Songs Vol. 2 | 11 | 2027-03-30 | Gold fills the fracture, light approaches paper, movement subsides |
+
+## Where to work
+
+| Files | Responsibility and alpha limitations |
+|---|---|
+| [index.html](index.html), [cover.webp](cover.webp) | Primary journey, inline book styles and script, Ocean and Wave lines, orbit, dormant Read and Listen labels, seven sealed sections |
+| [merge.js](merge.js), [arc.js](arc.js), [crack.js](crack.js), [seal.js](seal.js) | Navigation, descent, responsive fracture and release progress. Review matching CSS plus react.css. Legacy listenLink references remain. Date changes currently affect presentation. |
+| [Wave/index.html](Wave/index.html), [Wave/js](Wave/js), [Wave/css](Wave/css) | Standalone music, effects, local fonts and a second ambient engine. Check both routes for shared changes. |
+| [Wave/assets](Wave/assets), [lyrics](lyrics), [Wave/tools](Wave/tools) | Artwork, seven paired Quechua/English templates and generation tools. Inspect generated diffs before committing. The current lyric slots are empty. |
+| [Wave/tools/README.md](Wave/tools/README.md) | Optional seam audit. Its renderer assumes file navigation and an old listenLink. Cloud Chromium needs HTTP. Inspect reported lines visually, including expected cover edges. |
+
+## Roadmap
+
+### Foundation and book
+
+- [ ] **F01** Establish fluid Cormorant Garamond typography, stronger contrast and consistent spacing. Start with Being / Fullness. Keep artwork, quote, tracks and release information visually connected. Check long titles and 200% zoom.
+- [ ] **F02** Consolidate duplicate layout rules and share movement data across both routes. Preserve existing hashes, track order, names, diacritics and the standalone page.
+- [ ] **B01** Make the overture skippable by keyboard, touch and scroll. Shorten repeat visits. Keep the cover and invitations visible on small screens.
+- [ ] **B02** Refine cover depth, spine, contact shadow, orbit and lighting. Ensure the title stays legible during interaction and reduced motion.
+- [ ] **B03** Choreograph Ocean and Wave exchanges with readable pauses. Prevent collisions with the cover and controls.
+- [ ] **B04** Wire verified reading and audiobook destinations, sample reading and return position. Distinguish the audiobook from entry into the music.
+
+### Fracture and music
+
+- [ ] **C01** Prototype a continuous cover-to-stone tear. Check forward and reverse scroll, mobile rotation and low-motion fallback. Remove straight seams and abrupt rectangular edges.
+- [ ] **C02** Extend the surviving gold line to the ending. Recompute after font load, resize and lyrics expansion. Keep the path clear of reading text.
+- [ ] **C03** Give The Wave a distinct threshold, a clear listening action and accessible navigation to all seven movements.
+- [ ] **M01** Art-direct Being / Fullness using the scene brief above. Verify the layout, quote and all tracks at both widths.
+- [ ] **M02** Art-direct Becoming using the scene brief above. Verify the layout, quote and all tracks at both widths.
+- [ ] **M03** Art-direct The Fall using the scene brief above. Verify the layout, quote and all tracks at both widths.
+- [ ] **M04** Art-direct Holding using the scene brief above. Verify the layout, quote and all tracks at both widths.
+- [ ] **M05** Art-direct Return using the scene brief above. Verify the layout, quote and all tracks at both widths.
+- [ ] **M06** Art-direct Ceremony Songs Vol. 1 using the scene brief above. Verify the layout, quote and all tracks at both widths.
+- [ ] **M07** Art-direct Ceremony Songs Vol. 2 using the scene brief above. Verify the layout, quote and all tracks at both widths.
+- [ ] **A01** Unify ambient audio with one preference and master volume. Start silent, fade ambience under songs and verify mute across sections.
+- [ ] **A02** Build playback with play, pause, seek, time, volume, previous, next, queue and recovery from unavailable audio. Test with approved recordings.
+- [ ] **A03** Support uninterrupted album order, resume, media keys, lock screen where available, direct track links and timestamp sharing. Test interruptions and slow connections.
+- [ ] **A04** Explore full-screen listening, paired words, stillness and ceremony modes. Derive waveforms and restrained lighting cues from actual audio. Silence should settle the scene.
+- [ ] **L01** Populate and review original lyrics and translations with credited language contributors. Track each song separately. Support paired stanzas, language switching and readable mobile layouts.
+- [ ] **L02** Add timed lyric highlighting, line seeking and two-way links between approved book excerpts and recordings. Preserve playback while reading.
+- [ ] **E01** Refine “Who is the Wave?”, accurate creative credits, portrait dissolution, closing stillness and Begin again. Check return focus and scroll position.
+
+### Release and quality
+
+- [ ] **R01** Centralize release dates, time zone, availability, artwork, audio, credits and streaming destinations. Test before, at and after release including missing media. Keep unreleased masters outside publicly served files.
+- [ ] **R02** Connect approved pre-saves, notifications and release links. Verify success, failure and unavailable states. Reconcile dates and copyright.
+- [ ] **R03** Add durable book, movement and track URLs, canonical metadata, social images, structured data and sitemap. Test direct entry, refresh and back navigation.
+- [ ] **Q01** Check keyboard order, visible focus, accessible names, contrast, touch targets, zoom, reduced motion, pause controls and readable fallback content. Target WCAG 2.2 AA.
+- [ ] **Q02** Profile font and image delivery, offscreen canvases, animation cost and audio loading. Aim for LCP below 2.5 s, CLS below 0.1 and INP below 200 ms. Record measured conditions.
+- [ ] **Q03** Repair the seam audit and add repeatable checks for the opening, threshold, seven movements, audio and return. Test small phones, tablets, desktop, ultrawide, landscape and real mobile playback.
+
+**Inputs still needed for publication** — approved masters or stream URLs, final lyrics and translations, credits, release time zone, book and audiobook links and excerpt permissions. The alpha contains synthesized ambience. Verify musical timing against supplied recordings.
+
+**Future possibilities** — chapter companion, print QR links, song artwork, visualizers, release films, press kit and physical editions. Scope these separately when requested.
+
+## Verification before checking a box
+
+For site work, open the affected route and check browser errors and failed local assets. On the main page enter the overture, follow the crack, navigate to Becoming, toggle sound on and off, reach the final paper and try Begin again. Check the standalone music page when touching shared code. Use 1440×900 and 390×844 as repeatable starting sizes. Record actual devices, skipped checks and outstanding defects. For documentation, verify paths, commands, task IDs and staged changes. Use `git diff --cached --check` before committing.
