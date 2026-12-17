@@ -1,5 +1,6 @@
 /* The broken line becomes a table of contents at the first movement. */
 (() => {
+  const base=new URL('../',document.currentScript.src);
   const chapters = waveCatalog.albums;
   const sections = chapters.map(a=>document.getElementById('album-'+a.n));
   const rail = document.createElement('nav');
@@ -22,7 +23,37 @@
     link.querySelector('b').textContent=a.title;
     link.style.setProperty('--art','url("'+sections[i].querySelector('.cover').src+'")');
     const other=link.cloneNode(true);
-    sections[i].tabIndex=-1;
+    const section=sections[i];
+    if(new Date(a.releaseAt || a.release+'T00:00:00')<=Date.now()){
+      const label=section.querySelector('.sc-when');
+      if(label && !a.streams?.length){
+        label.firstChild.textContent='Scheduled · ';
+        label.closest('.seal-card').setAttribute('aria-label',a.title+' · scheduled '+a.release);
+      }
+      for(const {label,url} of a.streams||[]){
+        if(!url.startsWith('https://')) continue;
+        const destination=document.createElement('a');
+        destination.href=url;
+        destination.textContent=label+' ↗';
+        destination.className='record-destination';
+        section.querySelector('.play-col').append(destination);
+      }
+    }
+    section.querySelector('.open-listening').addEventListener('click',()=>{
+      const share=document.querySelector('.listening .share-movement');
+      const url=new URL('share/'+a.slug+'/',base).href;
+      share.textContent='Share this movement';
+      share.onclick=async()=>{
+        try {
+          if(navigator.share) await navigator.share({title:a.title,url});
+          else {
+            await navigator.clipboard.writeText(url);
+            share.textContent='Link copied';
+          }
+        } catch(error){ if(error.name!=='AbortError') prompt('Copy movement link',url); }
+      };
+    });
+    section.tabIndex=-1;
     for(const el of [link,other]) el.onclick=()=>{
       if(menu.open) menu.close();
       sections[i].focus({preventScroll:true});
@@ -43,6 +74,7 @@
     });
     if(selected===current) return;
     selected=current;
+    document.body.classList.toggle('over-abyss',current===2);
     rail.hidden=toggle.hidden=current<0;
     items.forEach((pair,i)=>pair.forEach(a=>{
       if(i===current) a.setAttribute('aria-current','location');

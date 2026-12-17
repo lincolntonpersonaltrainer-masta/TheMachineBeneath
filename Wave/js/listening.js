@@ -17,7 +17,7 @@
         <blockquote></blockquote>
         <canvas width="720" height="72" aria-hidden="true"></canvas>
         <button type="button" class="listening-sound" aria-pressed="false" hidden>Ambient sound</button>
-        <div class="listening-controls"></div>
+        <div class="listening-controls"></div><button class="share-movement">Share this movement</button>
       </div>
     </div>`;
   document.body.append(dialog);
@@ -36,6 +36,16 @@
     <circle r="90"/><circle r="88"/><path pathLength="1" stroke-dasharray="1"/></g>
     <text text-anchor="middle" y="14" fill="currentColor" font-size="46"></text></svg>`);
   const trace=art.querySelector('path');
+  // Let browser interpolation spread twelve samples across the room.
+  const field=document.createElement('canvas');
+  field.width=field.height=12;
+  function wash(sleeve){
+    if(!sleeve.naturalWidth) return;
+    const brush=field.getContext('2d');
+    brush.imageSmoothingQuality='high';
+    brush.drawImage(sleeve,0,0,12,12);
+    dialog.style.setProperty('--sleeve','url('+field.toDataURL()+')');
+  }
   let lastAlbum, timer;
   function wake(){
     dialog.classList.remove('idle');
@@ -129,7 +139,9 @@
       const point=(angle,r)=>[Math.sin(angle)*r,Math.cos(angle)*r].join(',');
       trace.setAttribute('d','M'+Array.from({length:count*2},(_,i)=>point(Math.PI*i/count,i%2?41:88)).join(' L')+' Z');
       reveal(Number(album.dataset.fraction??.72));
-      dialog.style.setProperty('--sleeve','url("'+album.querySelector('.cover').src+'")');
+      const sleeve=album.querySelector('.cover');
+      if(sleeve.complete) wash(sleeve);
+      else sleeve.addEventListener('load',()=>{if(lastAlbum===album) wash(sleeve);},{once:true});
       if(switching && !motion.matches){
         art.querySelector('img').animate([{opacity:0,transform:'scale(.85)'},{opacity:0,offset:.36},{}],2100);
         art.querySelector('svg').animate([{opacity:1,transform:'rotate(-30deg)'},{opacity:1,offset:.4},{}],2100);

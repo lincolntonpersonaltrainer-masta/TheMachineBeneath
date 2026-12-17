@@ -8,16 +8,20 @@
       "quote": "I am\nbefore the question.\nThe fact\nwithout the thinking.",
       "tracks": [
         {
-          "title": "Kay"
+          "title": "Kay",
+          "id": "being-1"
         },
         {
-          "title": "Pukllay"
+          "title": "Pukllay",
+          "id": "being-2"
         },
         {
-          "title": "Ari"
+          "title": "Ari",
+          "id": "being-3"
         },
         {
-          "title": "P'akiy"
+          "title": "P'akiy",
+          "id": "being-4"
         }
       ],
       "slug": "being",
@@ -31,16 +35,20 @@
       "quote": "My spine is looking for the wall\nthat was her breathing,\nthe place I pressed my back\nand knew where I ended.",
       "tracks": [
         {
-          "title": "Sapalla"
+          "title": "Sapalla",
+          "id": "becoming-1"
         },
         {
-          "title": "Rak'iy"
+          "title": "Rak'iy",
+          "id": "becoming-2"
         },
         {
-          "title": "Maki"
+          "title": "Maki",
+          "id": "becoming-3"
         },
         {
-          "title": "Qasa"
+          "title": "Qasa",
+          "id": "becoming-4"
         }
       ],
       "slug": "becoming",
@@ -54,19 +62,24 @@
       "quote": "This is it.\nThe complete\nannihilation\nof\nme.",
       "tracks": [
         {
-          "title": "Kuchuy"
+          "title": "Kuchuy",
+          "id": "the-fall-1"
         },
         {
-          "title": "Sutiy"
+          "title": "Sutiy",
+          "id": "the-fall-2"
         },
         {
-          "title": "Wasi Chusaq"
+          "title": "Wasi Chusaq",
+          "id": "the-fall-3"
         },
         {
-          "title": "Ancestral Gift"
+          "title": "Ancestral Gift",
+          "id": "the-fall-4"
         },
         {
-          "title": "Kani Kani"
+          "title": "Kani Kani",
+          "id": "the-fall-5"
         }
       ],
       "slug": "the-fall",
@@ -80,16 +93,20 @@
       "quote": "Joy is not the opposite of suffering\nbut the ground\nsuffering rests on.",
       "tracks": [
         {
-          "title": "Tinkuy"
+          "title": "Tinkuy",
+          "id": "holding-1"
         },
         {
-          "title": "Ukhu Ukhu"
+          "title": "Ukhu Ukhu",
+          "id": "holding-2"
         },
         {
-          "title": "Wañuy Mana Wañuy"
+          "title": "Wañuy Mana Wañuy",
+          "id": "holding-3"
         },
         {
-          "title": "Uchpamanta"
+          "title": "Uchpamanta",
+          "id": "holding-4"
         }
       ],
       "slug": "holding",
@@ -103,19 +120,24 @@
       "quote": "My death is not an ending,\nit's my gift,\nit's my becoming.",
       "tracks": [
         {
-          "title": "Aham"
+          "title": "Aham",
+          "id": "return-1"
         },
         {
-          "title": "Mallki"
+          "title": "Mallki",
+          "id": "return-2"
         },
         {
-          "title": "K'anchay Qhipan"
+          "title": "K'anchay Qhipan",
+          "id": "return-3"
         },
         {
-          "title": "Muyuy"
+          "title": "Muyuy",
+          "id": "return-4"
         },
         {
-          "title": "Sumaj Kawsay"
+          "title": "Sumaj Kawsay",
+          "id": "return-5"
         }
       ],
       "slug": "return",
@@ -129,37 +151,48 @@
       "quote": "Here, there is nothing\nto fix.\nOnly to feel.",
       "tracks": [
         {
-          "title": "Ch'in"
+          "title": "Ch'in",
+          "id": "ceremony-i-1"
         },
         {
-          "title": "Ura Ura"
+          "title": "Ura Ura",
+          "id": "ceremony-i-2"
         },
         {
-          "title": "Kawsay Kawsay"
+          "title": "Kawsay Kawsay",
+          "id": "ceremony-i-3"
         },
         {
-          "title": "Qheparqani"
+          "title": "Qheparqani",
+          "id": "ceremony-i-4"
         },
         {
-          "title": "Ukhu"
+          "title": "Ukhu",
+          "id": "ceremony-i-5"
         },
         {
-          "title": "Purga"
+          "title": "Purga",
+          "id": "ceremony-i-6"
         },
         {
-          "title": "Manan Kani"
+          "title": "Manan Kani",
+          "id": "ceremony-i-7"
         },
         {
-          "title": "Waway"
+          "title": "Waway",
+          "id": "ceremony-i-8"
         },
         {
-          "title": "Madre Medicina"
+          "title": "Madre Medicina",
+          "id": "ceremony-i-9"
         },
         {
-          "title": "Huklla"
+          "title": "Huklla",
+          "id": "ceremony-i-10"
         },
         {
-          "title": "Qero"
+          "title": "Qero",
+          "id": "ceremony-i-11"
         }
       ],
       "slug": "ceremony-i",
@@ -173,37 +206,48 @@
       "quote": "I didn't return\nto who I was.\nI returned to\nwhat was always here.",
       "tracks": [
         {
-          "title": "Sacred Space"
+          "title": "Sacred Space",
+          "id": "ceremony-ii-1"
         },
         {
-          "title": "Vine Awakening"
+          "title": "Vine Awakening",
+          "id": "ceremony-ii-2"
         },
         {
-          "title": "Hyperspace"
+          "title": "Hyperspace",
+          "id": "ceremony-ii-3"
         },
         {
-          "title": "Chawpi"
+          "title": "Chawpi",
+          "id": "ceremony-ii-4"
         },
         {
-          "title": "Rage Medicine"
+          "title": "Rage Medicine",
+          "id": "ceremony-ii-5"
         },
         {
-          "title": "Marq'asqa"
+          "title": "Marq'asqa",
+          "id": "ceremony-ii-6"
         },
         {
-          "title": "Maskay"
+          "title": "Maskay",
+          "id": "ceremony-ii-7"
         },
         {
-          "title": "Pin Sayk'usqa"
+          "title": "Pin Sayk'usqa",
+          "id": "ceremony-ii-8"
         },
         {
-          "title": "Iskay Kawsay"
+          "title": "Iskay Kawsay",
+          "id": "ceremony-ii-9"
         },
         {
-          "title": "Kutiy"
+          "title": "Kutiy",
+          "id": "ceremony-ii-10"
         },
         {
-          "title": "Kutiy Wasi"
+          "title": "Kutiy Wasi",
+          "id": "ceremony-ii-11"
         }
       ],
       "slug": "ceremony-ii",

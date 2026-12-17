@@ -29,12 +29,12 @@ on physical phones.
 
 Edit Wave/catalog.json and run `python Wave/tools/rebuild_albums.py` from the
 repository root. Commit catalog.js and both HTML files with the source.
-Treat slugs and existing track positions as permanent addresses. Release
+Treat slugs and track IDs as permanent addresses. Release
 dates use visitor-local midnight unless an explicit releaseAt ISO timestamp
 with offset is supplied. Every catalog field is public. Never stage future
 recordings, private URLs, draft lyrics or unverified attributions.
 
-Album fields include artist and artworkCredit. Tracks accept english,
+Album fields include artist, artworkCredit and streams (label and verified HTTPS url). Tracks accept english,
 seconds, audio (relative to Wave/ or HTTPS), languageCredit and lines.
 Each line pairs q and e. Use newlines within either string for uneven
 stanzas, stanza=true for extra space, start for verified seconds and page
@@ -42,3 +42,18 @@ for a corresponding book page id. The book holds pages with id, chapter,
 text, narration chapters with id, title, src and formats with label and
 verified HTTPS url. Leave absent material empty. Use `python Wave/tools/liner_check.py`
 to exercise these paths with temporary in-browser data and silent audio.
+
+## Review and discovery
+
+With the repository served on localhost port 3000, run
+`python Wave/tools/cards.py` after changing any sleeve, movement name or
+glyph. The build script generates the landing pages and sitemap. The cards
+script renders the 1200 × 630 JPEGs. Each listening view shares its own
+landing page because crawlers cannot distinguish hash fragments.
+
+Pass the directory printed by journey.py to `python Wave/tools/proofs.py DIR`.
+It adds the five later opening phases, threshold, six interludes, listening
+states, indexing and navigation checks and creates sheet-WIDTH.jpg files.
+The four comparison images at 390 and 1440 use temporary browser styles.
+Run the seam scan separately. The screenshots show intermediate review
+states, and regenerated images can vary with fonts and animation timing.

@@ -44,7 +44,7 @@
       make('h2',article,leaf.chapter);
       make('p',article,leaf.text);
       for(const link of links.get(leaf.id)||[]){
-        button(article,'↩ '+link.title,()=>{
+        button(article,'← '+link.title,()=>{
           modal.close();
           link.details.open=true;
           link.trigger.focus();
@@ -65,8 +65,9 @@
   }
   if(pages.length){
     button(edition,'Read a passage',e=>openPage(0,e.currentTarget));
-    bookmark=button(edition,'',e=>openPage(page,e.currentTarget));
+    bookmark=button(document.querySelector('.binding')||edition,'',e=>openPage(page,e.currentTarget));
     bookmark.className='bookmark';
+    bookmark.onpointerdown=e=>e.stopPropagation();
     const saved=pages.findIndex(p=>p.id===read('bookLeaf'));
     bookmark.hidden=saved<0;
     if(saved>=0) mark(saved);
@@ -90,9 +91,9 @@
   }
   if(!edition.children.length&&!chapters.length) edition.remove();
 
-  for(const album of albums) album.tracks.forEach((track,i)=>{
+  for(const album of albums) album.tracks.forEach(track=>{
     if(!track.lines?.length) return;
-    const row=document.getElementById(album.slug+'-'+(i+1));
+    const row=document.getElementById(track.id);
     const details=make('details',row);
     details.className='song-words';
     make('summary',details,'Lyrics');

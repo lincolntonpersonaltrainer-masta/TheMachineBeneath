@@ -1,13 +1,7 @@
 (function () {
   "use strict";
 
-  // Key approved recordings by album ID and the track number in its track list.
-  // Use HTTPS URLs or paths relative to Wave/ so both entrances share the same files.
-  const recordings = {
-    // "album-1": { 1: "assets/audio/kay.mp3" }
-  };
-  // Approved lines use the same album and track keys as recordings.
-  // Each line has q (Quechua), e (English) and optional start in seconds.
+  const recordings = {};
   for(const a of waveCatalog.albums){
     recordings['album-'+a.n] ??= Object.fromEntries(a.tracks.map((t,i)=>[i+1,t.audio]));
   }
@@ -306,7 +300,7 @@
   });
   function invite(id,time,mode,full){
     const entry=order.find(e=>e.track.row.id===id);
-    if(!entry || !(time>0)) return;
+    if(!entry || !Number.isFinite(time) || !(time>0)) return;
     const link=document.createElement('button');
     link.className='continue-song';
     link.textContent='Continue listening · '+entry.track.title+' · '+formatTime(time);

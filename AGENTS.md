@@ -37,7 +37,7 @@ Use these questions to judge the result.
 
 | ID | Owner · UTC date | Branch and files | State · next action or blocker |
 |---|---|---|---|
-| D58–D60 | Codex · 2026-12-17 | work · both entrances | Finish visual revisions |
+| — | — | — | No active claims |
 
 ### Completion log
 
@@ -88,6 +88,8 @@ Use these questions to judge the result.
 - [x] **D41,D43 · Codex · 2026-12-17 UTC** — Updated Wave/js/wave.js, arc.css and both index pages. Verified the resolved face, six transition frames and reduced motion at 390 and 1440. Both routes passed journey.py at seven sizes. Wave/tools/liner_check.py passed on both routes with browser-only fixtures. Design status lists D21 and D22 content still needed.
 
 - [x] **D24–D40,D46–D56 · Codex · 2026-12-17 UTC** — Implemented catalog-driven controls and layout in Wave/js, edition.css and both HTML pages. Repeat build matched byte for byte. Chromium silent range fixture passed at 390 and 1440 including line seek, linked page, bookmark, narration dialog, movement change and timestamp. Publication and hardware checks remain open.
+
+- [x] **D58–D60 · Codex · 2026-12-17 UTC** — Added Wave/share, sitemap.xml, Wave/tools/cards.py and proofs.py. Local Chromium verified seven share destinations, ten layouts on both routes, motion and fixture playback. See the audit for external and performance checks still open.
 
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
@@ -506,7 +508,7 @@ Keep cuts that strengthen the work while preserving access and essential informa
 
 The earlier 10/19/31 estimate counted groups without listing the individual IDs. This audit assigns those IDs explicitly. Checkboxes in the completion log above record past revisions. Use this list for current design status.
 
-**27 complete, 2 awaiting content, 31 outside this pass.** The ten previously delivered targets are D01, D03, D04, D06, D11, D12, D42, D44, D45 and D57. D42 uses the existing Wave identity and statement. Confirm a personal attribution with the artist before publishing one.
+**All 60 have now had an implementation pass.** D21 and D22 still require approved material. The audit below separates completed design work from provisional media features and outstanding checks. The ten previously delivered targets are D01, D03, D04, D06, D11, D12, D42, D44, D45 and D57. D42 uses the existing Wave identity and statement. Confirm a personal attribution with the artist before publishing one.
 
 [Pre-revision ZIP at 36dc5b9](https://github.com/lincolntonpersonaltrainer-masta/TheMachineBeneath/blob/ea08a8a67c50a5e7a1daf8c7da9d73fe90428be4/TheMachineBeneath-36dc5b9.zip) · [SHA-256](https://github.com/lincolntonpersonaltrainer-masta/TheMachineBeneath/blob/ea08a8a67c50a5e7a1daf8c7da9d73fe90428be4/TheMachineBeneath-36dc5b9.zip.sha256). The archive contains the tracked source and assets. Keep the ZIP off the live branch.
 
@@ -526,7 +528,7 @@ The earlier 10/19/31 estimate counted groups without listing the individual IDs.
 - [x] **D18** Surround the six symbolic rings with counter-rotating markings and open up the track spacing.
 - [x] **D19** Gather the scattered grains and angled ellipses into a single illuminated rim.
 - [x] **D20** Draw the six connecting engravings as their boundaries enter view. Reverse on upward scroll and show complete marks under reduced motion.
-- [ ] **D21** Sleeve lighting, focal zoom, keyboard return and artwork credit display work. Supply verified sleeve credits in Wave/js/liner.js.
+- [ ] **D21** Sleeve lighting, focal zoom, keyboard return and artwork credit display work. Supply verified sleeve credits in Wave/catalog.json.
 - [ ] **D22** Playing waveform, gold underline, measured duration and translated subtitle layout work. Supply reviewed title translations and approved recordings or verified durations. The archived lyric stanzas do not establish translated track titles.
 - [x] **D23** Place the Fall quotation in the vertical gap, Holding inside the bowl and Return on the central axis above the horizon.
 - [x] **D41** Resolve the silhouette from the brow, hold the face while reading and disperse its engraved strokes on departure.
@@ -534,10 +536,37 @@ The earlier 10/19/31 estimate counted groups without listing the individual IDs.
 
 Physical-device testing remains under Q03. Run `python Wave/tools/journey.py` against the local server for both routes. Run `python Wave/tools/liner_check.py` for the D21–D22 fixture. That check intercepts requests in its browser and uses silent test audio. It never writes example credits or tracks into the site.
 
-#### Remaining passes
+#### Audit of the 31 · Codex · 2026-12-17 UTC
 
-- [ ] **D46–D56, D58–D60** Continue with pass five. Check the current implementation against each target and revisit the director’s cut after media integration.
-- [ ] **D24–D40** Revisit the existing listening tools in passes six and eight. Confirm the actual recordings, text, timing data and book links before publishing them.
+Checkmarks here describe implemented features. A silent test file demonstrates behavior only. The public site has no approved recordings, lyrics, excerpts, narration or purchasing destinations.
+
+- [x] **D24** Persistent sleeve and transport with dismissal when paused and a compact phone layout.
+- [x] **D25** Center the sleeve against a wash sampled from its own print. Restore idle controls on input.
+- [ ] **D26** Bass light, midrange filaments and high-frequency points use local analysis where supported. Check dynamics with real recordings.
+- [x] **D27** Stillness leaves a breathing point after idle. Reduced motion holds it steady.
+- [x] **D28** Movement-specific geometry traces and dissolves by playback fraction. Without audio the view is an engraved still.
+- [x] **D29** Opt-in stereo surf, paper grains, filtered resonance and automatic ducking. Verify the final mix with masters.
+- [ ] **D30** Queue crosses albums and supports both stopping rules. Test real boundaries and refine the symbol handoff against the recordings. No gapless guarantee.
+- [x] **D31** Restore a saved track, position and listening mode only on request.
+- [ ] **D32** Media Session metadata and controls implemented. Artist, physical iPhone and Android playback, headset, interruption and slow-network checks remain.
+- [x] **D33** In-place manuscript below the track with stanza breaks and gold rule.
+- [ ] **D34** Paired text, three reading choices and credit field ready. Await reviewed Quechua and English.
+- [ ] **D35** Highlight, seek and follow controls work with fixture timings. Await verified cue times.
+- [ ] **D36** Two-way line and passage navigation preserves playback. Await approved correspondences.
+- [ ] **D37** Facing pages, continuous phone column, size and ink controls implemented. Await excerpt permission and final typesetting.
+- [ ] **D38** Separate chapter player, speed, jumps, timer and memory implemented. Verify against supplied narration.
+- [x] **D39** Keyboard bookmark saves the page ID independently of font size.
+- [ ] **D40** Format links render only for supplied HTTPS destinations. Verify publisher links before enabling.
+- [x] **D46–D48** Shared paper and stone palette, optical scale, upper-left sleeve highlights and interior fissure light.
+- [x] **D49** Thread and phone index tested with movement changes and focus return.
+- [x] **D50–D51** Portrait Return puts the words over the horizon. Central page widths and book geometry checked through 3440 px.
+- [x] **D52–D53** Timed pause and resume, reversible scroll marks, quiet reduced-motion scenes and still listening tested.
+- [ ] **D54** Focus outlines, skip link, dialog focus return and touch controls implemented. A 720 × 450 reflow check does not establish WCAG AA or replace a full 200% zoom audit.
+- [ ] **D55** Lazy sleeves and engravings, sleeping background canvases, constrained pixel density, explicit cover dimensions and sampled backdrop. Local Chromium reduced-motion runs at 390 × 844 showed CLS 0.166 then 0.040 and LCP 836 ms after sizing. At 1440 × 900 the listening click went from 328 to 168 ms, movement jump still 264 ms. These individual Event Timing samples are not field INP. Continue profiling Q02.
+- [x] **D56** Wave/catalog.json supplies both HTML entrances and client data. Stable IDs, optional offset release instant, streams, media and credits. Rebuilding twice preserves bytes and leaves lyric drafts untouched.
+- [ ] **D58** All seven original sleeve cards, share destinations, structured lists, sitemap, canonical links, aliases and timestamp invitations verified locally. Confirm release zones, live crawlers and streaming URLs before release.
+- [x] **D59** journey.py passed both routes at all nine requested sizes plus 844 × 390 and the timed motion check. proofs.py and supplementary captures covered six phases, six boundaries, listening modes, return, index, direct entry, reload and history. Ten review sheets. Ground scans at 390 and 1440 flagged vertical edges and desktop closing ocean lines for visual review. These are sampled layouts, not full collision detection.
+- [ ] **D60** Compared four versions of The Fall at 390 and 1440. Removed the overlay haze there so the descending strokes read against black. Retained the thread because removing secondary marks erased the route back. Kept motion in the crossing where falling grains become the bowl. The same line in the opening seam and final page carries the connection in silence. Finish human listening review with the actual music and physical phones.
 
 Use this as a record of the alpha and a set of candidate tasks. Reopen, combine or retire items when the creative direction changes. Record the reason and preserve the history. Keep working links, accessible navigation, listening controls and approved content usable through redesigns.
 

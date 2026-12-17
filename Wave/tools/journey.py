@@ -11,7 +11,7 @@ print(f"Captures in {out}", flush=True)
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROME_EXE") or shutil.which("chromium"))
-    for width, height in ((320, 568), (390, 844), (768, 1024), (844, 390), (1440, 900), (1920, 1080), (2560, 1080)):
+    for width, height in ((320, 568), (390, 844), (430, 932), (768, 1024), (1024, 768), (844, 390), (1440, 900), (1920, 1080), (2560, 1080), (3440, 1440)):
         for route in ("/", "/Wave/"):
             page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
             errors = []
@@ -20,7 +20,7 @@ with sync_playwright() as pw:
                 if response.status >= 400 and response.url.startswith(base) else None)
             assert page.goto(base + route).status == 200
             page.evaluate("document.fonts.ready")
-            capture = width in (390, 1440) and route == "/"
+            capture = route == "/"
             if route == "/":
                 cover = page.locator(".book-cover").bounding_box()
                 cta = page.locator(".book-links a")
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
                     album.screenshot(path=out / f"{width}-{number + 2:02d}-movement.png")
             trigger = page.locator("#album-7 .open-listening")
             trigger.click()
-            dialog = page.locator("dialog")
+            dialog = page.locator("dialog.listening")
             expect(dialog).to_be_visible()
             assert dialog.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
             page.keyboard.press("Escape")
