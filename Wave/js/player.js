@@ -61,8 +61,8 @@
     if(active) display(player,track,playing,currentTime,duration);
     if (player.title.textContent !== track.title) player.title.textContent = track.title;
     player.play.textContent = playing ? "Pause" : "Play";
-    player.previous.disabled = player.index === 0;
-    player.next.disabled = player.index === player.queue.length - 1;
+    player.previous.disabled = player.index === 0 && (!active || players[0]===player);
+    player.next.disabled = player.index === player.queue.length - 1 && (!active || players.at(-1)===player);
     player.seek.disabled = duration <= 0;
     player.seek.max = duration;
     player.seek.value = currentTime;
@@ -82,17 +82,33 @@
     });
   }
 
-  function play(player, index, start) {
+  let studyURL;
+  async function play(player, index, start) {
     const request = ++playRequest;
     const oldPlayer = activePlayer;
     const track = player.queue[index];
-    const sourceChanged = oldPlayer !== player || player.index !== index || audio.error;
+    const sourceChanged = oldPlayer !== player || player.index !== index || audio.error || !audio.src;
+    if(sourceChanged && track.study){
+      // Small preview clips need seeking even on static hosts without HTTP ranges.
+      audio.pause();
+      try {
+        const response=await fetch(track.url);
+        if(!response.ok) throw new Error();
+        const clip=await response.blob();
+        if(request!==playRequest) return;
+        if(studyURL) URL.revokeObjectURL(studyURL);
+        studyURL=URL.createObjectURL(clip);
+      }catch{
+        if(request===playRequest) player.status.textContent='This study could not load. Choose another track or retry.';
+        return;
+      }
+    }
     activePlayer = player;
     player.index = index;
     player.status.textContent = "";
 
     if (sourceChanged) {
-      audio.src = track.url;
+      audio.src = track.study ? studyURL : track.url;
       audio.load();
     } else if (audio.ended) {
       audio.currentTime = 0;
@@ -132,6 +148,12 @@
         <input type="range" min="0" max="100" value="100">
       </label>
       <p class="song-player-status" role="status"></p>`;
+    if(waveCatalog.albums[Number(album.id.slice(6))-1].study){
+      const note=document.createElement('small');
+      note.className='study-label';
+      note.textContent='Instrumental study · demo audio';
+      panel.prepend(note);
+    }
     const title = panel.querySelector("h3");
     title.id = album.id + "-player-title";
     const player = {
@@ -156,8 +178,8 @@
         play(player, player.index);
       }
     });
-    player.previous.addEventListener("click", () => play(player, player.index - 1));
-    player.next.addEventListener("click", () => play(player, player.index + 1));
+    player.previous.addEventListener("click", () => player.index===0 ? advance(-1) : play(player, player.index - 1));
+    player.next.addEventListener("click", () => player.index===player.queue.length-1 ? advance(1) : play(player, player.index + 1));
     player.seek.addEventListener("input", () => {
       if (activePlayer === player && Number.isFinite(audio.duration)) {
         audio.currentTime = player.seek.valueAsNumber;
@@ -187,7 +209,7 @@
     const sources = recordings[album.id];
     if (!sources) return;
     const release = album.dataset.release;
-    if (release && !(new Date(album.dataset.instant || release + "T00:00:00") <= Date.now())) return;
+    if (!waveCatalog.albums[Number(album.id.slice(6))-1].study && release && !(new Date(album.dataset.instant || release + "T00:00:00") <= Date.now())) return;
 
     const queue = [];
     album.querySelectorAll(".tracks li").forEach((row, index) => {
@@ -195,7 +217,7 @@
       if (!source) return;
       const number = row.querySelector(".n").textContent;
       const title = row.textContent.trim().slice(number.length).trim();
-      queue.push({ row, title,  url: new URL(source, waveBase).href });
+      queue.push({ row, title, study:waveCatalog.albums[Number(album.id.slice(6))-1].study, url: new URL(source, waveBase).href });
     });
     if (queue.length) players.push(createPlayer(album, queue));
   });
@@ -252,7 +274,8 @@
     try { await navigator.clipboard.writeText(link); share.textContent='✓'; setTimeout(()=>share.textContent='↗',1800); }
     catch { prompt('Copy song link',link); }
   };
-  if(session){
+  function musicKeys(){
+    if(!session) return;
     const actions={play:()=>play(activePlayer,activePlayer.index),pause:()=>audio.pause(),
       previoustrack:prev.onclick,nexttrack:next.onclick,seekto:e=>audio.currentTime=e.seekTime,
       seekbackward:e=>audio.currentTime=Math.max(0,audio.currentTime-(e.seekOffset||10)),
@@ -261,6 +284,8 @@
       try { session.setActionHandler(key,e=>{if(current) fn(e);}); } catch {}
     }
   }
+  musicKeys();
+  document.addEventListener('wave-music-keys',musicKeys);
   function display(player,track,playing,time,duration){
     const album=track.row.closest('.album');
     if(current!==track){
@@ -273,7 +298,7 @@
       prev.disabled=track===order[0].track;
       next.disabled=track===order.at(-1).track;
       if(session && window.MediaMetadata) session.metadata=new MediaMetadata({
-        title:track.title,album:meta.title,artist:meta.artist||'',artwork:[{src}]});
+        title:track.title+(meta.study?" · Demo":""),album:meta.title,artist:meta.artist||'',artwork:[{src}]});
       if(document.querySelector('.listening[open]') && !document.querySelector('.listening').contains(player.play)) expand.click();
       if(cross && !matchMedia('(prefers-reduced-motion: reduce)').matches)
         expand.animate([{opacity:.2,transform:'translateY(6px)'},{opacity:1}],1200);

@@ -16,7 +16,11 @@
   function save(key,data){try{localStorage.setItem(key,JSON.stringify(data));}catch{}}
   function read(key){try{return JSON.parse(localStorage.getItem(key));}catch{return null;}}
   const links=new Map();
-  const edition=make('div',document.querySelector('.book-links')||document.querySelector('.hero-content'));
+  const entry=document.querySelector('.book-links')||document.querySelector('.hero-content');
+  const library=make('dialog',document.body);
+  library.className='reading-room library';
+  library.setAttribute('aria-label','Book editions');
+  const edition=make('div',library);
   edition.className='book-edition';
   const modal=make('dialog',document.body);
   modal.className='reading-room';
@@ -43,9 +47,15 @@
       const leaf=pages[n], article=make('article',spread);
       make('h2',article,leaf.chapter);
       make('p',article,leaf.text);
-      for(const link of links.get(leaf.id)||[]){
-        button(article,'← '+link.title,()=>{
+      const matches=links.get(leaf.id)||[];
+      const margin=make('details',article);
+      if(matches.length) make('summary',margin,'Companion music · '+matches.length);
+      else margin.remove();
+      for(const link of matches){
+        button(margin,'← '+link.title,()=>{
           modal.close();
+          if(library.open) library.close();
+          link.mount();
           link.details.open=true;
           link.trigger.focus();
           link.trigger.scrollIntoView({block:'center'});
@@ -89,23 +99,54 @@
     if(['Hardcover','Paperback','Ebook','Audiobook'].includes(label)&&url.startsWith('https://'))
       make('a',edition,label).href=url;
   }
-  if(!edition.children.length&&!chapters.length) edition.remove();
+  if(edition.children.length||chapters.length||waveCatalog.preview){
+    const open=button(entry,'Inside the book',()=>library.showModal());
+    open.className='inside-book';
+    open.setAttribute('aria-haspopup','dialog');
+    const cover=make('img',library);
+    cover.src=new URL('../cover.webp',base);
+    cover.alt='The Machine Beneath';
+    library.prepend(cover);
+    if(waveCatalog.book.sample){
+      const caption=make('p',library,'Demonstration edition · seven original sketches and a synthetic reading. The text and voice are placeholders.');
+      edition.before(caption);
+      make('small',tools,'Sample text');
+    }
+    if(!formats.length && waveCatalog.preview){
+      const choices=make('div',library);
+      choices.className='formats';
+      const status=make('p',library,'Format preview · ordering unavailable');
+      status.setAttribute('role','status');
+      for(const [label,description] of [['Hardcover','Cloth binding · gold impression'],['Paperback','Soft cover · sewn signatures'],['Ebook','Reflowable text · adjustable type'],['Audiobook','Spoken chapters · sleep timer']]){
+        button(choices,label,()=>{
+          for(const item of choices.children) item.setAttribute('aria-pressed',String(item.textContent===label));
+          status.textContent='Concept only · '+description+' · unavailable to order';
+        });
+      }
+    }
+    button(library,'Close ×',()=>library.close());
+  }
 
   for(const album of albums) album.tracks.forEach(track=>{
     if(!track.lines?.length) return;
     const row=document.getElementById(track.id);
     const details=make('details',row);
     details.className='song-words';
-    make('summary',details,'Lyrics');
-    const lang=make('select',details);
+    make('summary',details,track.study?'Word study':'Lyrics');
+    // Until a reader opens this song, keep its typesetting out of style recalculation.
+    const manuscript=document.createDocumentFragment();
+    function mount(){
+      if(manuscript.childNodes.length) details.append(manuscript);
+    }
+    const lang=make('select',manuscript);
     lang.setAttribute('aria-label','Lyrics language');
     for(const [value,label] of [['both','Both'],['qu','Original'],['en','English']]) lang.add(new Option(label,value));
-    const follow=button(details,'Follow lyrics',()=>{follow.hidden=true;center();});
+    const follow=button(manuscript,'Follow lyrics',()=>{follow.hidden=true;center();});
     follow.hidden=true;
-    const lines=make('div',details);
+    const lines=make('div',manuscript);
     lines.className='song-lines';
     lang.onchange=()=>{lines.dataset.language=lang.value;center();};
-    if(track.languageCredit) make('small',details,track.languageCredit);
+    if(track.languageCredit) make('small',manuscript,track.languageCredit);
     let current;
     const timed=track.lines.map(line=>{
       const pair=make('div',lines);
@@ -119,7 +160,7 @@
         const trigger=button(pair,album.glyph,e=>openPage(n,e.currentTarget));
         trigger.setAttribute('aria-label','Read '+pages[n].chapter);
         if(!links.has(line.page)) links.set(line.page,[]);
-        links.get(line.page).push({details,trigger,title:track.title+' · '+(line.q||line.e).split('\n')[0]});
+        links.get(line.page).push({details,trigger,mount,title:track.title+' · '+(line.q||line.e).split('\n')[0]});
       }
       return text;
     });
@@ -129,7 +170,11 @@
         behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     }
     for(const event of ['wheel','touchmove','pointerdown','keydown']) lines.addEventListener(event,()=>{if(current) follow.hidden=false;});
-    details.ontoggle=center;
+    details.ontoggle=()=>{
+      if(details.open) mount();
+      if(details.open) row.closest('.tracks').querySelectorAll('details[open]').forEach(el=>{if(el!==details) el.open=false;});
+      center();
+    };
     document.addEventListener('wave-progress',({detail})=>{
       const next=detail.row===row?timed[track.lines.findLastIndex(l=>l.start<=detail.time)]:null;
       if(next===current) return;
@@ -143,6 +188,7 @@
   const voice=make('dialog',document.body);
   voice.className='reading-room narration';
   voice.setAttribute('aria-label','Audiobook');
+  if(waveCatalog.book.sample) make('small',voice,'Sample text · synthetic voice');
   const img=make('img',voice);
   img.src=new URL('../cover.webp',base);
   img.alt='The Machine Beneath';
@@ -165,16 +211,49 @@
     clearTimeout(timer);
     if(+sleep.value) timer=setTimeout(()=>{audio.pause();sleep.value='0';},60000*sleep.value);
   };
-  function load(time=0){
-    audio.src=new URL(chapters[list.selectedIndex].src,base);
+  let chapterURL,revision=0;
+  async function load(time=0){
+    const current=++revision;
+    audio.pause();
+    const src=new URL(chapters[list.selectedIndex].src,base);
+    if(waveCatalog.book.sample){
+      try {
+        const response=await fetch(src);
+        if(!response.ok) throw new Error();
+        const clip=await response.blob();
+        if(current!==revision) return;
+        if(chapterURL) URL.revokeObjectURL(chapterURL);
+        chapterURL=URL.createObjectURL(clip);
+        audio.src=chapterURL;
+      } catch { if(current===revision) audio.src=src; }
+    }else audio.src=src;
     audio.currentTime=time;
     speed.onchange();
   }
   list.onchange=()=>load();
-  audio.ontimeupdate=()=>save('bookVoice',{id:list.value,time:audio.currentTime});
-  audio.onended=()=>{if(list.selectedIndex+1<chapters.length){list.selectedIndex++;load();audio.play().catch(()=>{});}};
+  audio.ontimeupdate=()=>{
+    if(audio.readyState && audio.currentSrc===audio.src)
+      save('bookVoice',{id:list.value,time:audio.currentTime});
+  };
+  audio.onended=async()=>{
+    if(list.selectedIndex+1<chapters.length){
+      list.selectedIndex++;
+      const expected=revision+1;
+      await load();
+      if(voice.open && expected===revision) audio.play().catch(()=>{});
+    }
+  };
   button(voice,'Close ×',()=>voice.close());
-  voice.onclose=()=>audio.pause();
+  let previousMetadata;
+  voice.onclose=()=>{
+    audio.pause();
+    if(!navigator.mediaSession) return;
+    navigator.mediaSession.metadata=previousMetadata;
+    for(const key of ['play','pause','seekto','seekbackward','seekforward','nexttrack','previoustrack']){
+      try{navigator.mediaSession.setActionHandler(key,null);}catch{}
+    }
+    document.dispatchEvent(new Event('wave-music-keys'));
+  };
   button(edition,'Listen to the book',()=>{
     if(!audio.src){
       const saved=read('bookVoice');
@@ -182,6 +261,27 @@
       load(list.value===saved?.id?saved.time:0);
     }
     voice.showModal();
+    previousMetadata=navigator.mediaSession?.metadata;
   });
-  audio.onplay=()=>document.querySelectorAll('body > audio:not(#drone)').forEach(a=>a.pause());
+  audio.onplay=()=>{
+    document.querySelectorAll('body > audio:not(#drone)').forEach(a=>a.pause());
+    const session=navigator.mediaSession;
+    if(!session || !window.MediaMetadata) return;
+    session.metadata=new MediaMetadata({title:chapters[list.selectedIndex].title,
+      album:waveCatalog.book.sample?'Sample reading · synthetic voice':'The Machine Beneath',artwork:[{src:img.src}]});
+    async function skip(delta){
+      const index=list.selectedIndex+delta;
+      if(!chapters[index]) return;
+      list.selectedIndex=index;
+      const expected=revision+1;
+      await load();
+      if(voice.open && expected===revision) audio.play().catch(()=>{});
+    }
+    const keys={play:()=>audio.play().catch(()=>{}),pause:()=>audio.pause(),
+      seekto:e=>audio.currentTime=e.seekTime,seekbackward:()=>audio.currentTime=Math.max(0,audio.currentTime-15),
+      seekforward:()=>audio.currentTime+=15,nexttrack:()=>skip(1),previoustrack:()=>skip(-1)};
+    for(const [key,fn] of Object.entries(keys)){
+      try{session.setActionHandler(key,fn);}catch{}
+    }
+  };
 })();

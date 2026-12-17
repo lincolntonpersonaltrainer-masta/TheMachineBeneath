@@ -258,5 +258,43 @@
     "pages": [],
     "chapters": [],
     "formats": []
-  }
+  },
+  "preview": true,
+  "studies": [
+    {
+      "chapter": "The bowl of water",
+      "text": "Before the first boat left, a child carried the sea into the kitchen in a chipped blue bowl. All through breakfast the windows trembled in it. When she set it down, the windows grew still.\n\nOutside, the tide was coming in.",
+      "words": "Yaku|Water;Mama|Mother;Mayu|River;Mama qucha|Sea"
+    },
+    {
+      "chapter": "Where the hand ends",
+      "text": "Someone had traced a hand in the wet plaster beside the door. I put my hand inside it every morning on the way to school.\n\nIn September my thumb crossed the line. I kept that small piece of news to myself.",
+      "words": "Maki|Hand;Wasi|House;Punku|Door;Ñan|Path"
+    },
+    {
+      "chapter": "The stair",
+      "text": "Halfway down, the stone gave way under my heel. I remember the small white sound of a button striking the wall.\n\nFor years I could tell you the color of that button. I could never tell you how far I fell.",
+      "words": "Rumi|Stone;Chaki|Foot;Tuta|Night;Uray|Below"
+    },
+    {
+      "chapter": "The second cup",
+      "text": "In the morning there were two cups beside the bed. One held tea. The other held the bent brass key, three coins, and the button somebody had found on the stair.\n\nI knew then how long they had looked for me.",
+      "words": "Tuta|Night;Killa|Moon;Maki|Hand;Sunqu|Heart"
+    },
+    {
+      "chapter": "The river carries it",
+      "text": "At the bend in the river I began to recognize the stones. A black one, split by a thread of quartz. A red one with a hollow just deep enough for rain.\n\nI had come home by following the water in the wrong direction.",
+      "words": "Para|Rain;Rumi|Stone;Mayu|River;Wasi|Home"
+    },
+    {
+      "chapter": "A place in the circle",
+      "text": "The oldest woman turned her chair a little to the left. The man beside her moved his. One by one the chairs made a soft scraping sound around the room.\n\nBy the time the sound reached me there was a place to sit.",
+      "words": "Punku|Door;Wasi|House;Nina|Fire;Kawsay|Life"
+    },
+    {
+      "chapter": "Salt on the rim",
+      "text": "The blue bowl is mine now. On winter mornings I fill it and set it where the first light comes through the kitchen window.\n\nThe sea is a long way from this house. Still, sometimes, a thin white line dries on the rim.",
+      "words": "Inti|Sun;Kachi|Salt;Yaku|Water;Mama qucha|Sea"
+    }
+  ]
 }

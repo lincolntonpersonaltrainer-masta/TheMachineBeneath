@@ -46,7 +46,45 @@
     brush.drawImage(sleeve,0,0,12,12);
     dialog.style.setProperty('--sleeve','url('+field.toDataURL()+')');
   }
-  let lastAlbum, timer;
+  let lastAlbum, timer, crossing;
+  function handoff(previous, next){
+    crossing?.remove();
+    const layer=art.cloneNode(true);
+    crossing=layer;
+    layer.className='departing';
+    layer.setAttribute('aria-hidden','true');
+    art.append(layer);
+    const print=layer.querySelector('img'), seal=layer.querySelector('svg');
+    const path=seal.querySelector('path');
+    path.style.strokeDashoffset=0;
+    const glyph=seal.querySelector('text');
+    glyph.textContent=previous.glyph;
+    const time=2400;
+    print.animate([{opacity:1},{opacity:0,transform:'scale(.74)'}],
+      {duration:820,fill:'forwards'});
+    seal.animate([{opacity:0},{opacity:1,offset:.28},{opacity:1,offset:.64},{opacity:0}],
+      {duration:time,fill:'forwards'});
+    const incoming=art.querySelector('img');
+    incoming.getAnimations().forEach(a=>a.cancel());
+    incoming.animate([{opacity:0,transform:'scale(.88)'},{opacity:0,offset:.57},{}],time);
+    const ring=(n,t)=>Array.from({length:144},(_,k)=>{
+      const angle=k*Math.PI/72;
+      const r=65+21*Math.cos(n*angle)*t;
+      return [Math.sin(angle)*r,Math.cos(angle)*r];
+    });
+    function tick(){
+      if(!layer.isConnected) return;
+      // Use the longer seal animation as a clock once the cover has receded.
+      const phase=Number(seal.getAnimations()[0]?.currentTime??time)/time;
+      if(phase>=1 || !dialog.open || motion.matches){layer.remove();return;}
+      const n=phase<.5?previous.n:next.n;
+      glyph.textContent=phase<.5?previous.glyph:next.glyph;
+      glyph.style.opacity=Math.min(1,Math.abs(phase-.5)*10);
+      path.setAttribute('d','M'+ring(n+5,Math.min(1,Math.abs(phase-.5)*5)).join('L')+'Z');
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
   function wake(){
     dialog.classList.remove('idle');
     clearTimeout(timer);
@@ -69,9 +107,17 @@
     context.clearRect(0, 0, canvas.width, canvas.height);
     if (signal) {
       signal.getByteFrequencyData(bins);
-      const band=(start,end)=>bins.slice(start,end).reduce((a,b)=>a+b,0)/(255*(end-start));
-      peak=band(1,6)*.16;
-      const mid=band(6,70), high=band(70,220);
+      const band=(low,high)=>{
+        const hz=signal.context.sampleRate/signal.fftSize;
+        let total=0,count=0;
+        for(let i=Math.ceil(low/hz);i<Math.min(bins.length,high/hz);i++){
+          total+=bins[i]**2;
+          count++;
+        }
+        return Math.sqrt(total/Math.max(1,count))/255;
+      };
+      peak=band(35,240)*.16;
+      const mid=band(240,2400), high=band(2400,10000);
       context.strokeStyle = "#e8c486";
       context.lineWidth=1;
       for(let i=-6;i<=6;i++){
@@ -118,6 +164,7 @@
   }
   dialog.querySelector("[data-close]").onclick = () => dialog.close();
   dialog.addEventListener("close", () => {
+    crossing?.remove();
     if (controls.firstElementChild) origin.prepend(controls.firstElementChild);
     refresh();
   });
@@ -132,6 +179,8 @@
     button.onclick = () => {
       const switching=dialog.open && lastAlbum!==album;
       if(controls.firstElementChild) origin.prepend(controls.firstElementChild);
+      if(switching && !motion.matches && !dialog.classList.contains('still'))
+        handoff(waveCatalog.albums[Number(lastAlbum.id.slice(6))-1],waveCatalog.albums[Number(album.id.slice(6))-1]);
       lastAlbum=album;
       const meta=waveCatalog.albums[Number(album.id.slice(6))-1];
       art.querySelector('text').textContent=meta.glyph;
@@ -142,10 +191,6 @@
       const sleeve=album.querySelector('.cover');
       if(sleeve.complete) wash(sleeve);
       else sleeve.addEventListener('load',()=>{if(lastAlbum===album) wash(sleeve);},{once:true});
-      if(switching && !motion.matches){
-        art.querySelector('img').animate([{opacity:0,transform:'scale(.85)'},{opacity:0,offset:.36},{}],2100);
-        art.querySelector('svg').animate([{opacity:1,transform:'rotate(-30deg)'},{opacity:1,offset:.4},{}],2100);
-      }
       origin = button.parentElement;
       const player = origin.querySelector(".song-player");
       if (player) controls.append(player);

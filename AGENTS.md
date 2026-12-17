@@ -91,6 +91,8 @@ Use these questions to judge the result.
 
 - [x] **D58–D60 · Codex · 2026-12-17 UTC** — Added Wave/share, sitemap.xml, Wave/tools/cards.py and proofs.py. Local Chromium verified seven share destinations, ten layouts on both routes, motion and fixture playback. See the audit for external and performance checks still open.
 
+- [x] **D21,D22,D26,D30,D32,D34–D38,D40,D54,D55,D58,D60 · Codex · 2026-12-17 UTC · demonstration pass** — Both entrances now offer a labeled sample edition via Wave/catalog.json, Wave/js/studies.js, player.js, listening.js, reader.js, atlas.js, edition.css and Wave/assets/studies. tools/studies.py renders the 51 demonstration clips. The design audit below records the separate publication and device gates.
+
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
 ## Live preview
@@ -508,9 +510,31 @@ Keep cuts that strengthen the work while preserving access and essential informa
 
 The earlier 10/19/31 estimate counted groups without listing the individual IDs. This audit assigns those IDs explicitly. Checkboxes in the completion log above record past revisions. Use this list for current design status.
 
-**All 60 have now had an implementation pass.** D21 and D22 still require approved material. The audit below separates completed design work from provisional media features and outstanding checks. The ten previously delivered targets are D01, D03, D04, D06, D11, D12, D42, D44, D45 and D57. D42 uses the existing Wave identity and statement. Confirm a personal attribution with the artist before publishing one.
+**All 60 have an implementation in the demonstration edition.** The owner authorized placeholders for missing material on 2026-12-17. The remaining production checks are tracked separately below. D21 and D22 still require approved material. The audit below separates completed design work from provisional media features and outstanding checks. The ten previously delivered targets are D01, D03, D04, D06, D11, D12, D42, D44, D45 and D57. D42 uses the existing Wave identity and statement. Confirm a personal attribution with the artist before publishing one.
 
 [Pre-revision ZIP at 36dc5b9](https://github.com/lincolntonpersonaltrainer-masta/TheMachineBeneath/blob/ea08a8a67c50a5e7a1daf8c7da9d73fe90428be4/TheMachineBeneath-36dc5b9.zip) · [SHA-256](https://github.com/lincolntonpersonaltrainer-masta/TheMachineBeneath/blob/ea08a8a67c50a5e7a1daf8c7da9d73fe90428be4/TheMachineBeneath-36dc5b9.zip.sha256). The archive contains the tracked source and assets. Keep the ZIP off the live branch.
+
+#### Demonstration edition · final 15 · 2026-12-17
+
+The original checklist below describes the production criteria. Keep its open boxes until real media and external tests are available. These checks cover the preview scope.
+
+- [x] **D21** Sleeve inspection shows the numbered plate with artist credit pending.
+- [x] **D22** All 44 tracks have a playable timed study, a named instrumental cue beneath the title and a waveform while playing. The English cues are original subtitles, not verified translations.
+- [x] **D26** Live FFT bands drive the wash, threads and points. Chromium detected a nonzero bass response from the rendered music.
+- [x] **D30** The departing sleeve shrinks into its symbol. The gold contour contracts to a ring, changes its number of lobes and opens onto the incoming sleeve. Tested the last Being track into Sapalla and the song stop rule.
+- [x] **D32** Music and narration have separate Media Session handlers. Verified the incoming title on the simulated device.
+- [x] **D34** Original, English and paired reading modes show provisional Quechua vocabulary and glosses with an explicit review notice. No archived draft lyrics were used.
+- [x] **D35** Four timed entries per study follow the pulse. Seeking, pause and resume use the same player.
+- [x] **D36** Each study has a glyph that leads into a corresponding leaf. Companion music returns to the linked word.
+- [x] **D37** Seven original fictional sample leaves follow a blue bowl, a lost button and the journey home. The reader identifies sample text.
+- [x] **D38** Seven synthetic readings include chapter selection, jumps, playback speed, sleep and independent memory.
+- [x] **D40** Four local format concepts show their treatment without accepting an order.
+- [x] **D54** Chromium keyboard, dialog focus, horizontal bounds and axe-core 4.14.1 checks passed opening, Being and listening on both entrances at 390×844, 1440×900, 720×450 and 320×400. The last two used 2× pixel density.
+- [x] **D55** Removed the screen-wide grain blend, isolated movements, detached closed manuscripts and kept all study audio on demand. In the final local reduced-motion sample, opening LCP was 620–788 ms and CLS stayed below 0.041. Maximum event durations of 208–384 ms still exceeded the 200 ms goal. These are lab observations, not field INP.
+- [x] **D58** The preview preserves the release gate for actual recordings. Provisional dates are labeled. Seven copied movement URLs, landing pages, social images, sitemap and structured lists passed locally.
+- [x] **D60** Retained the dark cut over The Fall. Reviewed sample page, narration, word cues, active gold and sleeve crossing at phone and desktop widths. Return and the last ceremony use the opening D again as their tonal center.
+
+To withdraw placeholders set `preview` to false in Wave/catalog.json, run the catalog builder and remove demo assets from deployment. See Wave/tools/README.md. The samples are original demonstration material and carry no author, recording artist or translator attribution. Real publication still requires approved content, release zone and destinations, physical playback, live crawler checks and final human review.
 
 #### Nineteen follow-ups
 

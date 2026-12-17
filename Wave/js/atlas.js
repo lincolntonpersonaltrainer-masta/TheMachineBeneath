@@ -24,6 +24,15 @@
     link.style.setProperty('--art','url("'+sections[i].querySelector('.cover').src+'")');
     const other=link.cloneNode(true);
     const section=sections[i];
+    if(a.study){
+      const schedule=document.createElement('small');
+      schedule.className='study-calendar';
+      const date=document.createElement('time');
+      date.dateTime=a.release;
+      date.textContent=new Date(a.release+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+      schedule.append('Provisional date · ',date);
+      section.querySelector('.play-col').append(schedule);
+    }
     if(new Date(a.releaseAt || a.release+'T00:00:00')<=Date.now()){
       const label=section.querySelector('.sc-when');
       if(label && !a.streams?.length){

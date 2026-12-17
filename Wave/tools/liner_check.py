@@ -20,6 +20,7 @@ def silence():
 def fixture(route):
     response = route.fetch()
     body = response.text() + """
+    waveCatalog.preview=false;
     const sample = waveCatalog.albums[0];
     sample.artworkCredit="Fixture";
     Object.assign(sample.tracks[0],{english:"Test line",audio:"fixture.wav",
@@ -67,11 +68,14 @@ def check(browser, width, route):
     page.locator(".expand-song").click()
     page.locator(".listening [data-ceremony]").click()
     page.keyboard.press("Escape")
+    page.locator(".inside-book").click()
     page.locator(".book-edition").get_by_text("Listen to the book").click()
     expect(page.locator(".narration")).to_be_visible()
     page.keyboard.press("Escape")
     page.reload()
+    if route=="/Wave/": page.locator(".inside-book").click()
     expect(page.locator(".bookmark")).to_be_visible()
+    page.keyboard.press("Escape")
     expect(page.locator(".turntable")).to_be_hidden()
     page.goto(page.url.split("#")[0]+"#being-1?t=9")
     page.locator(".tracks .continue-song").click()

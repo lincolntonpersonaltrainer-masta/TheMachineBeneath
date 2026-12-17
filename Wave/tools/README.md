@@ -57,3 +57,22 @@ states, indexing and navigation checks and creates sheet-WIDTH.jpg files.
 The four comparison images at 390 and 1440 use temporary browser styles.
 Run the seam scan separately. The screenshots show intermediate review
 states, and regenerated images can vary with fonts and animation timing.
+
+## Demonstration edition
+
+The catalog switch `preview` loads 44 individually scored instrumental studies,
+four timed Quechua and English word pairs per track, seven fictional leaves,
+synthetic readings and a local format chooser. These demonstrations are
+independent of the archived lyrics. The subtitles are study names, not
+translations. No artist or translator is attributed. No orders are taken.
+Set preview to false and rerun rebuild_albums.py to switch off all samples.
+Remove the generated study assets from the deployment when retiring them.
+Real tracks always retain the release gate. Never use it to protect private files.
+
+Run studies.py with NumPy and FFmpeg built with libflite to render the local
+MP3s. Run study_check.py with the preview enabled to test narration, manuscript
+navigation, real signal analysis, cross-movement playback, Media Session and
+the stop rule. liner_check.py tests the production branch with intercepted
+fixtures. access_check.py exercises keyboard and reflow. Set AXE_JS to a local
+axe.min.js for WCAG rule scans. The doubled pixel density checks simulate
+reflow, without browser chrome or physical device testing.
