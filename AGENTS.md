@@ -37,7 +37,7 @@ Use these questions to judge the result.
 
 | ID | Owner · UTC date | Branch and files | State · next action or blocker |
 |---|---|---|---|
-| — | — | — | No active claims |
+| D58–D60 | Codex · 2026-12-17 | work · both entrances | Finish visual revisions |
 
 ### Completion log
 
@@ -86,6 +86,8 @@ Use these questions to judge the result.
 - [x] **D13–D23 · Codex · 2026-12-17 UTC** — Recomposed Return around a central reflected sleeve. Added seven scroll-responsive scenes, animated connecting marks, focused zoom and shared liner notes on both routes. Verified 14 movement captures with motion, reduced-motion layout and six transitions at 390 and 1440. Tested optional credits, translation, duration, playing and paused states with intercepted test data only. D21 and D22 await approved content.
 
 - [x] **D41,D43 · Codex · 2026-12-17 UTC** — Updated Wave/js/wave.js, arc.css and both index pages. Verified the resolved face, six transition frames and reduced motion at 390 and 1440. Both routes passed journey.py at seven sizes. Wave/tools/liner_check.py passed on both routes with browser-only fixtures. Design status lists D21 and D22 content still needed.
+
+- [x] **D24–D40,D46–D56 · Codex · 2026-12-17 UTC** — Implemented catalog-driven controls and layout in Wave/js, edition.css and both HTML pages. Repeat build matched byte for byte. Chromium silent range fixture passed at 390 and 1440 including line seek, linked page, bookmark, narration dialog, movement change and timestamp. Publication and hardware checks remain open.
 
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 

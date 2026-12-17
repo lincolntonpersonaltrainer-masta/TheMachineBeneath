@@ -103,6 +103,28 @@
       ctx.createMediaElementSource(drone).connect(recording);
       recording.connect(master);
     }
+    // Independent channels of smoothed noise, with slow swells and short paper grains.
+    const bed = ctx.createBufferSource(), wash = ctx.createGain(), width = ctx.createChannelSplitter(2);
+    const sea = ctx.createBiquadFilter(), side = ctx.createGain(), stereo = ctx.createChannelMerger(2);
+    const loop = ctx.createBuffer(2, ctx.sampleRate*12, ctx.sampleRate);
+    for(let c=0;c<2;c++){
+      const data=loop.getChannelData(c);
+      let grain=0;
+      for(let i=0;i<data.length;i++){
+        if(Math.random()<.0008) grain=Math.random();
+        grain*=.996;
+        data[i]=(Math.random()*2-1)*(.23+grain)*(.68-.32*Math.cos(i/data.length*Math.PI*6));
+      }
+    }
+    bed.buffer=loop;
+    bed.loop=true;
+    bed.connect(width);
+    width.connect(stereo,0,0);
+    width.connect(side,1);
+    side.connect(stereo,0,1);
+    stereo.connect(sea).connect(wash).connect(master);
+    wash.gain.value=0;
+    bed.start();
     master.connect(ctx.destination);
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 1024;
@@ -128,7 +150,7 @@
     lfo.connect(lfoGain); lfoGain.connect(oscs[3].og.gain);
     lfo.start();
 
-    return { ctx, analyser, master, filter, tone, recording, heartTimer: null };
+    return { sea, wash, side, ctx, analyser, master, filter, tone, recording, heartTimer: null };
   }
 
   function heartThump() {
@@ -187,6 +209,10 @@
     }
     if (scene === next) return;
     scene = next;
+    const phase=AUDIO_PHASE.indexOf(scene);
+    fade(audio.sea.frequency,[690,920,3900,1800,180,690][phase] ?? 370,1.5);
+    fade(audio.side.gain,phase<0 ? 1 : .74,1);
+    fade(audio.wash.gain,phase===2 ? .18 : phase<0 ? .12 : .36,1);
     const useFile = hasFile && scene === waveVoice;
     fade(audio.filter.frequency, scene.cutoff, 1.2);
     fade(audio.tone.gain, useFile ? 0 : scene.gain, 0.65);

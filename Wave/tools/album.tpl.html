@@ -1,0 +1,26 @@
+      <!-- {number} {upper} — SEALED UNTIL {release} -->
+      <section class="album album-{number} sealed" id="album-{number}" data-release="{release}" data-instant="{instant}">
+        <div class="album-mark"><span class="glyph {pair}">{glyph}</span></div>
+        <h2 class="album-head"><span class="num">{number}</span> {title}</h2>
+        <div class="art-col">
+          <span class="cover-wrap"><img class="cover" src="{cover}" alt="{title} album art" width="400" height="400" loading="lazy" decoding="async"/><span class="seal-skin" aria-hidden="true"></span></span>
+          <blockquote class="quote">{quote}</blockquote>
+        </div>
+        <div class="tracks-col">
+          <ol class="tracks">
+{tracks}
+          </ol>
+          <p class="sealed-line">The words are still beneath.</p>
+        </div>
+        <div class="play-col">
+          <div class="seal-card" aria-label="{title} surfaces {date}">
+            <p class="sc-title">{title}</p>
+            <p class="sc-when">Surfaces <time datetime="{release}">{date}</time></p>
+            <div class="sc-crack" aria-hidden="true">
+              <svg viewBox="0 0 100 20" preserveAspectRatio="none"><path class="faint" d="M 0 11 L 9 10.2 L 17 12 L 26 9.5 L 33 11.5 L 41 8.6 L 50 11 L 58 9 L 66 12.4 L 74 9.8 L 83 11.2 L 91 9.4 L 100 10.6"/></svg>
+              <span class="sc-lit"><svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M 0 11 L 9 10.2 L 17 12 L 26 9.5 L 33 11.5 L 41 8.6 L 50 11 L 58 9 L 66 12.4 L 74 9.8 L 83 11.2 L 91 9.4 L 100 10.6"/></svg></span>
+            </div>
+            <p class="sc-note">Still beneath the surface.</p>
+          </div>
+        </div>
+      </section>

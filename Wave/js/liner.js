@@ -3,6 +3,9 @@
 // Empty fields are omitted on both routes.
 (() => {
   const notes = {};
+  for(const a of waveCatalog.albums) notes['album-'+a.n] ??= {
+    artworkCredit:a.artworkCredit, tracks:Object.fromEntries(a.tracks.map((t,i)=>[i+1,t]))
+  };
   for (const album of document.querySelectorAll('.album')) {
     const entry = notes[album.id];
     if (!entry) continue;

@@ -119,13 +119,19 @@
   const observer = new ResizeObserver(entries => {
     for(const entry of entries) plate(entry.target, Number(entry.target.dataset.number));
   });
+  const near = new IntersectionObserver(entries=>{
+    for(const e of entries) {
+      if(e.isIntersecting) observer.observe(e.target);
+      else observer.unobserve(e.target);
+    }
+  },{rootMargin:'600px'});
   document.querySelectorAll('.album .cover-wrap').forEach((wrap,i) => {
     const canvas = document.createElement('canvas');
     canvas.className='engraving';
     canvas.dataset.number=i+1;
     canvas.setAttribute('aria-hidden','true');
     wrap.prepend(canvas);
-    observer.observe(canvas);
+    near.observe(canvas);
   });
 })();
 

@@ -19,20 +19,29 @@ def silence():
 
 def fixture(route):
     response = route.fetch()
-    body = response.text().replace(
-        "const recordings = {", 'const recordings = {"album-1":{1:"fixture.wav"},'
-    ).replace(
-        "const notes = {};",
-        'const notes = {"album-1":{artworkCredit:"Fixture",tracks:{1:{english:"Test line"}}}};',
-    )
+    body = response.text() + """
+    const sample = waveCatalog.albums[0];
+    sample.artworkCredit="Fixture";
+    Object.assign(sample.tracks[0],{english:"Test line",audio:"fixture.wav",
+      lines:[{q:"Original",e:"Translation",page:"one",start:5}]});
+    waveCatalog.albums[1].tracks[0].audio="fixture.wav";
+    waveCatalog.book.pages=[{id:"one",chapter:"Chapter",text:"Sample page."}];
+    waveCatalog.book.chapters=[{id:"test",title:"Chapter",src:"fixture.wav"}];
+    """
     route.fulfill(response=response, body=body)
 
 
 def check(browser, width, route):
     page = browser.new_page(viewport={"width": width, "height": 850}, reduced_motion="reduce")
-    page.route("**/player.js*", fixture)
-    page.route("**/liner.js*", fixture)
-    page.route("**/fixture.wav", lambda r: r.fulfill(body=silence(), content_type="audio/wav"))
+    page.route("**/catalog.js*", fixture)
+    page.set_default_timeout(5000)
+    def recording(r):
+        data=silence()
+        start=int(r.request.headers.get("range","bytes=0-").split("=")[1].split("-")[0])
+        r.fulfill(status=206, body=data[start:], content_type="audio/wav",
+                  headers={"Accept-Ranges":"bytes","Content-Range":f"bytes {start}-{len(data)-1}/{len(data)}"})
+    page.route("**/fixture.wav", recording)
+    page.on("pageerror",lambda e:print(e,flush=True))
     page.goto(os.getenv("SITE_URL", "http://localhost:3000").rstrip("/") + route)
     album = page.locator("#album-1")
     album.locator(".song-player-track").first.click()
@@ -46,6 +55,27 @@ def check(browser, width, route):
     expect(page.locator(".print.magnified")).to_be_visible()
     page.keyboard.press("Escape")
     expect(album.locator(".inspect-print")).to_be_focused()
+    album.locator("summary").click()
+    album.locator(".song-lines button").first.click()
+    expect(album.locator(".song-lines [aria-current]")).to_have_count(1)
+    album.locator(".song-lines button").last.click()
+    expect(page.locator(".reading-room article")).to_contain_text("Sample page")
+    page.keyboard.press("Escape")
+    expect(album.locator(".song-lines button").last).to_be_focused()
+    page.locator(".turntable [aria-label='Next song']").click()
+    expect(page.locator("#album-2 .sounding")).to_have_count(1)
+    page.locator(".expand-song").click()
+    page.locator(".listening [data-ceremony]").click()
+    page.keyboard.press("Escape")
+    page.locator(".book-edition").get_by_text("Listen to the book").click()
+    expect(page.locator(".narration")).to_be_visible()
+    page.keyboard.press("Escape")
+    page.reload()
+    expect(page.locator(".bookmark")).to_be_visible()
+    expect(page.locator(".turntable")).to_be_hidden()
+    page.goto(page.url.split("#")[0]+"#being-1?t=9")
+    page.locator(".tracks .continue-song").click()
+    expect(page.locator(".turntable output")).to_contain_text("0:09")
     page.close()
     print(f"PASS {route} {width}px")
 

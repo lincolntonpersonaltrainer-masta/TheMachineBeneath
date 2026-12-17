@@ -10,7 +10,7 @@
   var ctx = canvas.getContext("2d");
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var DPR = Math.min(window.devicePixelRatio || 1, navigator.deviceMemory<=4 || innerWidth<600 ? 1 : 1.5);
   var W = 0, H = 0;
   var veins = [];      // each: {pts:[{x,y}], w, base, phase, speed, depth}
   var pulses = [];     // {vein, t, speed, life}
@@ -204,7 +204,15 @@
   }
 
   var last = 0;
+  let pending=0, nearby=false;
+  function schedule(){
+    if(nearby && !pending && !document.hidden && !document.querySelector('dialog[open]'))
+      pending=requestAnimationFrame(frame);
+  }
   function frame(ts) {
+    pending=0;
+    if(!nearby || document.hidden || document.querySelector('dialog[open]')) return;
+    if(ts-last<40){schedule();return;}
     var t = ts / 1000;
     var dt = Math.min((ts - last) / 1000, 0.05);
     last = ts;
@@ -260,7 +268,7 @@
       ctx.fill();
     }
 
-    requestAnimationFrame(frame);
+    schedule();
   }
 
   window.addEventListener("resize", function () {
@@ -280,5 +288,12 @@
 
   resize();
   scrollY = window.scrollY || 0;
-  if (!reduced) requestAnimationFrame(frame);
+  if(!reduced){
+    new IntersectionObserver(([entry])=>{
+      nearby=entry.isIntersecting;
+      schedule();
+    },{rootMargin:'200px'}).observe(document.querySelector('.world'));
+    document.addEventListener('visibilitychange',schedule);
+    document.addEventListener('close',schedule,true);
+  }
 })();

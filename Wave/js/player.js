@@ -8,7 +8,9 @@
   };
   // Approved lines use the same album and track keys as recordings.
   // Each line has q (Quechua), e (English) and optional start in seconds.
-  const verses = {};
+  for(const a of waveCatalog.albums){
+    recordings['album-'+a.n] ??= Object.fromEntries(a.tracks.map((t,i)=>[i+1,t.audio]));
+  }
   const waveBase = new URL("../", document.currentScript.src);
   const players = [];
   const audio = document.createElement("audio");
@@ -50,37 +52,6 @@
   });
   ["pause", "emptied", "error", "ended"].forEach(type => audio.addEventListener(type, detachMeter));
 
-  function showWords(player, track, time, active) {
-    if (player.wordsTrack !== track) {
-      player.wordsTrack = track;
-      player.words.hidden = !track.lines.length;
-      player.lines.replaceChildren();
-      for (const line of track.lines) {
-        const timed = Number.isFinite(line.start);
-        const row = document.createElement(timed ? "button" : "p");
-        if (timed) {
-          row.type = "button";
-          row.onclick = () => {
-            if (activePlayer === player && Number.isFinite(audio.duration)) audio.currentTime = line.start;
-          };
-        }
-        for (const language of ["q", "e"]) {
-          const text = document.createElement("span");
-          text.lang = language === "q" ? "qu" : "en";
-          text.textContent = line[language];
-          row.append(text);
-        }
-        player.lines.append(row);
-      }
-    }
-    const current = track.lines.findLastIndex(line => line.start <= time);
-    Array.from(player.lines.children).forEach((row, index) => {
-      if (row.tagName === "BUTTON") row.disabled = !active || !Number.isFinite(audio.duration);
-      if (active && current === index) row.setAttribute("aria-current", "true");
-      else row.removeAttribute("aria-current");
-    });
-  }
-
   function formatTime(seconds) {
     if (!Number.isFinite(seconds)) return "0:00";
     const whole = Math.floor(seconds);
@@ -93,7 +64,7 @@
     const playing = active && !audio.paused && !audio.ended && !audio.error;
     const duration = active && Number.isFinite(audio.duration) ? audio.duration : 0;
     const currentTime = active && duration ? audio.currentTime : 0;
-    showWords(player, track, currentTime, active);
+    if(active) display(player,track,playing,currentTime,duration);
     if (player.title.textContent !== track.title) player.title.textContent = track.title;
     player.play.textContent = playing ? "Pause" : "Play";
     player.previous.disabled = player.index === 0;
@@ -117,7 +88,7 @@
     });
   }
 
-  function play(player, index) {
+  function play(player, index, start) {
     const request = ++playRequest;
     const oldPlayer = activePlayer;
     const track = player.queue[index];
@@ -132,6 +103,7 @@
     } else if (audio.ended) {
       audio.currentTime = 0;
     }
+    if(Number.isFinite(start)) audio.currentTime=Math.max(0,start);
     if (oldPlayer && oldPlayer !== player) {
       oldPlayer.status.textContent = "";
       render(oldPlayer);
@@ -165,15 +137,6 @@
       <label class="song-player-volume">Volume
         <input type="range" min="0" max="100" value="100">
       </label>
-      <details class="song-words" hidden>
-        <summary>Lyrics</summary>
-        <select aria-label="Lyrics language">
-          <option value="both">Quechua + English</option>
-          <option value="qu">Quechua</option>
-          <option value="en">English</option>
-        </select>
-        <div class="song-lines"></div>
-      </details>
       <p class="song-player-status" role="status"></p>`;
     const title = panel.querySelector("h3");
     title.id = album.id + "-player-title";
@@ -187,14 +150,9 @@
       seek: panel.querySelector(".song-player-progress input"),
       time: panel.querySelector("[data-time]"),
       volume: panel.querySelector(".song-player-volume input"),
-      words: panel.querySelector("details"),
-      lines: panel.querySelector(".song-lines"),
       status: panel.querySelector("[role=status]")
     };
 
-    player.words.querySelector("select").onchange = event => {
-      player.lines.dataset.language = event.target.value;
-    };
     player.play.addEventListener("click", () => {
       if (activePlayer === player && !audio.paused && !audio.ended) {
         ++playRequest;
@@ -235,7 +193,7 @@
     const sources = recordings[album.id];
     if (!sources) return;
     const release = album.dataset.release;
-    if (release && !(new Date(release + "T00:00:00") <= Date.now())) return;
+    if (release && !(new Date(album.dataset.instant || release + "T00:00:00") <= Date.now())) return;
 
     const queue = [];
     album.querySelectorAll(".tracks li").forEach((row, index) => {
@@ -243,7 +201,7 @@
       if (!source) return;
       const number = row.querySelector(".n").textContent;
       const title = row.textContent.trim().slice(number.length).trim();
-      queue.push({ row, title, lines: verses[album.id]?.[index + 1] || [], url: new URL(source, waveBase).href });
+      queue.push({ row, title,  url: new URL(source, waveBase).href });
     });
     if (queue.length) players.push(createPlayer(album, queue));
   });
@@ -266,10 +224,108 @@
   });
   audio.addEventListener("ended", () => {
     if (!activePlayer || !audio.ended) return;
-    if (activePlayer.index < activePlayer.queue.length - 1) {
-      play(activePlayer, activePlayer.index + 1);
-    } else {
-      render(activePlayer);
+    if(stop.value==="track" || (stop.value==="album" && activePlayer.index===activePlayer.queue.length-1)) return;
+    advance(1);
+  });
+  const order=players.flatMap(player=>player.queue.map((track,index)=>({player,index,track})));
+  const strip=document.createElement('aside');
+  strip.className='turntable';
+  strip.hidden=true;
+  strip.setAttribute('aria-label','Now playing');
+  strip.innerHTML=`<button class="expand-song"><img alt=""><span></span></button>
+    <input type="range" min="0" step=".1" aria-label="Song position">
+    <div><button aria-label="Previous song">Ⅰ‹</button><button>Play</button><button aria-label="Next song">›Ⅰ</button>
+    <output></output><select aria-label="After playback"><option value="all">Continue</option>
+    <option value="album">Stop after album</option><option value="track">Stop after song</option></select>
+    <button aria-label="Copy timestamp">↗</button><button aria-label="Dismiss player">×</button></div>`;
+  document.body.append(strip);
+  const [expand,prev,toggle,next,share,close]=strip.querySelectorAll('button');
+  const stop=strip.querySelector('select'), seek=strip.querySelector('input');
+  let current, dismissed=false;
+  const session=navigator.mediaSession;
+  function advance(delta){
+    const to=order[order.findIndex(e=>e.track===current)+delta];
+    if(to) play(to.player,to.index);
+  }
+  prev.onclick=()=>advance(-1);
+  next.onclick=()=>advance(1);
+  toggle.onclick=()=>activePlayer.play.click();
+  close.onclick=()=>{dismissed=strip.hidden=true; current.button.focus();};
+  seek.oninput=()=>audio.currentTime=seek.valueAsNumber;
+  expand.onclick=()=>current.row.closest('.album').querySelector('.open-listening').click();
+  share.onclick=async()=>{
+    const link=waveBase.href+'#'+current.row.id+'?t='+Math.floor(audio.currentTime);
+    try { await navigator.clipboard.writeText(link); share.textContent='✓'; setTimeout(()=>share.textContent='↗',1800); }
+    catch { prompt('Copy song link',link); }
+  };
+  if(session){
+    const actions={play:()=>play(activePlayer,activePlayer.index),pause:()=>audio.pause(),
+      previoustrack:prev.onclick,nexttrack:next.onclick,seekto:e=>audio.currentTime=e.seekTime,
+      seekbackward:e=>audio.currentTime=Math.max(0,audio.currentTime-(e.seekOffset||10)),
+      seekforward:e=>audio.currentTime+=e.seekOffset||10};
+    for(const [key,fn] of Object.entries(actions)){
+      try { session.setActionHandler(key,e=>{if(current) fn(e);}); } catch {}
     }
+  }
+  function display(player,track,playing,time,duration){
+    const album=track.row.closest('.album');
+    if(current!==track){
+      const cross=current && !album.contains(current.row);
+      current=track;
+      const meta=waveCatalog.albums[Number(album.id.slice(6))-1];
+      const src=album.querySelector('.cover').src;
+      expand.querySelector('img').src=src;
+      expand.querySelector('span').textContent=track.title+' · '+meta.title;
+      prev.disabled=track===order[0].track;
+      next.disabled=track===order.at(-1).track;
+      if(session && window.MediaMetadata) session.metadata=new MediaMetadata({
+        title:track.title,album:meta.title,artist:meta.artist||'',artwork:[{src}]});
+      if(document.querySelector('.listening[open]') && !document.querySelector('.listening').contains(player.play)) expand.click();
+      if(cross && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        expand.animate([{opacity:.2,transform:'translateY(6px)'},{opacity:1}],1200);
+    }
+    if(playing) dismissed=false;
+    strip.hidden=dismissed;
+    close.disabled=playing;
+    toggle.textContent=playing?'Pause':'Play';
+    seek.max=duration;
+    seek.disabled=!duration;
+    seek.value=time;
+    strip.querySelector('output').textContent=formatTime(time)+' / '+formatTime(duration);
+    document.dispatchEvent(new CustomEvent('wave-progress',{detail:{album,row:track.row,time,fraction:duration?time/duration:0}}));
+    if(!duration) return;
+    try {
+      const mode=document.querySelector('.listening[open] [aria-pressed=true][data-mode],.listening[open] [aria-pressed=true][data-ceremony]');
+      localStorage.waveSong=JSON.stringify({id:track.row.id,time,mode:mode?.hasAttribute('data-mode')?'mode':mode?'ceremony':'',full:!!document.querySelector('.listening[open]')});
+      session?.setPositionState?.({duration,position:Math.min(duration,time),playbackRate:1});
+    } catch {}
+  }
+  document.addEventListener("wave-line",({detail})=>{
+    const e=order.find(item=>item.track.row===detail.row);
+    if(e) play(e.player,e.index,detail.time);
+  });
+  function invite(id,time,mode,full){
+    const entry=order.find(e=>e.track.row.id===id);
+    if(!entry || !(time>0)) return;
+    const link=document.createElement('button');
+    link.className='continue-song';
+    link.textContent='Continue listening · '+entry.track.title+' · '+formatTime(time);
+    link.onclick=()=>{
+      play(entry.player,entry.index,time);
+      if(full) expand.click();
+      if(mode==='mode'||mode==='ceremony') document.querySelector('[data-'+mode+'][aria-pressed=false]')?.click();
+      link.remove();
+    };
+    return link;
+  }
+  try {
+    const saved=JSON.parse(localStorage.waveSong);
+    const link=invite(saved.id,saved.time,saved.mode,saved.full);
+    if(link) document.querySelector('.hero-content').append(link);
+  } catch {}
+  document.addEventListener('wave-seek',({detail:{row,seconds}})=>{
+    document.querySelector('.tracks .continue-song')?.remove();
+    const link=invite(row.id,seconds);
+    if(link) row.append(link);
   });
 })();

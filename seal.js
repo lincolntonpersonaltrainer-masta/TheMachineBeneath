@@ -7,7 +7,7 @@
   var now = new Date();
   var sealed = document.querySelectorAll(".album.sealed[data-release]");
   sealed.forEach(function (a) {
-    var rel = new Date(a.getAttribute("data-release") + "T00:00:00");
+    var rel = new Date(a.dataset.instant || a.getAttribute("data-release") + "T00:00:00");
     var span = Math.max(1, rel - LAUNCH);
     var p = (now - LAUNCH) / span;
     if (p < 0) p = 0;

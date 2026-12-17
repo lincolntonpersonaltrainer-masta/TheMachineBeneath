@@ -1,0 +1,218 @@
+{
+  "albums": [
+    {
+      "n": 1,
+      "glyph": "○●",
+      "title": "Being / Fullness",
+      "cover": "01-being.webp",
+      "quote": "I am\nbefore the question.\nThe fact\nwithout the thinking.",
+      "tracks": [
+        {
+          "title": "Kay"
+        },
+        {
+          "title": "Pukllay"
+        },
+        {
+          "title": "Ari"
+        },
+        {
+          "title": "P'akiy"
+        }
+      ],
+      "slug": "being",
+      "release": "2026-09-30"
+    },
+    {
+      "n": 2,
+      "glyph": "▲",
+      "title": "Becoming",
+      "cover": "02-becoming.webp",
+      "quote": "My spine is looking for the wall\nthat was her breathing,\nthe place I pressed my back\nand knew where I ended.",
+      "tracks": [
+        {
+          "title": "Sapalla"
+        },
+        {
+          "title": "Rak'iy"
+        },
+        {
+          "title": "Maki"
+        },
+        {
+          "title": "Qasa"
+        }
+      ],
+      "slug": "becoming",
+      "release": "2026-10-30"
+    },
+    {
+      "n": 3,
+      "glyph": "▼",
+      "title": "The Fall",
+      "cover": "03-fall.webp",
+      "quote": "This is it.\nThe complete\nannihilation\nof\nme.",
+      "tracks": [
+        {
+          "title": "Kuchuy"
+        },
+        {
+          "title": "Sutiy"
+        },
+        {
+          "title": "Wasi Chusaq"
+        },
+        {
+          "title": "Ancestral Gift"
+        },
+        {
+          "title": "Kani Kani"
+        }
+      ],
+      "slug": "the-fall",
+      "release": "2026-11-30"
+    },
+    {
+      "n": 4,
+      "glyph": "■",
+      "title": "Holding",
+      "cover": "07-holding.webp",
+      "quote": "Joy is not the opposite of suffering\nbut the ground\nsuffering rests on.",
+      "tracks": [
+        {
+          "title": "Tinkuy"
+        },
+        {
+          "title": "Ukhu Ukhu"
+        },
+        {
+          "title": "Wañuy Mana Wañuy"
+        },
+        {
+          "title": "Uchpamanta"
+        }
+      ],
+      "slug": "holding",
+      "release": "2026-12-30"
+    },
+    {
+      "n": 5,
+      "glyph": "○",
+      "title": "Return",
+      "cover": "04-return.webp",
+      "quote": "My death is not an ending,\nit's my gift,\nit's my becoming.",
+      "tracks": [
+        {
+          "title": "Aham"
+        },
+        {
+          "title": "Mallki"
+        },
+        {
+          "title": "K'anchay Qhipan"
+        },
+        {
+          "title": "Muyuy"
+        },
+        {
+          "title": "Sumaj Kawsay"
+        }
+      ],
+      "slug": "return",
+      "release": "2027-01-30"
+    },
+    {
+      "n": 6,
+      "glyph": "✦",
+      "title": "Ceremony Songs Vol. 1",
+      "cover": "05-ceremony-1.webp",
+      "quote": "Here, there is nothing\nto fix.\nOnly to feel.",
+      "tracks": [
+        {
+          "title": "Ch'in"
+        },
+        {
+          "title": "Ura Ura"
+        },
+        {
+          "title": "Kawsay Kawsay"
+        },
+        {
+          "title": "Qheparqani"
+        },
+        {
+          "title": "Ukhu"
+        },
+        {
+          "title": "Purga"
+        },
+        {
+          "title": "Manan Kani"
+        },
+        {
+          "title": "Waway"
+        },
+        {
+          "title": "Madre Medicina"
+        },
+        {
+          "title": "Huklla"
+        },
+        {
+          "title": "Qero"
+        }
+      ],
+      "slug": "ceremony-i",
+      "release": "2027-02-27"
+    },
+    {
+      "n": 7,
+      "glyph": "✦",
+      "title": "Ceremony Songs Vol. 2",
+      "cover": "06-ceremony-2.webp",
+      "quote": "I didn't return\nto who I was.\nI returned to\nwhat was always here.",
+      "tracks": [
+        {
+          "title": "Sacred Space"
+        },
+        {
+          "title": "Vine Awakening"
+        },
+        {
+          "title": "Hyperspace"
+        },
+        {
+          "title": "Chawpi"
+        },
+        {
+          "title": "Rage Medicine"
+        },
+        {
+          "title": "Marq'asqa"
+        },
+        {
+          "title": "Maskay"
+        },
+        {
+          "title": "Pin Sayk'usqa"
+        },
+        {
+          "title": "Iskay Kawsay"
+        },
+        {
+          "title": "Kutiy"
+        },
+        {
+          "title": "Kutiy Wasi"
+        }
+      ],
+      "slug": "ceremony-ii",
+      "release": "2027-03-30"
+    }
+  ],
+  "book": {
+    "pages": [],
+    "chapters": [],
+    "formats": []
+  }
+}

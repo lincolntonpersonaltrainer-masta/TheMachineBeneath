@@ -29,7 +29,28 @@
   let origin;
   let frame;
   const signals = new Map();
-  const samples = new Float32Array(1024);
+  const bins = new Uint8Array(512);
+  const art=dialog.querySelector('.listening-art');
+  art.insertAdjacentHTML('beforeend',`<svg viewBox="-100 -100 200 200" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width=".38">
+    <circle r="90"/><circle r="88"/><path pathLength="1" stroke-dasharray="1"/></g>
+    <text text-anchor="middle" y="14" fill="currentColor" font-size="46"></text></svg>`);
+  const trace=art.querySelector('path');
+  let lastAlbum, timer;
+  function wake(){
+    dialog.classList.remove('idle');
+    clearTimeout(timer);
+    if(dialog.open) timer=setTimeout(()=>dialog.classList.add('idle'),4200);
+  }
+  for(const event of ['pointermove','pointerdown','keydown','focusin','wheel']) dialog.addEventListener(event,wake);
+  function reveal(f){
+    trace.style.strokeDashoffset=1-Math.min(1,f*1.45);
+    art.style.setProperty('--reveal',Math.min(1,.24+f*6,(1-f)*6));
+  }
+  document.addEventListener('wave-progress',({detail})=>{
+    detail.album.dataset.fraction=detail.fraction;
+    if(lastAlbum===detail.album) reveal(detail.fraction);
+  });
 
   // Read the actual output without routing playback through the visualizer.
   function draw() {
@@ -37,15 +58,22 @@
     const signal = signals.get("song") || signals.get("ambient");
     context.clearRect(0, 0, canvas.width, canvas.height);
     if (signal) {
-      signal.getFloatTimeDomainData(samples);
+      signal.getByteFrequencyData(bins);
+      const band=(start,end)=>bins.slice(start,end).reduce((a,b)=>a+b,0)/(255*(end-start));
+      peak=band(1,6)*.16;
+      const mid=band(6,70), high=band(70,220);
       context.strokeStyle = "#e8c486";
-      context.lineWidth = 2;
-      context.beginPath();
-      samples.forEach((value, index) => {
-        peak = Math.max(peak, Math.abs(value));
-        context.lineTo(index * canvas.width / samples.length, 36 - 34 * Math.tanh(value * 7));
-      });
-      if (peak > 0.0001) context.stroke();
+      context.lineWidth=1;
+      for(let i=-6;i<=6;i++){
+        context.globalAlpha=Math.max(0,Math.min(.58,.31+mid*2-Math.abs(i)*.12));
+        context.beginPath();
+        context.moveTo(0,36);
+        context.bezierCurveTo(220,36+i*14,500,36-i*14,720,36);
+        context.stroke();
+      }
+      context.globalAlpha=Math.min(.85,high*3);
+      context.fillStyle='#ffdf95';
+      for(const x of [152,360,568]) context.fillRect(x,34,4,4);
     }
     dialog.style.setProperty("--light", Math.min(0.42, peak * 2));
     frame = requestAnimationFrame(draw);
@@ -92,13 +120,28 @@
     button.setAttribute("aria-haspopup", "dialog");
     album.querySelector(".play-col").append(button);
     button.onclick = () => {
+      const switching=dialog.open && lastAlbum!==album;
+      if(controls.firstElementChild) origin.prepend(controls.firstElementChild);
+      lastAlbum=album;
+      const meta=waveCatalog.albums[Number(album.id.slice(6))-1];
+      art.querySelector('text').textContent=meta.glyph;
+      const count=meta.n+5;
+      const point=(angle,r)=>[Math.sin(angle)*r,Math.cos(angle)*r].join(',');
+      trace.setAttribute('d','M'+Array.from({length:count*2},(_,i)=>point(Math.PI*i/count,i%2?41:88)).join(' L')+' Z');
+      reveal(Number(album.dataset.fraction??.72));
+      dialog.style.setProperty('--sleeve','url("'+album.querySelector('.cover').src+'")');
+      if(switching && !motion.matches){
+        art.querySelector('img').animate([{opacity:0,transform:'scale(.85)'},{opacity:0,offset:.36},{}],2100);
+        art.querySelector('svg').animate([{opacity:1,transform:'rotate(-30deg)'},{opacity:1,offset:.4},{}],2100);
+      }
       origin = button.parentElement;
       const player = origin.querySelector(".song-player");
       if (player) controls.append(player);
       dialog.querySelector("img").src = album.querySelector(".cover").src;
       dialog.querySelector("h2").textContent = album.querySelector(".album-head").lastChild.textContent.trim();
       dialog.querySelector("blockquote").textContent = album.querySelector(".quote").textContent;
-      dialog.showModal();
+      if(!dialog.open) dialog.showModal();
+      wake();
       dialog.scrollTop = 0;
       refresh();
     };
