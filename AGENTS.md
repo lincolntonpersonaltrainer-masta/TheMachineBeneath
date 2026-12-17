@@ -41,6 +41,8 @@ Use these questions to judge the result.
 
 ### Completion log
 
+- [x] **VIS03 · Codex · 2026-12-17 UTC** — Reviewed Chromium captures of the book, seven movements, portrait, return and listening at 390×844 and 1440×900 on c7bfa2a. Reproduced the phone index overlap on both routes. Added the [visual review](#visual-review-of-the-demonstration-edition) to AGENTS.md. V01–V04 remain open.
+
 - [x] **BASE01 · Codex · 2026-12-16 UTC** — Reviewed alpha at `725832c`. Chromium verified the opening on `/` at 1440×900, album navigation and ambient switches on desktop and on `/Wave/` at 390×844. Reviewed the main journey at both widths. Song playback awaits recordings.
 - [x] **LIVE01 · Codex · 2026-12-16 UTC** — Ran BrowserSync on port 3000 and opened the book in shared Chromium. Verified both page titles and automatic reload after editing a temporary HTML page. Removed the test page. Restart instructions below. Session service only.
 - [x] **DOC01 · Codex · 2026-12-16 UTC** — Created `AGENTS.md` with the creative brief, task IDs, ownership, verification and push workflow. Cross-checked the seven releases and 44 song slots against the alpha. Find this change with `git log --oneline --grep=DOC01`.
@@ -505,6 +507,15 @@ Experience the entire journey uninterrupted. Compare three temporary edits with 
 Keep cuts that strengthen the work while preserving access and essential information. Review again in silence and with sound on a phone and a large desktop. Can a visitor feel the connection between book, separation, music and recognition without reading an explanation? Record which details made that possible.
 
 ## Roadmap
+
+### Visual review of the demonstration edition
+
+The strongest image is the change in the shore. At the opening it breaks through the paper beneath the book. At the end the same water lies almost flat beneath “The ground was never gone.” Keep those two frames together when judging revisions. The middle has the most room to grow. The sleeves tell seven different stories, yet each movement ends on the same bank of buttons and sliders. By the third movement I was anticipating the controls before I had finished reading the verse.
+
+- [ ] **V01 · Clear the phone margins (D49–D50).** At 390×844 on both entrances, scroll until the second track in Being, “Pukllay”, sits near the bottom of the screen. The circular movement index covers part of its duration. Reserve space for the index outside the time column or dock it beside the sound control in a shared strip with space below the last row. Check every digit as rows pass both controls at 320, 390 and 430 px, including expanded words and active playback.
+- [ ] **V02 · Give the music one place to play (D24–D25).** Try one compact player that appears when a track starts. Leave a clear play action, the demo label and a listening entrance in each idle movement. Carry the playing title, pause and seek controls across movement boundaries. Keep volume and queue controls within one action. Compare the current and proposed versions while reading silently from Being through The Fall, then while playing Being into Becoming. Can a reader tell which song is playing and which movement they are browsing at a glance?
+- [ ] **V03 · Let the artwork shape the page (D13–D20).** Start with Holding and Return. On the phone both stack a square sleeve, centered verse and list. Extend Holding’s sunset horizon into the margins and let the verse sit in the still space above it. In Return, align the river’s reflection with the center of the verse and let the first track break that symmetry. Keep the original sleeves intact. Compare the two screens with headings covered and motion paused. Their silhouettes should tell you where you are.
+- [ ] **V04 · Resolve the final circle (D43–D45).** Compare the current closing page with a version where the thread ends in the hollow circle from Being, reflected once in the pale water. Try a second version with only the words and shore. Keep the version that draws the eye to the sentence first and makes “Begin again” easy to find. Review the portrait, closing and reopened book in sequence at 390×844 and 1440×900 with motion enabled and reduced.
 
 ### Design status · 2026-12-17
 
