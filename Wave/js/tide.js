@@ -48,7 +48,7 @@
     }
   }
   new ResizeObserver(draw).observe(canvas);
-  if (document.getElementById('bookWorld')) {
+  {
     // Pick up the incoming gold line in the darkness. Long filaments
     // converge at the lip of the crest in the hero's own coordinates.
     const crest = hero.querySelector('.gold-tide');
@@ -68,7 +68,10 @@
       }
       const path = document.createElementNS(thread.namespaceURI,'path');
       path.setAttribute('d', paths.join(' '));
-      thread.replaceChildren(path);
+      const guide = path.cloneNode();
+      guide.classList.add('guide');
+      guide.setAttribute('d',[paths[3],paths[49],paths[104]].join(' '));
+      thread.replaceChildren(path,guide);
     }
     new ResizeObserver(weave).observe(hero);
   }

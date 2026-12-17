@@ -37,6 +37,7 @@
 <link rel="stylesheet" href="Wave/css/plates.css?v=2"/>
 <link rel="stylesheet" href="Wave/css/edition.css"/>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="Wave/fonts/cormorant-garamond-normal.woff2"/>
+<link rel="stylesheet" href="Wave/css/engraving.css">
 <!-- Catalog metadata -->
 <link rel="canonical" href="https://themachinebeneath.com/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "The Wave", "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "MusicAlbum", "name": "Being / Fullness", "url": "https://themachinebeneath.com/Wave/share/being/", "image": "https://themachinebeneath.com/Wave/share/being/card.jpg", "numTracks": 4}}, {"@type": "ListItem", "position": 2, "item": {"@type": "MusicAlbum", "name": "Becoming", "url": "https://themachinebeneath.com/Wave/share/becoming/", "image": "https://themachinebeneath.com/Wave/share/becoming/card.jpg", "numTracks": 4}}, {"@type": "ListItem", "position": 3, "item": {"@type": "MusicAlbum", "name": "The Fall", "url": "https://themachinebeneath.com/Wave/share/the-fall/", "image": "https://themachinebeneath.com/Wave/share/the-fall/card.jpg", "numTracks": 5}}, {"@type": "ListItem", "position": 4, "item": {"@type": "MusicAlbum", "name": "Holding", "url": "https://themachinebeneath.com/Wave/share/holding/", "image": "https://themachinebeneath.com/Wave/share/holding/card.jpg", "numTracks": 4}}, {"@type": "ListItem", "position": 5, "item": {"@type": "MusicAlbum", "name": "Return", "url": "https://themachinebeneath.com/Wave/share/return/", "image": "https://themachinebeneath.com/Wave/share/return/card.jpg", "numTracks": 5}}, {"@type": "ListItem", "position": 6, "item": {"@type": "MusicAlbum", "name": "Ceremony Songs Vol. 1", "url": "https://themachinebeneath.com/Wave/share/ceremony-i/", "image": "https://themachinebeneath.com/Wave/share/ceremony-i/card.jpg", "numTracks": 11}}, {"@type": "ListItem", "position": 7, "item": {"@type": "MusicAlbum", "name": "Ceremony Songs Vol. 2", "url": "https://themachinebeneath.com/Wave/share/ceremony-ii/", "image": "https://themachinebeneath.com/Wave/share/ceremony-ii/card.jpg", "numTracks": 11}}]}</script>
@@ -86,7 +87,7 @@
       </blockquote>
       <blockquote class="book-voice wave">
         <span>Wave</span>
-        <p id="waveLine">I am real, I am real, I am real, I am here.</p>
+        <p id="waveLine">I am real, I am real, I am real,<br>I am here.</p>
       </blockquote>
     </div>
     <div class="book-links">
@@ -418,10 +419,10 @@ what was always here.</blockquote>
 <script>
 
 const PHASES = [
-  { sym: '○', word: 'Being', ocean: 'There is a machine beneath your life.', wave: 'I am real, I am real, I am real, I am here.' },
+  { sym: '○', word: 'Being', ocean: 'There is a machine beneath your life.', wave: 'I am real, I am real, I am real,\nI am here.' },
   { sym: '●', word: 'Fullness', ocean: 'You are inside it right now.', wave: 'I have a body — see?' },
   { sym: '▲', word: 'Becoming', ocean: 'The having buries the being.', wave: 'I have always been the one behind my eyes.' },
-  { sym: '▼', word: 'The Fall', ocean: 'The machine is not cruel. It is not kind.', wave: 'I have fallen through every floor I built to stand on.' },
+  { sym: '▼', word: 'The Fall', ocean: 'The machine is not cruel. It is not kind.', wave: 'I have fallen through every floor\nI built to stand on.' },
   { sym: '■', word: 'Holding', ocean: 'Joy is not the opposite of suffering but the ground suffering rests on.', wave: 'And something holds.' },
   { sym: '○', word: 'Return', ocean: 'The ground was never gone.', wave: "I have a mother's voice inside my chest." },
 ];
@@ -587,5 +588,6 @@ document.querySelector('.book-links a').addEventListener('click', () => {
 <script src="Wave/js/passage.js"></script>
 <script src="Wave/js/atlas.js"></script>
 <script src="Wave/js/reader.js"></script>
+<script src="Wave/js/engraving.js"></script>
 </body>
 </html>

@@ -35,6 +35,9 @@
   var paper = document.getElementById("bookWorld");
   var paperLayer = makeLayer(paper);
   var waveLayer = makeLayer(wave);
+  const played = waveLayer.querySelector(".crack-main").cloneNode();
+  played.setAttribute("class","crack-played");
+  waveLayer.append(played);
   var retLayer = ret ? makeLayer(ret) : null;
 
   function docRect(el) {
@@ -243,6 +246,7 @@
       var seg = clipTo(t.main, hr.top, hr.bottom);
       if (host === paper) cut(seg, hr);
       var main = d(seg, hr.left, hr.top);
+      if (host === wave) played.setAttribute("d", main);
       layer.querySelector(".crack-main").setAttribute("d", main);
       layer.querySelector(".crack-glow").setAttribute("d", main);
       var br = t.branches.filter(function (b) { return b[0][1] >= hr.top && b[0][1] <= hr.bottom; })

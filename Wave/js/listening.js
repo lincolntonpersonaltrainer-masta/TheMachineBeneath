@@ -173,7 +173,7 @@
     const button = document.createElement("button");
     button.type = "button";
     button.className = "open-listening";
-    button.textContent = "Full-screen listening ↗";
+    button.textContent = "Full-screen listening";
     button.setAttribute("aria-haspopup", "dialog");
     album.querySelector(".play-col").append(button);
     button.onclick = () => {

@@ -60,6 +60,7 @@
     const currentTime = active && duration ? audio.currentTime : 0;
     if(active) display(player,track,playing,currentTime,duration);
     if (player.title.textContent !== track.title) player.title.textContent = track.title;
+    player.play.setAttribute("aria-label", (playing ? "Pause " : "Play ") + track.title);
     player.play.textContent = playing ? "Pause" : "Play";
     player.previous.disabled = player.index === 0 && (!active || players[0]===player);
     player.next.disabled = player.index === player.queue.length - 1 && (!active || players.at(-1)===player);
@@ -257,6 +258,16 @@
   document.body.append(strip);
   const [expand,prev,toggle,next,share,close]=strip.querySelectorAll('button');
   const stop=strip.querySelector('select'), seek=strip.querySelector('input');
+  const volume=document.createElement('input');
+  volume.type='range';
+  volume.min=0;
+  volume.max=100;
+  volume.value=100;
+  volume.className='master-volume';
+  volume.setAttribute('aria-label','Song volume');
+  volume.oninput=()=>audio.volume=volume.valueAsNumber/100;
+  audio.addEventListener('volumechange',()=>volume.value=audio.volume*100);
+  strip.append(volume);
   let current, dismissed=false;
   const session=navigator.mediaSession;
   function advance(delta){
@@ -268,7 +279,11 @@
   toggle.onclick=()=>activePlayer.play.click();
   close.onclick=()=>{dismissed=strip.hidden=true; current.button.focus();};
   seek.oninput=()=>audio.currentTime=seek.valueAsNumber;
-  expand.onclick=()=>current.row.closest('.album').querySelector('.open-listening').click();
+  expand.onclick=()=>{
+    const dialog=document.querySelector('.listening');
+    if(!dialog.open) dialog.addEventListener('close',()=>expand.focus({preventScroll:true}),{once:true});
+    current.row.closest('.album').querySelector('.open-listening').click();
+  };
   share.onclick=async()=>{
     const link=waveBase.href+'#'+current.row.id+'?t='+Math.floor(audio.currentTime);
     try { await navigator.clipboard.writeText(link); share.textContent='✓'; setTimeout(()=>share.textContent='↗',1800); }
