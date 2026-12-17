@@ -123,3 +123,12 @@
   .hero .bridge { font-size: 1.26rem; }
   .hero .gold-tide { opacity: .7; }
 }
+.scraps, .strands {
+  position:absolute;
+  inset:0;
+  width:100%; height:100%;
+  pointer-events:none;
+}
+.scraps { z-index:5; filter:drop-shadow(3px 6px 3px #170e06a6); }
+.strands { stroke:#ffda89; stroke-width:.62; stroke-opacity:.087; fill:none; }
+@media (prefers-reduced-motion:reduce) { .scraps,.strands { display:none; } }

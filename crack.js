@@ -56,9 +56,11 @@
     var controls = docRect(paper.querySelector(".orbit"));
     var stacked = cover.bottom < docRect(paper.querySelector(".book-voices")).top;
     // Follow the outer margin around stacked type, or pass right of the phase controls.
-    var start = stacked ? cover.left + 8 : cover.left + cover.w * .19;
+    var origin = docRect(paper.querySelector(".seam-start"));
+    var start = origin.left;
     var edge = stacked ? W * 0.045 : Math.max(controls.right + 28, start - W * 0.025);
-    pts.push([start, cover.bottom - 26]);
+    pts.push([start, origin.top - 3]);
+    pts.push([start, origin.top]);
     pts.push([edge, cover.bottom + 6]);
     pts.push([edge, Math.max(cover.bottom + 12, controls.bottom + 10)]);
     pts.push([stacked ? W * 0.11 : W * 0.44, surface.bottom]);
@@ -154,6 +156,31 @@
   paperLayer.insertBefore(core, paperLayer.querySelector(".crack-main"));
   paperLayer.append(fibers);
   const still = matchMedia("(prefers-reduced-motion: reduce)");
+  // Lift irregular slivers off the two lips. The outer SVG is a sibling of
+  // the masked paper, so the tips can hang over the cut and cast a shadow.
+  const scraps = document.createElementNS(NS, "svg");
+  scraps.setAttribute("class", "scraps");
+  scraps.setAttribute("aria-hidden","true");
+  paper.closest(".book-root").append(scraps);
+  const flecks = Array.from({length:22}, (_,i) => {
+    const el = document.createElementNS(NS,"path");
+    el.setAttribute("fill",["#edd5ad","#fff0ce","#ceaa75","#f3dfba"][i%4]);
+    el.setAttribute("stroke","#965e22");
+    el.setAttribute("stroke-width",".55");
+    scraps.append(el);
+    return el;
+  });
+  function lift(gap) {
+    scraps.style.opacity = still.matches || paper.hasAttribute("data-repaired") ? 0 : Math.sin(gap*Math.PI);
+    flecks.forEach((el,i) => {
+      const point=lips[Math.floor((.32 + .58*i/flecks.length)*lips.length)];
+      const side=i%2 ? -1 : 1;
+      const scale=Math.min(1,innerWidth/900);
+      const dx=side*(point.width+scale*(13+i%4*14))*gap;
+      const dy=-(18+i%7*19)*gap*scale;
+      el.setAttribute("transform","translate("+(point.x+dx)+" "+(point.y+dy)+") rotate("+(side*gap*(45+i*9))+") scale("+scale+")");
+    });
+  }
   let lips = [], lastGap = -1;
   function cut(points, rect) {
     const rand = rng(138);
@@ -162,6 +189,11 @@
       const width = Math.min(rect.w / 45, 35) * depth * (.48 + rand() * .52);
       return { x: x - rect.left, y: y - rect.top, width, fiber: rand() * 5 };
     });
+    scraps.setAttribute("viewBox","0 0 "+rect.w+" "+rect.h);
+    flecks.forEach(el => {
+      const size=3+rand()*9;
+      el.setAttribute("d","M0 0l"+size+" -3 -2 4 3 2 -5 "+size+" -3 -5Z");
+    });
     lastGap = -1;
   }
   function part() {
@@ -169,6 +201,7 @@
     const gap = Math.round(t * t * (3 - 2 * t) * 100) / 100;
     if (gap === lastGap || !lips.length) return;
     lastGap = gap;
+    lift(gap);
     paperLayer.style.setProperty("--opening", Math.min(1, gap * 5));
     const right = [], left = [], hairs = [];
     for (const { x, y, width, fiber } of lips) {
@@ -244,6 +277,11 @@
     });
   }
 
+  const binding = paper.querySelector(".binding");
+  binding.parentElement.addEventListener("pointermove", e => {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) scheduleBuild();
+  });
+  binding.addEventListener("transitionend",scheduleBuild);
   window.addEventListener("resize", scheduleBuild);
   window.addEventListener("load", scheduleBuild);
   if (document.fonts) document.fonts.ready.then(scheduleBuild);

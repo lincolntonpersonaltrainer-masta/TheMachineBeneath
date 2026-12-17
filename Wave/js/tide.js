@@ -48,6 +48,30 @@
     }
   }
   new ResizeObserver(draw).observe(canvas);
+  if (document.getElementById('bookWorld')) {
+    // Pick up the incoming gold line in the darkness. Long filaments
+    // converge at the lip of the crest in the hero's own coordinates.
+    const crest = hero.querySelector('.gold-tide');
+    const thread = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    thread.setAttribute('aria-hidden','true');
+    thread.classList.add('strands');
+    hero.prepend(thread);
+    function weave() {
+      const w = hero.clientWidth, h = hero.clientHeight;
+      const y = crest.offsetTop + crest.offsetHeight*.26;
+      const start = Math.min(w*.08, hero.querySelector('.symbols').getBoundingClientRect().left/2);
+      thread.setAttribute('viewBox','0 0 '+w+' '+h);
+      const paths = [];
+      for(let i=0;i<112;i++) {
+        const t=i/112, bend=.02*Math.sin(i*.43);
+        paths.push('M'+start+' '+h*.2+' C'+w*(.13+t*.25)+' '+y*(.45+t*.52)+' '+w*(.47+bend)+' '+y*(1.14-t*.48)+' '+w*(.734+t*.059)+' '+y);
+      }
+      const path = document.createElementNS(thread.namespaceURI,'path');
+      path.setAttribute('d', paths.join(' '));
+      thread.replaceChildren(path);
+    }
+    new ResizeObserver(weave).observe(hero);
+  }
   const marks = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
   hero.querySelectorAll('.symbols a').forEach((link, i) => {
     const art = document.querySelector(link.hash + ' .cover');
