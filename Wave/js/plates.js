@@ -158,12 +158,19 @@
     print.append(image);
     view.querySelector('h2').textContent = cover.closest('.album').querySelector('.album-head').innerText;
     view.querySelector('header button').onclick = () => view.close();
-    function toggle() {
+    const credit = cover.closest('.album').dataset.artworkCredit;
+    if (credit) view.querySelector('footer span').textContent = 'Artwork · ' + credit;
+    function toggle(event) {
+      const rect = image.getBoundingClientRect();
+      const side = Math.min(rect.width,rect.height);
+      const focus = event.target===image;
+      const x = focus ? .5 + (event.clientX-rect.left-rect.width/2)/side : .5;
+      const y = focus ? .5 + (event.clientY-rect.top-rect.height/2)/side : .5;
       const large = print.classList.toggle('magnified');
       zoom.setAttribute('aria-pressed', String(large));
       zoom.textContent = large ? 'Fit artwork' : 'Zoom';
-      print.scrollLeft = (print.scrollWidth - print.clientWidth) / 2;
-      print.scrollTop = (print.scrollHeight - print.clientHeight) / 2;
+      print.scrollLeft = print.scrollWidth*x - print.clientWidth/2;
+      print.scrollTop = print.scrollHeight*y - print.clientHeight/2;
     }
     zoom.onclick = image.onclick = toggle;
     view.onclose = () => {

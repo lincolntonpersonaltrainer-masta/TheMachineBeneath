@@ -104,7 +104,15 @@
     player.seek.setAttribute("aria-valuetext", formatTime(currentTime) + " of " + formatTime(duration));
     player.time.textContent = formatTime(currentTime) + " / " + formatTime(duration);
     player.queue.forEach((item, index) => {
-      if (active && index === player.index) item.button.setAttribute("aria-current", "true");
+      const current = active && index === player.index;
+      item.row.classList.toggle("sounding", current && playing);
+      if (current && duration && !item.row.querySelector("time")) {
+        const time = document.createElement("time");
+        time.dateTime = "PT" + Math.floor(duration) + "S";
+        time.textContent = formatTime(duration);
+        item.row.append(time);
+      }
+      if (current) item.button.setAttribute("aria-current", "true");
       else item.button.removeAttribute("aria-current");
     });
   }

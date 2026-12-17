@@ -124,3 +124,98 @@ dialog.sleeve-view {
   fill: none;
 }
 .interlude circle { fill: #ffe3a4; filter: drop-shadow(0 0 5px #ffd586); }
+
+.filaments {
+  position: absolute;
+  inset: -50%;
+  width: 200%; height: 200%;
+  pointer-events: none;
+  z-index: -1;
+  mask-image: radial-gradient(closest-side,black 70%,transparent 99%);
+}
+.interlude path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--reveal, 1));
+}
+.interlude circle { opacity: var(--reveal, 1); }
+.album-1 .cover-wrap { --art-halo: #edbc583b; }
+.album-2 .cover-wrap { --art-halo: #f58d4159; }
+.album-3 .tracks-col { position:relative; }
+.album-3 .tracks-col::after {
+  position: absolute; top:100%; left:0; content:"";
+  width:1px; height:9rem;
+  background: linear-gradient(#9e5b3f80, transparent);
+}
+.album-4 .cover-wrap { --art-halo: #ed934457; }
+.album-4 .quote {
+  border: none;
+  color:#ffdfac;
+  background: radial-gradient(ellipse at bottom, #d0721d23,transparent 64%);
+  box-shadow: 0 1px #ca8f50a8, 0 7px #100c0766, 0 8px #ca8f5038;
+}
+.album-6 .tracks li { padding-block:.64rem; }
+.album-7 .cover-wrap::before {
+  opacity: calc(.3 + var(--arrival,.7));
+  transform: scale(calc(.75 + var(--arrival,.7) * .65));
+}
+@media(min-width:761px) {
+  .album-3 { min-height: 106svh; padding-bottom: 23svh; }
+  .album-3 .cover-wrap { align-self: start; margin-top: 3rem; }
+  .album-3 .quote { margin-left: 12%; }
+  .album-4 .cover-wrap { width: min(77%, 21rem); }
+  .album-5 {
+    grid-template-areas:
+      "mark title"
+      "mark verse"
+      "mark art"
+      "mark songs"
+      "mark release";
+    grid-template-columns: 2.1rem minmax(0,1fr);
+    column-gap: 0;
+    justify-items: center;
+    padding-block: 8rem;
+    text-align: center;
+  }
+  .album-5 .album-head { font-size: clamp(4rem,7vw,7.2rem); }
+  .album-5 .cover-wrap { width: min(38vw,22rem); margin: 1rem 0 6rem; }
+  .album-5 .tracks-col, .album-5 .play-col { width:min(32rem,94%); text-align:left; }
+  .album-5 .tracks-col { margin-top:1rem; }
+  .album-5 .tracks li { padding-block:.52rem; }
+  .album-6 .cover-wrap { width: 74%; }
+}
+/* The number keeps its place in the reading order during playback. */
+.album .tracks li {
+  grid-template-columns: 2rem minmax(0,1fr) auto;
+  border-bottom-color: transparent;
+  padding-block: .47rem;
+}
+.album-6 .tracks li { padding-block:.65rem; }
+.album .tracks time {
+  grid-column:3; grid-row:1;
+  font: 500 .96rem var(--serif);
+  font-variant-numeric:tabular-nums;
+  color:#dfc99f;
+  padding-left:.7rem;
+}
+.album .song-player-track { text-decoration:none; min-height: 44px; }
+.album .song-player-track:hover { text-decoration:underline; }
+.album .song-translation {
+  grid-column:2; grid-row:2;
+  color:#d8c6af; font:italic 1.06rem/1.35 var(--serif);
+}
+.album .tracks .sounding { border-bottom-color:#c6a263; }
+.album .tracks .sounding .n {
+  position:relative; color:transparent;
+}
+.sounding .n::before, .sounding .n::after {
+  content:""; position:absolute; left:.24rem; top:25%;
+  height:50%; width:2px; background:#f6d08d;
+  box-shadow:8px 0 currentColor;
+  color:#f6d08d;
+  animation:pulse-note .66s infinite alternate ease-in-out;
+}
+.sounding .n::after { left:.49rem; transform:scaleY(1.7); animation-delay:-.32s; animation-duration:.48s; }
+@keyframes pulse-note { from { transform:scaleY(.4); } to { transform:scaleY(1.75); } }
+@media(prefers-reduced-motion:reduce) {
+  .sounding .n::before,.sounding .n::after {animation:none;}
+}

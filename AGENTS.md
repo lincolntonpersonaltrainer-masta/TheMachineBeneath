@@ -37,7 +37,7 @@ Use these questions to judge the result.
 
 | ID | Owner · UTC date | Branch and files | State · next action or blocker |
 |---|---|---|---|
-| D13–D23 | Codex · 2026-12-17 | work · both entrances | Finish visual revisions |
+| D41,D43 | Codex · 2026-12-17 | work · both entrances | Finish visual revisions |
 
 ### Completion log
 
@@ -82,6 +82,8 @@ Use these questions to judge the result.
 - [x] **D41–D45a · Codex · 2026-12-16 UTC** — Both index pages and Wave/js/wave.js now resolve the lit brow of the supplied silhouette and hold the face until scroll. arc.css brings back the calmer shore, a two-line closing and a seam traced over the printed cover. Seven-size Chromium journey passed. Final motion captures /tmp/end390.png and /tmp/again1440.png confirmed the return. Portrait settled at full opacity at both sizes. Further work listed in Roadmap.
 
 - [x] **D02,D05,D07–D10 · Codex · 2026-12-17 UTC** — Before work, archived 36dc5b9 on backup/36dc5b9 with checksum. Added ink and foil masks, scalloped foam, a projected seam anchor, lifting scraps, torn fibers and 112 threads into the musical crest. Tested emulated touch, 11 widths from 320 to 1920, reversal and desktop and phone captures. Device testing remains open.
+
+- [x] **D13–D23 · Codex · 2026-12-17 UTC** — Recomposed Return around a central reflected sleeve. Added seven scroll-responsive scenes, animated connecting marks, focused zoom and shared liner notes on both routes. Verified 14 movement captures with motion, reduced-motion layout and six transitions at 390 and 1440. Tested optional credits, translation, duration, playing and paused states with intercepted test data only. D21 and D22 await approved content.
 
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
