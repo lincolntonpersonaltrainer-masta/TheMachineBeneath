@@ -274,6 +274,75 @@
   var parts = [], W = 0, H = 0, ready = false, visible = false, t0 = 0, raf = 0;
   var settled = false;
 
+  // Reuse the portrait samples in a second coordinate system spanning the
+  // footer and torn sheet. Keep the paragraph and the closing type clear.
+  const sheet = document.querySelector(".return-paper");
+  const bridge = document.createElement("canvas");
+  bridge.className = "paper-dust";
+  bridge.setAttribute("aria-hidden", "true");
+  const dust = bridge.getContext("2d");
+  let flightFrame = 0;
+  function flight() {
+    flightFrame = 0;
+    if (!sheet || !ready || reducedMotion.matches || document.hidden) {
+      bridge.hidden = true;
+      return;
+    }
+    const page = sheet.getBoundingClientRect();
+    const portrait = host.getBoundingClientRect();
+    const start = .22*innerHeight;
+    const progress = (start-portrait.top) / (page.top - portrait.top);
+    if (progress<=0 || progress>=1.28) {
+      bridge.hidden = true;
+      return;
+    }
+    const height = Math.ceil(page.top-portrait.top+125);
+    const width = sheet.clientWidth;
+    const ratio = Math.min(1.5,devicePixelRatio,2400/width);
+    if (bridge.width !== Math.round(width*ratio) || bridge.height !== Math.round(height*ratio)) {
+      bridge.width = Math.round(width*ratio);
+      bridge.height = Math.round(height*ratio);
+      bridge.style.top = (125-height)+"px";
+      bridge.style.height = height+"px";
+      dust.setTransform(ratio,0,0,ratio,0,0);
+    }
+    bridge.hidden = false;
+    dust.clearRect(0,0,width,height);
+    const panel = document.querySelector('.who-panel').getBoundingClientRect();
+    const origin = portrait.left-page.left;
+    for(let i=0;i<parts.length;i++) {
+      const p = parts[i];
+      const t = Math.min(1,Math.max(0,(progress-.2*p.x/W)*1.32));
+      if (!t) continue;
+      const along = ease(t);
+      const fan = Math.sin(t*Math.PI);
+      // The first lift moves against gravity, then the grain catches the edge.
+      const x0 = origin+p.x;
+      const target = width*(.5+.425*p.dx);
+      const x = x0+(target-x0)*along+fan*(p.dx*width*.21+14*Math.sin(t*7+p.ph));
+      const y = p.y+(height-92+p.dy*40-p.y)*along+fan*p.dy*110;
+      const screenY = portrait.top+y;
+      if(x>panel.left-8 && x<panel.right+8 && screenY>panel.top-16 && screenY<panel.bottom+15) continue;
+      dust.globalAlpha = p.a*Math.min(1,t*6)*Math.max(0,1-(progress-.83)*2.25);
+      dust.strokeStyle = along>.91 ? "#976531" : i%5 ? "#e5b961" : "#ffedc2";
+      dust.lineWidth = p.r*.82;
+      dust.beginPath();
+      dust.moveTo(x,y);
+      dust.lineTo(x+along*4*p.dx,y-2*fan);
+      dust.stroke();
+    }
+  }
+  function scheduleFlight() {
+    if (sheet && !flightFrame) flightFrame = requestAnimationFrame(flight);
+  }
+  if (sheet) {
+    sheet.prepend(bridge);
+    addEventListener("scroll", scheduleFlight, {passive:true});
+    addEventListener("resize", scheduleFlight);
+    reducedMotion.addEventListener("change",scheduleFlight);
+    document.addEventListener("visibilitychange",scheduleFlight);
+    scheduleFlight();
+  }
   function sample() {
     var w = face.clientWidth || 132, h = face.clientHeight || 132;
     if (!w || !h) return;
@@ -282,7 +351,7 @@
     cv.height = Math.round(h * (window.devicePixelRatio || 1));
     ctx.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
     var off = document.createElement("canvas");
-    var S = 96;
+    var S = 160;
     off.width = S; off.height = S;
     var oc = off.getContext("2d");
     try {
@@ -290,22 +359,25 @@
       var d = oc.getImageData(0, 0, S, S).data;
     } catch (err) { return; }
     parts = [];
+    let seed = 192;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     for (var y = 0; y < S; y++) for (var x = 0; x < S; x++) {
       var i = (y * S + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
       var lum = 0.3 * r + 0.59 * g + 0.11 * b;
-      if (lum < 46) continue;
-      if (Math.random() > (lum > 120 ? 0.9 : 0.35)) continue;
+      if (lum < 26) continue;
+      if (random() > (lum > 120 ? 0.95 : 0.62)) continue;
       var warm = r - b;
       parts.push({
         x: (x + 0.5) / S * w, y: (y + 0.5) / S * h,
         r: lum > 140 ? 1.4 : 1.0,
         col: warm > 40 ? "rgba(236,196,104," : "rgba(214,196,170,",
         a: Math.min(1, lum / 160),
-        dx: (Math.random() - 0.5) * 2, dy: -(0.4 + Math.random()),
-        ph: Math.random() * Math.PI * 2, sp: 0.6 + Math.random() * 0.8
+        dx: (random() - 0.5) * 2, dy: -(0.4 + random()),
+        ph: random() * Math.PI * 2, sp: 0.6 + random() * 0.8
       });
     }
     ready = parts.length > 0;
+    scheduleFlight();
   }
 
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
@@ -332,8 +404,11 @@
       var alpha = p.a * (0.25 + 0.75 * dis) * (1 - 0.55 * dis * dis);
       ctx.fillStyle = p.col + alpha.toFixed(3) + ")";
       ctx.beginPath();
-      ctx.arc(px, py, p.r * (0.7 + 0.5 * dis), 0, 6.2832);
-      ctx.fill();
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = p.r*.76;
+      ctx.moveTo(px,py);
+      ctx.lineTo(px+1.5+p.dx,py-p.sp*1.45);
+      ctx.stroke();
     }
   }
 

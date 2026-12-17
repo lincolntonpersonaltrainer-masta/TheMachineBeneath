@@ -289,3 +289,14 @@ html {
 }
 #bookWorld[data-repaired][data-phase="5"] .mended { opacity: .92; }
 #bookWorld[data-repaired][data-phase="5"] .shore { filter: sepia(.12) brightness(.95); }
+
+.paper-dust {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-dust { display:none; }
+}

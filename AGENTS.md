@@ -37,7 +37,7 @@ Use these questions to judge the result.
 
 | ID | Owner · UTC date | Branch and files | State · next action or blocker |
 |---|---|---|---|
-| D41,D43 | Codex · 2026-12-17 | work · both entrances | Finish visual revisions |
+| — | — | — | No active claims |
 
 ### Completion log
 
@@ -84,6 +84,8 @@ Use these questions to judge the result.
 - [x] **D02,D05,D07–D10 · Codex · 2026-12-17 UTC** — Before work, archived 36dc5b9 on backup/36dc5b9 with checksum. Added ink and foil masks, scalloped foam, a projected seam anchor, lifting scraps, torn fibers and 112 threads into the musical crest. Tested emulated touch, 11 widths from 320 to 1920, reversal and desktop and phone captures. Device testing remains open.
 
 - [x] **D13–D23 · Codex · 2026-12-17 UTC** — Recomposed Return around a central reflected sleeve. Added seven scroll-responsive scenes, animated connecting marks, focused zoom and shared liner notes on both routes. Verified 14 movement captures with motion, reduced-motion layout and six transitions at 390 and 1440. Tested optional credits, translation, duration, playing and paused states with intercepted test data only. D21 and D22 await approved content.
+
+- [x] **D41,D43 · Codex · 2026-12-17 UTC** — Updated Wave/js/wave.js, arc.css and both index pages. Verified the resolved face, six transition frames and reduced motion at 390 and 1440. Both routes passed journey.py at seven sizes. Wave/tools/liner_check.py passed on both routes with browser-only fixtures. Design status lists D21 and D22 content still needed.
 
 Append new entries as `- [x] **ID · contributor · YYYY-MM-DD UTC** — outcome · files · checks and results · follow-up or branch if pending`.
 
@@ -498,12 +500,40 @@ Keep cuts that strengthen the work while preserving access and essential informa
 
 ## Roadmap
 
-### Remaining design work after the first four passes
+### Design status · 2026-12-17
 
-- [ ] **D02/D05** Refine the embossed cover lighting and isolate metal highlights. Check touch rotation on devices and refine the calm and foam states.
-- [ ] **D07–D12** Test the fracture registration at intermediate widths. Separate moving fragments from the paper and carry the fine threads into the music crest.
-- [ ] **D13–D23** Review the movement contact sheet for stronger spatial changes. Animate the connections and add verified cover credits, translations and active playback state.
-- [ ] **D41–D43** Carry the portrait particles across the torn edge into the paper. Verify the artist attribution before adding a personal name.
+The earlier 10/19/31 estimate counted groups without listing the individual IDs. This audit assigns those IDs explicitly. Checkboxes in the completion log above record past revisions. Use this list for current design status.
+
+**27 complete, 2 awaiting content, 31 outside this pass.** The ten previously delivered targets are D01, D03, D04, D06, D11, D12, D42, D44, D45 and D57. D42 uses the existing Wave identity and statement. Confirm a personal attribution with the artist before publishing one.
+
+[Pre-revision ZIP at 36dc5b9](https://github.com/lincolntonpersonaltrainer-masta/TheMachineBeneath/blob/ea08a8a67c50a5e7a1daf8c7da9d73fe90428be4/TheMachineBeneath-36dc5b9.zip) · [SHA-256](https://github.com/lincolntonpersonaltrainer-masta/TheMachineBeneath/blob/ea08a8a67c50a5e7a1daf8c7da9d73fe90428be4/TheMachineBeneath-36dc5b9.zip.sha256). The archive contains the tracked source and assets. Keep the ZIP off the live branch.
+
+#### Nineteen follow-ups
+
+- [x] **D02** Derive the letter relief from the printed edges and restrict the moving highlight to warm metallic pixels. Rotation tested with touch emulation.
+- [x] **D05** Separate the horizon, swell, breaker, hatching and stippled spray. Holding fans into foam and Return leaves calm water.
+- [x] **D07** Attach the seam to a projected point on the binding. Verified registration at eleven widths.
+- [x] **D08** Lift independently displaced paper slivers above the stone, casting shadows and closing in reverse.
+- [x] **D09** Combine the torn mask with seeded fibers, dark cuts, gold lips and offset flecks.
+- [x] **D10** Carry the line through the dark pause and fan 112 fine strands into the crest.
+- [x] **D13** Suspend the opening sleeve in a breathing circle. A single gold bead departs as the reader leaves.
+- [x] **D14** Connect the bright point and branching triangle with amber filaments.
+- [x] **D15** Let fragments fall at different rates past a high sleeve, narrow quotation and extended track line.
+- [x] **D16** Catch the grains in a copper bowl and set the quotation between curved edges.
+- [x] **D17** Center Return over its broken reflection. Place the tracks below the horizon and let the highlights spread with scroll.
+- [x] **D18** Surround the six symbolic rings with counter-rotating markings and open up the track spacing.
+- [x] **D19** Gather the scattered grains and angled ellipses into a single illuminated rim.
+- [x] **D20** Draw the six connecting engravings as their boundaries enter view. Reverse on upward scroll and show complete marks under reduced motion.
+- [ ] **D21** Sleeve lighting, focal zoom, keyboard return and artwork credit display work. Supply verified sleeve credits in Wave/js/liner.js.
+- [ ] **D22** Playing waveform, gold underline, measured duration and translated subtitle layout work. Supply reviewed title translations and approved recordings or verified durations. The archived lyric stanzas do not establish translated track titles.
+- [x] **D23** Place the Fall quotation in the vertical gap, Holding inside the bowl and Return on the central axis above the horizon.
+- [x] **D41** Resolve the silhouette from the brow, hold the face while reading and disperse its engraved strokes on departure.
+- [x] **D43** Carry the same sampled grains across the torn boundary and settle them as short marks in the ivory sheet.
+
+Physical-device testing remains under Q03. Run `python Wave/tools/journey.py` against the local server for both routes. Run `python Wave/tools/liner_check.py` for the D21–D22 fixture. That check intercepts requests in its browser and uses silent test audio. It never writes example credits or tracks into the site.
+
+#### Remaining passes
+
 - [ ] **D46–D56, D58–D60** Continue with pass five. Check the current implementation against each target and revisit the director’s cut after media integration.
 - [ ] **D24–D40** Revisit the existing listening tools in passes six and eight. Confirm the actual recordings, text, timing data and book links before publishing them.
 
