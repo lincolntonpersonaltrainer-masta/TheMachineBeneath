@@ -41,6 +41,8 @@ Use these questions to judge the result.
 
 ### Completion log
 
+- [x] **VIS04 · Codex · 2026-12-17 UTC** — Added [One mark from cover to shore](#one-mark-from-cover-to-shore) to AGENTS.md. Checked the section link and decision IDs. The design proposals remain open.
+
 - [x] **VIS03 · Codex · 2026-12-17 UTC** — Reviewed Chromium captures of the book, seven movements, portrait, return and listening at 390×844 and 1440×900 on c7bfa2a. Reproduced the phone index overlap on both routes. Added the [visual review](#visual-review-of-the-demonstration-edition) to AGENTS.md. V01–V04 remain open.
 
 - [x] **BASE01 · Codex · 2026-12-16 UTC** — Reviewed alpha at `725832c`. Chromium verified the opening on `/` at 1440×900, album navigation and ambient switches on desktop and on `/Wave/` at 390×844. Reviewed the main journey at both widths. Song playback awaits recordings.
@@ -516,6 +518,35 @@ The strongest image is the change in the shore. At the opening it breaks through
 - [ ] **V02 · Give the music one place to play (D24–D25).** Try one compact player that appears when a track starts. Leave a clear play action, the demo label and a listening entrance in each idle movement. Carry the playing title, pause and seek controls across movement boundaries. Keep volume and queue controls within one action. Compare the current and proposed versions while reading silently from Being through The Fall, then while playing Being into Becoming. Can a reader tell which song is playing and which movement they are browsing at a glance?
 - [ ] **V03 · Let the artwork shape the page (D13–D20).** Start with Holding and Return. On the phone both stack a square sleeve, centered verse and list. Extend Holding’s sunset horizon into the margins and let the verse sit in the still space above it. In Return, align the river’s reflection with the center of the verse and let the first track break that symmetry. Keep the original sleeves intact. Compare the two screens with headings covered and motion paused. Their silhouettes should tell you where you are.
 - [ ] **V04 · Resolve the final circle (D43–D45).** Compare the current closing page with a version where the thread ends in the hollow circle from Being, reflected once in the pale water. Try a second version with only the words and shore. Keep the version that draws the eye to the sentence first and makes “Begin again” easy to find. Review the portrait, closing and reopened book in sequence at 390×844 and 1440×900 with motion enabled and reduced.
+
+### One mark from cover to shore
+
+**Proposed direction.** Imagine following the printed crack with a fingertip. Halfway down the page, the finger is following a river. During a song it follows time. Back at the book it finds a fine gold repair in exactly the place it started. The visitor should be able to discover that connection in silence.
+
+#### Four decisions that change the whole experience
+
+- [ ] **A continuous line.** Trace the cover fracture as a curve with named points at its forks. Project those points onto the paper, shore and crest. During playback, illuminate the length of the line in proportion to elapsed time. Keep a conventional accessible seek control. Scrub backward, resize and reverse the scroll halfway through a transition. The same fork should stay identifiable.
+- [ ] **A continuous landscape.** Draw one long engraving in which the sea under Being becomes the storm over Becoming and the ravine of The Fall opens onto Holding. Sketch the whole silhouette in black and white first. Render overlapping sections near the viewport and keep all seven original sleeves available to inspect. Preserve direct links, ordinary scrolling and a readable HTML track list.
+- [ ] **A visual score for each track.** Mark phrase boundaries, rests and returns by ear. Give each cue a time, focal point, light direction and transition length. Derive the frame from audio time so a seek lands on the same composition as uninterrupted playback. Start with two contrasting demo studies. Reauthor cues against each approved recording when available.
+- [ ] **A shore that remembers.** Carry one detail from the last movement deliberately selected into the final water. Holding leaves a long band of sunset. Return brings a river mouth into view. Test both against the unmarked shore for readers who simply scroll. Keep the choice local to this visit and the closing words identical.
+
+#### Thirteen decisions for the next design pass
+
+- [ ] **ART01 · Build the book in three dimensions.** Model the curved spine, beveled boards and recessed page block. Map foil roughness to the printed gold. A shallow drag should reveal page depth and move the reflection while the title stays readable. Use a still rendering when graphics acceleration is unavailable.
+- [ ] **ART02 · Give the voices different timing.** Hold Ocean on a steady baseline. Set Wave in shorter breath groups using the existing punctuation. Reserve space for the longest exchange so a reply never pushes the controls down. Check all six phases with motion paused.
+- [ ] **ART03 · Put the tear under the reader’s hand.** Anchor the first split to the printed crack even when the cover is tilted. Drive the curl, shadow and exposed dark paper from scroll position. Stop halfway and reverse slowly to check that both edges meet again.
+- [ ] **ART04 · Carry fibers into the crest.** Pick three recognizable strands at the torn edge and follow their tips into the wave engraving. Give /Wave/ a complete first frame with the strands already gathered. Keep every destination usable on arrival.
+- [ ] **ART05 · Direct seven silhouettes.** Give Being a still vertical reflection, Becoming a branching flash, The Fall a narrowing shaft, Holding a broad horizon, Return a winding river, Ceremony I inward rings and Ceremony II an opening fan of light. Cover the titles and compare all seven at thumbnail size.
+- [ ] **ART06 · Compose the pauses.** Give the gap after The Fall the most space. Leave a sliver of Holding’s first light within sight. Let the ceremonies meet almost edge to edge. Preserve the listener’s timing and free scrolling through both passages.
+- [ ] **ART07 · Follow the listener.** Use one compact player across movements. Keep the playing title visible while another sleeve is open. Expand into the current track’s scored scene and restore focus and reading position on close. Test browsing Return while Being plays.
+- [ ] **ART08 · Give sound a limited palette.** Let sustained energy lengthen the reflection and brief attacks catch individual engraved edges. Cap brightness and let silence settle to a still image. Keep text contrast steady during the loudest passage.
+- [ ] **ART09 · Set paired poetry.** Preserve authored line breaks and align Quechua and English at stanza starts. On narrow screens stack each pair. Let a listener visit a linked passage and return to the same line. Use approved translations and timing for publication.
+- [ ] **ART10 · Reveal the face through negative space.** Let the last fan of light define the brow and nose of the existing silhouette. Clear the field behind the artist’s words. Compare the moment of recognition with the portrait shown immediately.
+- [ ] **ART11 · Change the second opening.** Let the closing circle contract into the first point of the repaired seam on Begin again. Match the original cover position exactly. Compare first and second visits side by side with all motion disabled.
+- [ ] **ART12 · Compose for the hand.** Choose a focal crop for each scene at phone width. Reserve a thumb zone for playback and navigation clear of durations and verse. Give reduced motion a sequence of deliberately framed stills. Check the Pukllay overlap from V01 at 320, 390 and 430 px.
+- [ ] **ART13 · Edit the whole sequence.** Watch the journey at reading speed with audio, in silence and with reduced motion. Compare the current page, the proposed engraving and a spare version using only type, sleeves and the line. Cut any effect that makes a phrase harder to finish or the next action harder to find.
+
+**First prototype.** Build The Fall → Holding → Return and its echo on the closing shore. This stretch tests the darkest image, the longest pause and the most personal payoff. Compare at 390×844 and 1440×900. Ask a fresh reader to find a song, keep it playing while exploring, and describe what they recognize on the final shore without prompting them about the line. Use that evidence to decide which ideas deserve all seven movements.
 
 ### Design status · 2026-12-17
 
