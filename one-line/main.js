@@ -1,5 +1,5 @@
 import { Line, SAMPLES, LIMIT, POINTS, layout, anchors, figure } from './shapes.js';
-import { createWorld } from './gl.js';
+import { createWorld, NOTES } from './gl.js';
 import { Sound } from './sound.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -123,6 +123,7 @@ function place() {
 /* ── the journey ──
    One screen that plays like a short film. Scroll in, watch, tap a symbol, swipe or use the arrow keys. */
 const DWELL = { 1: 3.2, 2: 7.5, 3: 7.5, 4: 6, 5: 7.5, 6: 7.5, 7: 7.5, 8: 7.5, 9: 1e9 }, LAST = 9;
+const loaded = () => current >= 0 && !$('#player').hidden;
 const film = { at: 1, move: null, hold: 0, auto: false, fall: 0, fell: false, seen: false };
 function travel(to, own = true) { // own: the visitor asked for it, so the film waits for them there
   to = clamp(to, 1, LAST); if (own) film.auto = false;
@@ -142,7 +143,8 @@ function advance(dt, moving) {
   }
   if (!moving) return 0;
   film.hold += dt; const here = Math.round(film.at);
-  if (here === 4 && film.hold > DWELL[4] && !film.fell && !playing) { film.fall += dt / 9; if (film.fall >= 1) { film.fell = true; if (film.auto) { film.fall = 1; travel(5, false); } } }
+  if (loaded()) { if (film.fall > 0) film.fall = Math.max(0, film.fall - dt * 1.6); film.fell = false; } // the song tells the fall its own way
+  else if (here === 4 && film.hold > DWELL[4] && !film.fell && !playing) { film.fall += dt / 9; if (film.fall >= 1) { film.fell = true; if (film.auto) { film.fall = 1; travel(5, false); } } }
   else if (here === 4 && film.fell && film.fall > 0) film.fall = Math.max(0, film.fall - dt / 2);
   else if (film.auto && film.hold > DWELL[here] && here < LAST) travel(here + 1, false);
   return 0;
@@ -155,6 +157,12 @@ for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (e
 addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; hand.x = hand.tx = (e.clientX / innerWidth * 2 - 1) * A; hand.y = hand.ty = 1 - e.clientY / vh * 2; hand.on = 1; wake(); }, { passive: true });
 addEventListener('pointermove', e => { hand.tx = (e.clientX / innerWidth * 2 - 1) * A; hand.ty = 1 - e.clientY / vh * 2; hand.on = e.pointerType === 'mouse' || e.buttons ? 1 : 0; if (hand.x > 5) { hand.x = hand.tx; hand.y = hand.ty; } wake(); }, { passive: true });
 document.documentElement.addEventListener('pointerleave', () => { hand.on = 0; });
+// A hand brings the words back. The first tap only does that, so nobody presses something they could not see.
+let hidden = false; const near = { x: 0, y: 0 };
+addEventListener('pointermove', e => { if (performance.now() < curtain || Math.hypot(e.clientX - near.x, e.clientY - near.y) < 14) return; near.x = e.clientX; near.y = e.clientY; seenHand = performance.now(); }, { passive: true });
+addEventListener('pointerdown', () => { hidden = document.body.classList.contains('cinema') && performance.now() > curtain - 1600; curtain = 0; seenHand = performance.now(); }, { passive: true, capture: true });
+addEventListener('keydown', () => { curtain = 0; seenHand = performance.now(); }, true);
+addEventListener('click', e => { if (hidden && e.detail && !e.target.closest('.player')) { e.preventDefault(); e.stopPropagation(); } hidden = false; }, true);
 addEventListener('scroll', () => { stillAt = performance.now(); wake(); }, { passive: true });
 const COL = [[1, .74, .38], [1, .73, .37], [1, .77, .44], [1, .76, .36], [.94, .87, .80], [1, .52, .20], [1, .64, .24], [1, .66, .32], [1, .73, .34], [1, .73, .40], [1, .74, .38]];
 const NAMES = $$('.movement h2').map(h => h.textContent);
@@ -164,7 +172,36 @@ $$('.route a').forEach(a => { const aim = n => { aimed = n; label(); }; a.addEve
 let wasPaper = null, wasIn = null, wasNav = -1;
 const show = (el, o) => { el.style.opacity = o < .01 ? 0 : o.toFixed(3); const off = o < .5; if (el.inert !== off) { el.inert = off; el.classList.toggle('gone', off); } };
 const stages = scenes.map(el => [el.querySelector('.stage'), +el.dataset.scene]), exchanges = $$('.exchange').map(el => [el.querySelector('.voices'), +el.dataset.after]);
-const said = ['.w1', '.w2', '.w3', '.w4', '.w5'].map($), SAID = [[0, .24], [.12, .34], [.26, .60], [.62, .76], [.78, .99]];
+const said = ['.w1', '.w2', '.w3', '.w4', '.w5'].map($), SAID = [[0, .24], [.10, .27], [.275, .60], [.62, .76], [.78, .99]];
+/* ── a song performs ──
+   The score holds every note of every song. Everything drawn is worked out from the song's own clock. */
+const heard = { n: 0, from: 0, fin: -1, pieces: 0, piece: new Float32Array(NOTES * 4), note: new Float32Array(NOTES * 4), pluck: new Float32Array(16), arc: 0, light: 1, rel: 0, hit: [99, 0, 0, 0] };
+let scores = null, act = 0, cine = 0, seenHand = 0, curtain = 0, aim = 0; const lens = [0, 0, 1, 0], pan = [0, 0]; let warm = 0;
+const sceneOf = i => +$(`.movement .track[data-id="${songs[i].id}"]`).closest('[data-scene]').dataset.scene;
+function perform(still) {
+  const t = audio.currentTime, sc = scores?.[songs[current]?.id]; heard.note.fill(0); heard.pluck.fill(0); heard.n = 0; heard.hit = [99, 0, 0, 0]; for (let i = 0; i < 4; i++) heard.pluck[i * 4] = 99;
+  if (!sc) { heard.arc = heard.rel = heard.pieces = 0; heard.fin = -1; heard.light = 1; return; }
+  let last = 0; while (last < sc.notes.length && sc.notes[last][0] <= t + .02) last++;
+  // However fast the music, the whole picture never flashes more than two and a half times a second.
+  sc.flash ||= sc.notes.reduce((f, n) => { if (!f.length || n[0] - f[f.length - 1][0] >= .4) f.push(n); return f; }, []);
+  const from = Math.max(0, last - NOTES); let glow = 0, big = null, turn = 0; for (const f of sc.flash) { if (f[0] > t + .02) break; big = f; turn++; if (!still && t - f[0] < 6) glow += f[3] * Math.exp(-Math.max(0, t - f[0]) * 1.5); }
+  for (let i = from; i < last; i++) { const [at, p, x, v] = sc.notes[i], age = still ? Math.max(6, t - at) : Math.max(0, t - at); heard.note.set([age, p, x, v], (i - from) * 4); }
+  for (let i = 0; i < 4 && last - 1 - i >= 0; i++) { const [at, p, x, v] = sc.notes[last - 1 - i]; heard.pluck.set([still ? 99 : t - at, p, x, v], i * 4); }
+  if (big) { const [at, , x, v] = big; heard.hit = [still ? 6 : t - at, x, v, turn]; aim = x; }
+  heard.n = last - from; heard.arc = clamp(t / sc.length); const total = sc.notes.length, end = total ? sc.notes[total - 1][0] : sc.length; heard.from = from; heard.fin = last === total && !still ? t - end : -1; heard.rel = still ? 0 : span(t, end + 2.2, Math.max(end + 2.8, sc.length - .15));
+  // The Fall breaks into as many pieces as there are notes. High notes break the top of the ring, low notes the bottom; a long recording breaks a piece every few notes.
+  const P = heard.pieces = Math.min(NOTES, total), idx = [...Array(P).keys()].map(i => Math.floor((i + 1) * total / P) - 1);
+  [...idx.keys()].sort((a, b) => sc.notes[idx[b]][1] - sc.notes[idx[a]][1]).forEach((i, rank) => { const [at, p, , v] = sc.notes[idx[i]], side = rank % 2 ? 1 : -1; heard.piece.set([at > t + .02 ? -1 : still ? 9 : Math.max(0, t - at), Math.PI / 2 + side * Math.PI * 2 / P * Math.ceil(rank / 2), v, p], i * 4); }); // slots run round the ring
+  heard.light = (.34 + .56 * Math.pow(heard.arc, .7) + .55 * Math.min(1.3, glow)) * (1 - .55 * heard.rel);
+  if (Math.round(film.at) === 4) heard.light = 1;
+}
+// Where the camera goes while the words are away: [x, y, zoom at the start, zoom at the end, roll]
+const shots = k => ({ 1: [aim * A * .3, G.hz1, 1.28, 1.05, 0], 2: [G.ring[0], G.ring[1] - .1, 1.12, G.tall ? .84 : .74, 0], 3: [0, -.2, 1.12, .98, 0], 4: [G.shaft[0], G.shaft[1], 1, 1.3, .3, -G.shaft[0], .06], 5: [aim * A * .3, G.hz5 - G.shore * .6, 1.5, 1.02, 0], 6: [G.riverX * .3, G.hz6 - .1, 1, 1.22, 0], 7: [G.well[0], G.well[1] - G.well[2] * .8, 1.7, G.tall ? .95 : .84, 0, 0, G.tall ? -.24 : 0], 8: [G.fan[0], G.fan[1], 1.35, 1.02, 0], 9: [G.face[0] + G.face[2] * .3, G.face[1], 1, 1.1, 0] })[k] || [0, 0, 1, 1, 0];
+function film_(s, dt) {
+  const [x, y, a, b, r, px = 0, py = 0] = shots(Math.round(s)), q = ease(heard.arc), z = 1 + (a + (b - a) * q - 1) * cine, k = 1 - Math.exp(-dt * 1.6);
+  lens[0] += (x - lens[0]) * k; lens[1] += (y - lens[1]) * k; lens[2] += (z - lens[2]) * Math.min(1, k * 1.6); lens[3] += (r * q * cine - lens[3]) * k; pan[0] += (px * cine - pan[0]) * k; pan[1] += (py * cine - pan[1]) * k;
+}
+const mouse = matchMedia('(hover: hover)'), lingering = () => { const b = $(':is(.stage, .bar, .chrome) :is(a, button):hover'); return b && b.dataset.id !== songs[current]?.id; }; // resting on a button keeps the words there
 const letters = $$('.w3 b'), wave = new Float32Array(SAMPLES);
 function frame(now) {
   raf = 0; if (resting && now - last < 30) { raf = requestAnimationFrame(frame); return; } // quiet paper needs half the frames
@@ -200,8 +237,13 @@ function frame(now) {
   if (fall > .2 && fall < .7) letters.forEach((b, i) => { const d = Math.max(0, clamp((fall - .40) / .2) - ((i * 7) % 12) / 12 * .35); b.style.transform = `translateY(${(d * d * 190).toFixed(1)}vh) rotate(${(d * ((i * 37) % 60 - 30)).toFixed(1)}deg)`; });
   const deep = span(fall, .40, .62), lift = clamp(s - 4);
   still += (((now - stillAt > 700) ? 1 : 0) - still) * (moving ? dt * .45 : 1);
-  let heard = 0; level *= .93; const buf = playing && sound.wave(); if (buf) { for (let i = 0; i < SAMPLES; i++) { wave[i] = buf[i * 2] * Math.min(1, i / 30, (SAMPLES - i) / 30); heard += Math.abs(wave[i]); } world?.setAudio(wave); level = Math.max(level, clamp(heard / SAMPLES * 5.5)); }
+  let loud = 0; level *= .93; const buf = playing && sound.wave(); if (buf) { for (let i = 0; i < SAMPLES; i++) { wave[i] = buf[i * 2] * Math.min(1, i / 30, (SAMPLES - i) / 30); loud += Math.abs(wave[i]); } world?.setAudio(wave); level = Math.max(level, clamp(loud / SAMPLES * 5.5)); }
   aud += ((playing ? 1 : 0) - aud) * .1;
+  const sung = loaded() && !!scores; act += ((sung ? 1 : 0) - act) * (1 - Math.exp(-dt * (sung ? 7 : 3.5))); if (act < .004) act = 0; if (sung) perform(!moving);
+  // The words step back while a song plays and return with the first movement of a hand.
+  const opening = now < curtain, away = moving && !document.querySelector('dialog[open]') && (opening || (playing && wasIn && !film.move && now - seenHand > 2600 && !(mouse.matches && lingering()))); document.body.classList.toggle('curtain', opening);
+  if (away !== document.body.classList.contains('cinema')) document.body.classList.toggle('cinema', away); cine += ((away ? 1 : 0) - cine) * (1 - Math.exp(-dt * 1.3)); if (cine < .001 && !away) cine = 0;
+  film_(s, dt);
   hand.x += (hand.tx - hand.x) * .12; hand.y += (hand.ty - hand.y) * .12; hand.z += ((moving ? hand.on : 0) - hand.z) * .08;
   sound.setScene(s, deep * (1 - lift));
   const isPaper = !finale ? gap < .9 : off - gap > .62; if (isPaper !== wasPaper) { wasPaper = isPaper; document.body.classList.toggle('on-paper', isPaper); }
@@ -209,8 +251,8 @@ function frame(now) {
   const frac = clamp((at - 1 + (film.auto && !film.move && nav < LAST ? .5 * Math.min(1, film.hold / DWELL[nav]) : 0)) / (LAST - 1) * .92 + .04); $('.route .done').style.clipPath = `inset(-50% ${(100 - frac * 100).toFixed(2)}% -50% 0)`;
   if (world) {
     const a = Math.floor(s), f = s - a, c = COL[a].map((v, i) => v + (COL[Math.min(10, a + 1)][i] - v) * f);
-    world.render({ uA: A, uT: time + (calm.matches ? 40 : 0), uS: s, uGap: Math.min(gap, 4), uBase: G.base, uOff: off, uBreak: Math.max(deep * (1 - lift), 0) * 1.05, uStill: calm.matches ? .8 : still, uAud: aud * (calm.matches ? .2 : 1), uLevel: calm.matches ? 0 : level * aud, uHush: hush, uShore: G.shore, uSway: G.sway, uSpread: G.spread, uDeep: fall, uTop: finale ? 0 : 1, covered,
-      uPaper: paper ? 1 : 0, uInk: inkAll, uSeam: seam, uFlash: flash, uCol: c, uPointer: [hand.x, hand.y, hand.z],
+    world.render({ uA: A, uT: time + (calm.matches ? 40 : 0), uS: s, uGap: Math.min(gap, 4), uBase: G.base, uOff: off, uBreak: Math.max(deep * (1 - lift), 0) * 1.05, uStill: calm.matches ? .8 : still, uAud: aud * (calm.matches ? .2 : 1), uLevel: calm.matches ? 0 : level * aud, uSong: act, uArc: heard.arc, uLight: 1 + (heard.light - 1) * act, uRel: heard.rel, uHit: heard.hit, uCam: lens, away: cine, uPan: pan, uFin: heard.fin, uFirst: heard.from, uCount: heard.n, uPieces: heard.pieces, 'uPiece[0]': heard.piece, notes: act > .01 ? Math.max(heard.n, heard.pieces) : 0, 'uNote[0]': heard.note, 'uPluck[0]': heard.pluck, uHush: hush, uShore: G.shore, uSway: G.sway, uSpread: G.spread, uDeep: fall, uTop: finale ? 0 : 1, covered, warm: closed && warm === 1 && ++warm,
+      uPaper: paper ? 1 : 0, uInk: inkAll, uSeam: seam, uFlash: flash, uCol: c, uPointer: [hand.x, hand.y, hand.z * (1 - cine)],
       uRing: G.ring, uWell: G.well, uFace: G.face, uFan: G.fan, uFanR: G.fanR, uShaft: G.shaft, uBolt: G.bolt, uRiver: G.river, uRiverX: G.riverX, uHz1: G.hz1, uHz2: G.hz2, uHz5: G.hz5, uHz6: G.hz6 });
   }
   if (moving && world && !fixed && !resting) { slow = real > 42 ? slow + 1 : Math.max(0, slow - 1); if (slow > 24) { slow = -40; world.lower(); } }
@@ -271,10 +313,19 @@ $$('.sleeve').forEach(b => b.addEventListener('click', () => { const d = $('#sle
 const audio = new Audio(); audio.preload = 'none'; let playing = false, current = -1;
 const songs = [...new Map($$('.movement .track').map(b => [b.dataset.id, b.dataset])).values()];
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-async function start(i) {
+const card = $('#card');
+function announce(s) { // the title, alone in the dark, one letter after another
+  if (calm.matches || paused) return; curtain = performance.now() + 2700; seenHand = -1e9; document.body.classList.add('cinema', 'curtain');
+  card.innerHTML = ''; [...s.title].forEach((c, i) => { const b = document.createElement('b'); b.textContent = c === ' ' ? '\u00a0' : c; b.style.animationDelay = `${.25 + i * .05}s`; card.append(b); });
+  card.classList.remove('on'); void card.offsetWidth; card.classList.add('on');
+}
+async function start(i, stay) {
   if (i === current && audio.src && !audio.ended && !audio.error) { audio.paused ? audio.play().catch(fail) : audio.pause(); return; }
-  film.auto = false; sayMotion(); current = i; const s = songs[i]; $('#player').hidden = false; document.body.classList.add('song'); $('#nowTitle').textContent = s.title; $('#nowMovement').textContent = 'Study · ' + s.movement;
+  const was = current; film.auto = false; sayMotion(); current = i; const s = songs[i], home = sceneOf(i);
+  if (!stay || (was >= 0 && inFilm() && Math.round(film.at) === sceneOf(was))) { if ($('#index').open) $('#index').close(); armed = false; if (!inFilm()) glide(journey.offsetTop, 0); travel(home); announce(s); }
+  $('#player').hidden = false; document.body.classList.add('song'); $('#nowTitle').textContent = s.title; $('#nowMovement').textContent = 'Study · ' + s.movement;
   sound.attach(audio); sound.ctx.resume(); audio.pause();
+  scores ||= await fetch('scores.json').then(r => r.json()).catch(() => null); if (current !== i) return;
   try { // Whole file first, so seeking works on servers without range requests.
     const r = await fetch(`../Wave/assets/studies/${s.id}.mp3`); if (!r.ok) throw new Error(r.status); const blob = await r.blob(); if (current !== i) return;
     if (audio.src) URL.revokeObjectURL(audio.src); audio.src = URL.createObjectURL(blob); await audio.play();
@@ -284,11 +335,11 @@ async function start(i) {
 function fail(e) { if (e?.name === 'AbortError') return; $('#nowMovement').textContent = 'This song would not load. Try it again.'; state(false); }
 function state(v) { playing = v; document.body.classList.toggle('playing', v); sound.duck(v); $('#play').textContent = v ? 'Pause' : 'Play'; $('#play').setAttribute('aria-label', v ? 'Pause' : 'Play'); $$('.track').forEach(b => { const on = songs[current]?.id === b.dataset.id; b.classList.toggle('now', on); b.setAttribute('aria-pressed', on && v); }); wake(); }
 audio.addEventListener('play', () => state(true)); audio.addEventListener('pause', () => state(false));
-audio.addEventListener('ended', () => { if (current + 1 < songs.length) start(current + 1); });
+audio.addEventListener('ended', () => { if (current + 1 < songs.length) start(current + 1, true); });
 audio.addEventListener('timeupdate', () => { const p = audio.duration ? audio.currentTime / audio.duration : 0; if (!seeking) $('#seek').value = p * 1000; $('.seek .done').style.clipPath = `inset(-50% ${(100 - p * 100).toFixed(2)}% -50% 0)`; $('#time').textContent = clock(audio.currentTime); $('#seek').setAttribute('aria-valuetext', `${clock(audio.currentTime)} of ${clock(audio.duration || 0)}`); });
 let opener = null, seeking = false; $('#seek').addEventListener('input', e => { seeking = true; if (audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; }); $('#seek').addEventListener('change', () => { seeking = false; });
 document.addEventListener('click', e => { const b = e.target.closest('.track'); if (b) opener = b; if (b) start(songs.findIndex(s => s.id === b.dataset.id)); });
-$('#play').addEventListener('click', () => audio.paused ? audio.play().catch(fail) : audio.pause()); $('#next').addEventListener('click', () => start((current + 1) % songs.length));
+$('#play').addEventListener('click', () => audio.paused ? audio.play().catch(fail) : audio.pause()); $('#next').addEventListener('click', () => start((current + 1) % songs.length, true));
 $('#closePlayer').addEventListener('click', () => { audio.pause(); $('#player').hidden = true; document.body.classList.remove('song'); opener?.isConnected && opener.focus({ preventScroll: true }); });
 
 /* ── the print ── */
@@ -317,4 +368,5 @@ if (given) $('.own').insertAdjacentHTML('afterbegin', '<span>Someone sent you th
 if (!kept && !given && !calm.matches) { sweep = 0; ink.fill(0); } else ink.fill(1);
 world?.setLine(line, ink);
 if (location.hash && !given) { const el = document.getElementById(location.hash.slice(1)); if (el) requestAnimationFrame(() => visit(el, true)); }
+setTimeout(() => { warm = 1; wake(); }, 900);
 document.documentElement.classList.add('ready');

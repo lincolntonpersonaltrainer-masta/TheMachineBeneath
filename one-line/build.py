@@ -105,6 +105,7 @@ html = f'''<!doctype html>
     <p>An orchestration in consciousness, music, and rewriting. Created by humans. Composed with AI. An extension of the book.</p>
     <p class="choices"><a class="buy" href="#get">Get the book</a><button type="button" id="again">Play it again</button></p>
   </div></section>
+  <p class="card" id="card" aria-hidden="true"></p>
   <div class="bar" id="bar">
     <button type="button" id="motion">Pause</button><p id="where"></p><button type="button" id="sound" aria-pressed="false">Sound off</button>
     <nav class="route" aria-label="Movements"><svg viewBox="0 -70 1000 140" preserveAspectRatio="none" aria-hidden="true"><path class="rest"/><path class="done"/></svg>{nav}</nav>
