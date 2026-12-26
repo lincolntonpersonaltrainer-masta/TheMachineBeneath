@@ -105,15 +105,15 @@ export function layout(A, vh) {
     well: [0, 0.34, A * 0.86], fan: [0, 0.02, 0.29, A * 0.58], fanR: [A * 1.6, 0.95],
     face: [A * 0.05, 0.28, A * 0.88],
   } : {
-    base: -0.02, hz1: -0.02,
+    base: -0.13, hz1: -0.02,
     ring: [0, 0.18, 0.56], hz2: -0.50,
     bolt: Math.min(0.5, A * 0.34), sway: 0.16, spread: 1, shore: 0.46, shaft: [-0.15, 0.05],
     hz5: -0.06, hz6: 0.26, river: 0.5, riverX: 0,
-    well: [0, 0, 0.70], fan: [0, -0.40, 0.14, 0.38], fanR: [Math.min(1.5, A * 0.9), 1.12],
+    well: [0, 0.06, 0.64], fan: [0, -0.40, 0.14, 0.38], fanR: [Math.min(1.5, A * 0.9), 1.12],
     face: [Math.min(0.75, A * 0.45), 0.02, 0.86],
   };
-  if (low && !tall) { g.ring = [0, 0.27, 0.47]; g.hz2 = -0.42; g.well = [0, -0.07, 0.62]; g.rim = 0.72; g.fan = [0, -0.44, 0.06, 0.34]; g.fanR = [g.fanR[0], 1.02]; }
-  return { A, tall, room, rim: 0.84, ...g };
+  if (low && !tall) { g.ring = [0, 0.27, 0.47]; g.hz2 = -0.42; g.well = [0, 0.08, 0.50]; g.rim = 0.60; g.hz6 = 0.38; g.fan = [0, -0.44, 0.06, 0.34]; g.fanR = [g.fanR[0], 1.02]; }
+  return { A, tall, room, rim: 0.78, ...g };
 }
 
 export const forms = {
@@ -135,7 +135,7 @@ export function anchors(k, line, g) {
   if (k === 3) return (g.tall ? [0.33, 0.46, 0.59, 0.71] : [0.24, 0.42, 0.60, 0.78]).map((v, i) => { const p = forms.bolt(line, g, v); return g.tall ? [-g.A * 0.89, lerp(...g.rows3, i / 3), 1] : [p[0] + 0.36 + 0.05 * i, p[1], 1]; });
   if (k === 4) return [0, 1, 2, 3, 4].map(i => g.tall ? [-g.A * 0.84 + i * g.A * 0.14, lerp(...g.rows4, i / 4), 1] : [0.42 + i * 0.11, 0.5 - i * 0.24, 1]);
   if (k === 5) return [0, 1, 2, 3].map(i => [lerp(-g.A * 0.76, g.A * 0.68, i / 3), g.hz5 - 0.12, 0]);
-  if (k === 6) return [0.36, 0.5, 0.63, 0.76, 0.89].map((u, i) => { if (g.tall) return [-g.A * 0.89, lerp(...g.rows6, i / 4), 1]; const p = forms.river(line, g, u); return [p[0] + 0.09 + u * 0.24, p[1], 1]; });
+  if (k === 6) return [0.30, 0.43, 0.54, 0.64, 0.73].map((u, i) => { if (g.tall) return [-g.A * 0.89, lerp(...g.rows6, i / 4), 1]; const p = forms.river(line, g, u); return [p[0] + 0.09 + u * 0.24, p[1], 1]; });
   if (k === 7) return Array.from({ length: 11 }, (_, i) => polar(g.well, Math.min(1.02, g.A * .62, g.room), g.rim, Math.PI / 2 - i * TAU / 11));
   if (k === 8) return Array.from({ length: 11 }, (_, i) => polar(g.fan, Math.min(g.fanR[0] * 0.76, g.room), g.fanR[1], Math.PI - (0.05 + 0.09 * i) * Math.PI));
   return [];

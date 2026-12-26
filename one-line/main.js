@@ -22,13 +22,13 @@ const sound = new Sound();
 const given = /[#&]w=([\w-]+)/.exec(location.hash);
 const kept = store.get('line');
 let line = (given && Line.decode(given[1])) || (kept && Line.decode(kept)) || Line.invent(1144);
-let drawn = false, seam = given || kept ? 1 : 0, seamTo = seam, inkAll = 0;
+let seam = kept && !given ? 1 : 0, seamTo = seam, inkAll = 1; // a line that comes back is already mended
 const ink = new Float32Array(SAMPLES);
 
 function setLine(next, inked) {
   line = next; world?.setLine(line, inked ? ink : null); sound.setLine(line); place();
   const d = 'M' + Array.from({ length: 201 }, (_, i) => `${i * 5},${(-line.H(i / 200) / LIMIT * 62).toFixed(1)}`).join('L');
-  $$('.origin path, .volume path, .seek path').forEach(p => p.setAttribute('d', d));
+  $$('.origin path, .spoken path, .seek path, .route path').forEach(p => p.setAttribute('d', d));
   drawPlateSoon();
 }
 let plateJob; const svgPath = pts => 'M' + pts.map(p => `${p[0].toFixed(3)},${(-p[1]).toFixed(3)}`).join('L');
@@ -37,10 +37,10 @@ function drawPlateSoon() { clearTimeout(plateJob); plateJob = setTimeout(() => $
 }), 150); }
 
 const pen = $('#pen'); let stroke = null, lastY = 0;
-const baseline = -.02;
-function penAt(e) { const r = canvas.getBoundingClientRect(); return [clamp(e.clientX / r.width) * (POINTS - 1), ((1 - e.clientY / r.height * 2) - baseline) / LIMIT]; }
+
+function penAt(e) { const r = canvas.getBoundingClientRect(); return [clamp(e.clientX / r.width) * (POINTS - 1), ((1 - e.clientY / r.height * 2) - G.base) / LIMIT]; }
 pen.addEventListener('pointerdown', e => {
-  if (drawn || e.button) return; e.preventDefault(); pen.setPointerCapture(e.pointerId);
+  if (e.button) return; e.preventDefault(); pen.setPointerCapture(e.pointerId);
   stroke = { h: new Array(POINTS).fill(null), at: penAt(e), reach: 0 }; ink.fill(0); inkAll = 1; seamTo = 0; seam = 0; document.body.classList.add('drawing'); move(e);
 });
 function move(e) {
@@ -64,8 +64,8 @@ function trace() {
 }
 pen.addEventListener('pointermove', move);
 function lift() {
-  if (!stroke) return; trace(); const s = stroke; stroke = null; document.body.classList.remove('drawing');
-  if (s.reach < .12) { ink.fill(0); $('#inviteText').textContent = 'Keep going, from one side to the other.'; world?.setLine(line, ink); wake(); return; }
+  if (!stroke) return; trace(); const s = stroke; stroke = null;
+  if (s.reach < .12) { ink.fill(0); document.body.classList.remove('drawing'); $('#inviteText').textContent = 'Keep going, from one side to the other.'; world?.setLine(line, ink); wake(); return; }
   const from = s.full, to = new Line(from, true).settled(); ink.fill(1);
   finish(new Line(to), false); if (calm.matches) return; settle = { from, to, t: 0 }; document.body.classList.add('settling'); setLine(new Line(from, true), true); wake();
 }
@@ -73,24 +73,28 @@ pen.addEventListener('pointerup', lift); pen.addEventListener('pointercancel', l
 
 let sweep = null, flash = 0, settle = null;
 function finish(next, animate) {
-  drawn = true; seam = seamTo = 0; inkAll = 1;
-  if (animate && !calm.matches) { ink.fill(0); setLine(next, true); sweep = 0; } else { setLine(next, true); sweep = ink.indexOf(0) < 0 ? 1 : 0; if (calm.matches) { ink.fill(1); sweep = 1; world?.setLine(line, ink); } }
-  store.set('line', next.encode()); $('#invite').hidden = true; $('#answer').hidden = false; pen.hidden = true;
-  $('#answer').classList.remove('said'); void $('#answer').offsetWidth; $('#answer').classList.add('said'); flash = 1; wake();
+  seam = seamTo = 0; inkAll = 1;
+  if (animate && !calm.matches) { ink.fill(0); setLine(next, true); sweep = 0; } else { ink.fill(1); setLine(next, true); sweep = 1; }
+  store.set('line', next.encode()); flash = 1; sketch(false);
 }
-$('#invent').addEventListener('click', () => { finish(Line.invent(undefined, A < 1 ? .35 : 1), true); $('#reply').focus({ preventScroll: true }); });
-$('#redraw').addEventListener('click', () => { document.body.classList.remove('kept'); $('#through').hidden = true; $('#inviteText').textContent = 'Draw a line across the page.'; ready(); $('#invent').focus({ preventScroll: true }); });
-function ready() { drawn = false; ink.fill(0); inkAll = 1; world?.setLine(line, ink); $('#invite').hidden = false; $('#answer').hidden = true; pen.hidden = false; wake(); }
-function offer(text) { $('#inviteText').textContent = text; $('#through').hidden = false; document.body.classList.add('kept'); }
-$('#through').addEventListener('click', go);
-if (given && Line.decode(given[1])) offer('Someone sent you this line. Go through it, or draw your own.');
-else if (kept && Line.decode(kept)) offer('Your last line held. Go through it, or draw another.');
+// Drawing is an invitation, never a gate. It borrows the page and gives it back.
+let before = null;
+function sketch(on) {
+  $('#sketch').hidden = !on; document.body.classList.toggle('sketching', on); document.body.classList.remove('drawing');
+  if (on) { before = line; glide(0, 0); ink.fill(0); seam = seamTo = 0; $('#inviteText').textContent = 'Draw across the page, from one side to the other.'; world?.setLine(line, ink); $('#invent').focus({ preventScroll: true }); }
+  else { $('#redraw').textContent = 'Draw another line'; $('#redraw').focus({ preventScroll: true }); }
+  wake();
+}
+$('#redraw').addEventListener('click', () => sketch(true));
+$('#invent').addEventListener('click', () => finish(Line.invent(undefined, A < 1 ? .35 : 1), true));
+$('#leave').addEventListener('click', () => { ink.fill(1); setLine(before, true); sketch(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sketch').hidden) $('#leave').click(); });
 
 /* ── where we are ── */
-const scenes = $$('[data-scene]'); let marks = [], G, vh = innerHeight, A = 1;
+const hero = $('#top'), journey = $('#journey'), scenes = $$('[data-scene]'); let G, tearBy = 1, dockAt = 0, vh = innerHeight, A = 1;
 function measure() {
-  vh = canvas.clientHeight; A = canvas.clientWidth / vh; G = layout(A, vh); if (G.tall) fit(); const y = scrollY;
-  marks = scenes.map(el => { const r = el.getBoundingClientRect(); return { k: +el.dataset.scene, top: r.top + y, end: r.bottom + y }; });
+  vh = canvas.clientHeight; A = canvas.clientWidth / vh; G = layout(A, vh); if (G.tall) fit();
+  tearBy = hero.offsetHeight - vh; dockAt = journey.offsetTop + journey.offsetHeight; // where the paper comes back
   place();
 }
 // Upright screens come in every height. The words are laid out first and each form fills the space they leave.
@@ -100,7 +104,7 @@ function fit() {
   const menu = $('.tools').getBoundingClientRect().bottom;
   { const a = Y(box('.m1 header').end) - .10, b = Y(box('.m1 .tracks').top) + .16, R = Math.min(A * .78, .46, (a - b) / 2); const y = a - R; G.ring = [0, y, R]; G.hz2 = y - R - .07; words('.m1', y, R); }
   G.rows3 = [Y(box('.m2 .quote').end) - .13, Y(box('.m2 header').top) + .11];
-  G.rows4 = [Y(box('.m3 header').end) - .16, -.82];
+  G.rows4 = [Y(box('.m3 header').end) - .16, calm.matches ? Y(box('.asked').top) + .10 : -.66];
   { const a = Y(box('.m4 header').end) - .10, b = Y(box('.m4 .tracks').top) + .05; G.hz5 = Math.min(a, b + .34); G.shore = (G.hz5 - b) * .60; }
   G.hz6 = Math.min(.36, Y(box('.m5 header').end) - .26); G.rows6 = [G.hz6 - .20, Y(box('.m5 .quote').top) + .10];
   { const a = Y(menu) - .03, b = Y(box('.m6 header').top) + .05, R = Math.min(A * .86, (a - b) / 2); G.well = [0, b + R + Math.max(0, (a - b) / 2 - R) * .6, R]; words('.m6', G.well[1] + R * .60, R); }
@@ -115,74 +119,97 @@ function place() {
       li.style.setProperty('--x', ((p[0] / A + 1) * 50).toFixed(2) + '%'); li.style.setProperty('--y', ((1 - p[1]) * 50).toFixed(2) + '%'); li.dataset.side = p[2]; });
   });
 }
-function locate() {
-  const y = scrollY; let s = 0;
-  for (let i = 1; i < marks.length; i++) { const a = marks[i - 1].end - vh, b = marks[i].top; if (y >= b) s = marks[i].k; else { if (y > a) s = marks[i - 1].k + ease((y - a) / Math.max(1, b - a)); break; } }
-  return s;
+
+/* ── the journey ──
+   One screen that plays like a short film. Scroll in, watch, tap a symbol, swipe or use the arrow keys. */
+const DWELL = { 1: 3.2, 2: 7.5, 3: 7.5, 4: 6, 5: 7.5, 6: 7.5, 7: 7.5, 8: 7.5, 9: 1e9 }, LAST = 9;
+const film = { at: 1, move: null, hold: 0, auto: false, fall: 0, fell: false, seen: false };
+function travel(to, own = true) { // own: the visitor asked for it, so the film waits for them there
+  to = clamp(to, 1, LAST); if (own) film.auto = false;
+  const from = film.move ? film.move.to : Math.round(film.at); if (to === from && !film.move) { sayMotion(); return; }
+  const near = Math.abs(to - from) === 1, told = !own && (from === 2 || from === 3);
+  film.move = { from: film.move ? film.at : from, to, t: 0, cut: !near || calm.matches, told, dur: calm.matches ? .01 : !near ? .9 : told ? 6 : own ? 1.5 : 2.3 };
+  film.hold = 0; film.seen ||= to === LAST; sayMotion(); wake();
 }
-const progress = i => clamp((scrollY - marks[i].top) / Math.max(1, marks[i].end - marks[i].top - vh));
+function play() { calm.asked = true; paused = false; film.auto = true; if (film.at >= LAST - .01) { film.move = null; film.fall = 0; film.fell = false; travel(1, false); } sayMotion(); wake(); }
+function advance(dt, moving) {
+  const m = film.move;
+  if (m) {
+    m.t = Math.min(1, m.t + dt / m.dur);
+    film.at = m.cut ? (m.t < .5 ? Math.round(m.from) : m.to) : m.from + (m.to - m.from) * (m.told ? (m.t < .28 ? ease(m.t / .28) * .5 : m.t < .74 ? .5 : .5 + .5 * ease((m.t - .74) / .26)) : ease(m.t));
+    if (m.t === 1) { film.at = m.to; film.move = null; film.fall = 0; if (m.to !== 4) film.fell = false; }
+    return m.cut ? Math.sin(Math.PI * m.t) : 0;
+  }
+  if (!moving) return 0;
+  film.hold += dt; const here = Math.round(film.at);
+  if (here === 4 && film.hold > DWELL[4] && !film.fell && !playing) { film.fall += dt / 9; if (film.fall >= 1) { film.fell = true; if (film.auto) { film.fall = 1; travel(5, false); } } }
+  else if (here === 4 && film.fell && film.fall > 0) film.fall = Math.max(0, film.fall - dt / 2);
+  else if (film.auto && film.hold > DWELL[here] && here < LAST) travel(here + 1, false);
+  return 0;
+}
 
 /* ── each frame ── */
-let time = 0, last = 0, paused = false, still = 0, level = 0, stillAt = performance.now(), aud = 0, raf = 0, awake = 0, slow = 0, resting = false;
+let time = 0, last = 0, paused = false, still = 0, level = 0, stillAt = performance.now(), aud = 0, raf = 0, awake = 0, slow = 0, resting = false, armed = true;
 const hand = { x: 9, y: 9, tx: 9, ty: 9, on: 0, z: 0 };
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (e.pointerType !== 'mouse') hand.on = 0; });
 addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; hand.x = hand.tx = (e.clientX / innerWidth * 2 - 1) * A; hand.y = hand.ty = 1 - e.clientY / vh * 2; hand.on = 1; wake(); }, { passive: true });
 addEventListener('pointermove', e => { hand.tx = (e.clientX / innerWidth * 2 - 1) * A; hand.ty = 1 - e.clientY / vh * 2; hand.on = e.pointerType === 'mouse' || e.buttons ? 1 : 0; if (hand.x > 5) { hand.x = hand.tx; hand.y = hand.ty; } wake(); }, { passive: true });
 document.documentElement.addEventListener('pointerleave', () => { hand.on = 0; });
-addEventListener('scroll', () => { stillAt = performance.now(); if (calm.matches || paused) wake(); else wake(); }, { passive: true });
+addEventListener('scroll', () => { stillAt = performance.now(); wake(); }, { passive: true });
 const COL = [[1, .74, .38], [1, .73, .37], [1, .77, .44], [1, .76, .36], [.94, .87, .80], [1, .52, .20], [1, .64, .24], [1, .66, .32], [1, .73, .34], [1, .73, .40], [1, .74, .38]];
-let lastScroll = 0, wasPaper = null, wasNav = -1;
-const show = (el, o) => { el.style.opacity = o < .01 ? 0 : o.toFixed(3); el.classList.toggle('gone', o < .5); };
-const stages = scenes.filter(el => !el.matches('.opening, .shore')).map(el => [el.querySelector('.stage'), +el.dataset.scene]);
-const exchanges = $$('.exchange').map(el => [el.querySelector('.voices'), +el.dataset.after]), words = $$('.falling > span');
+const NAMES = $$('.movement h2').map(h => h.textContent);
+let aimed = 0; // the symbol under the pointer or the focus lends its name to the bar
+const label = () => { const n = aimed || wasNav, own = n === wasNav; $('#where').textContent = n === 1 ? (own ? 'Seven movements. Watch, or tap one.' : 'The Wave') : n === LAST ? 'Who is the Wave?' : `${NAMES[n - 2]}, ${n - 1} of 7`; };
+$$('.route a').forEach(a => { const aim = n => { aimed = n; label(); }; a.addEventListener('pointerenter', e => e.pointerType === 'mouse' && aim(+a.dataset.n)); a.addEventListener('pointerleave', () => aim(0)); a.addEventListener('focus', () => a.matches(':focus-visible') && aim(+a.dataset.n)); a.addEventListener('blur', () => aim(0)); });
+let wasPaper = null, wasIn = null, wasNav = -1;
+const show = (el, o) => { el.style.opacity = o < .01 ? 0 : o.toFixed(3); const off = o < .5; if (el.inert !== off) { el.inert = off; el.classList.toggle('gone', off); } };
+const stages = scenes.map(el => [el.querySelector('.stage'), +el.dataset.scene]), exchanges = $$('.exchange').map(el => [el.querySelector('.voices'), +el.dataset.after]);
+const said = ['.w1', '.w2', '.w3', '.w4', '.w5'].map($), SAID = [[0, .24], [.12, .34], [.26, .60], [.62, .76], [.78, .99]];
 const letters = $$('.w3 b'), wave = new Float32Array(SAMPLES);
 function frame(now) {
   raf = 0; if (resting && now - last < 30) { raf = requestAnimationFrame(frame); return; } // quiet paper needs half the frames
   const dt = Math.min(.25, (now - last) / 1000 || 0), real = now - last; last = now;
   const moving = !paused && !calm.matches; if (moving) time += dt; if (fixed) { const t = /[?&]t=([\d.]+)/.exec(location.search); if (t) time = +t[1]; }
-  const at = locate(); let s = calm.matches ? Math.round(at) : at;
-  const p0 = progress(0), pEnd = progress(marks.length - 1), y = scrollY;
-  // Paper. The gap is how far the halves have parted.
-  const start = s < 1, finale = s > 9, gapO = Math.pow(clamp((p0 - .06) / .62), 2.1) * 1.9 + (s > 0 && start ? s * 1.5 : 0);
-  let gap = start ? gapO : finale ? (1 - span(pEnd, .02, .5)) * 1.9 + (1 - Math.min(1, (s - 9))) * .6 : 9;
-  if (gap < .0006) gap = 0;
-  const off = finale ? Math.max(0, y - (marks[marks.length - 1].end - vh)) / vh * 2 : 0;
-  const paper = start || finale, closed = gap === 0;
-  // Opening text rides the halves; the second pair stands in the gap.
-  const up = $('.upper'), low = $('.lower');
-  up.style.transform = `translateY(${(-gap * 50).toFixed(2)}vh)`; low.style.transform = `translateY(${(gap * 50).toFixed(2)}vh)`; up.style.visibility = low.style.visibility = gap > 1.5 ? 'hidden' : 'visible';
-  up.style.opacity = 1 - span(gap, .16, .36); show($('.within'), span(p0, .52, .68) * (1 - span(at, .04, .2)));
-  show($('.opening .stage'), at < 1 ? 1 : 0); if (at >= 1) up.style.visibility = low.style.visibility = 'hidden';
-  const early = p0 > .05 || at > 0; pen.style.visibility = early ? 'hidden' : '';
+  const y = scrollY, p0 = clamp(y / tearBy), exit = (y + vh - dockAt) / vh; // paper tears on the way in and rises again on the way out
+  const inside = p0 > .985 && exit < .45;
+  if (p0 < .4 && (film.at !== 1 || film.move || film.hold)) { Object.assign(film, { at: 1, move: null, hold: 0, auto: false, fall: 0, fell: false }); armed = true; sayMotion(); }
+  if (inside && armed) { armed = false; if (!calm.matches && !paused) film.auto = true; sayMotion(); }
+  const dip = inside || film.move?.cut ? advance(dt, moving) : 0, at = film.at;
+  const s = p0 < 1 && at === 1 ? span(p0, .62, 1) : at, start = p0 < 1, finale = exit > -.25;
+  let gap = start ? Math.pow(clamp((p0 - .02) / .9), 2) * 2.3 : finale ? .35 : 9; if (gap < .0006) gap = 0;
+  const off = finale ? 1 - 2 * (dockAt - y) / vh + gap - G.base : 0, covered = finale && off - gap > 1.7;
+  const paper = start || finale, closed = gap === 0 || covered;
+  const up = $('.upper'), low = $('.lower'), book = $('.object');
+  up.style.transform = `translateY(${(-gap * 50).toFixed(2)}vh)`; low.style.transform = `translateY(${(gap * 50).toFixed(2)}vh)`;
+  // The book goes down into the opening first.
+  const sink = span(gap, .03, .62); book.style.transform = `translate(0, -50%) scale(${(1 - sink * .55).toFixed(3)}) rotate(${(sink * -5).toFixed(2)}deg)`; book.style.filter = sink > .01 ? `brightness(${(1 - sink * .8).toFixed(2)})` : ''; book.style.opacity = 1 - span(gap, .34, .66);
+  $('.opening .stage').style.visibility = gap < 1.6 && !finale ? 'visible' : 'hidden'; up.style.opacity = low.style.opacity = 1 - span(gap, .22, .6); 
   // One set of words at a time. They leave before the strands move and arrive once the form has settled.
-  stages.forEach(([el, k]) => show(el, (1 - span(k - at, .06, .16)) * (1 - span(at - k, .05, .15)) * (k === 4 ? 1 - span((y - marks[4].top) / vh, .3, .6) : 1)));
-  let hush = 0; exchanges.forEach(([el, k]) => { const o = span(at, k + .20, k + .30) * (1 - span(at, k + .72, k + .82)); show(el, o); hush = Math.max(hush, o); el.querySelector('.wave').style.opacity = span(at, k + .34, k + .44); });
-  const closing = finale ? span(pEnd, .50, .64) : 0, second = finale ? span(pEnd, .66, .82) : 0;
-  $('#ground').style.opacity = closing; $('#water').style.opacity = second; $('.shore .stage').style.transform = `translateY(${(-off * 50).toFixed(2)}vh)`; $('.shore .stage').style.visibility = finale && off < 2 ? 'visible' : 'hidden';
-  seamTo = finale ? 1 : drawn ? 0 : seamTo; seam += (seamTo - seam) * (moving ? .06 : 1); if (Math.abs(seamTo - seam) < .003) seam = seamTo;
+  const on = span(p0, .93, 1) * (1 - span(exit, .0, .22)), fall = film.fall, m4 = span(fall, 0, .05);
+  stages.forEach(([el, k]) => show(el, on * (1 - dip) * (1 - span(k - at, .06, .16)) * (1 - span(at - k, .05, .15)) * (k === 4 ? 1 - m4 : 1)));
+  show($('#bar'), on); if (on > .5 !== wasIn) { wasIn = on > .5; document.body.classList.toggle('in-film', wasIn); }
+  let hush = dip; exchanges.forEach(([el, k]) => { const o = film.move?.told ? on * span(at, k + .20, k + .30) * (1 - span(at, k + .72, k + .82)) : 0; show(el, o); hush = Math.max(hush, o * .62); el.querySelector('.wave').style.opacity = film.move ? span(film.move.t, .34, .44) : 0; });
+  if (exit > .5) seamTo = 1; seam += (seamTo - seam) * (moving ? .06 : 1); if (Math.abs(seamTo - seam) < .003) seam = seamTo;
   if (sweep !== null && sweep < 1) { sweep = Math.min(1, sweep + dt / 1.3); const n = Math.round(ease(sweep) * SAMPLES); for (let i = 0; i < n; i++) ink[i] = 1; if (sweep === 1) ink.fill(1); world?.setLine(line, ink); }
   if (stroke?.fresh) trace();
   // The line eases from where the hand left it into its place between the voices.
   if (settle) { settle.t = Math.min(1, settle.t + dt / 1.1); const k = 1 - (1 - settle.t) ** 3; setLine(new Line(settle.from.map((v, i) => v + (settle.to[i] - v) * k), settle.t < 1), true); if (settle.t === 1) { settle = null; document.body.classList.remove('settling'); } }
   flash *= Math.exp(-dt * 2.2);
   // The Fall: the words fall apart, then nothing for a while.
-  const fall = scenes[4].querySelector('.falling').getBoundingClientRect(), fallP = clamp((vh * .5 - fall.top) / fall.height);
-  const w3 = $('.w3').getBoundingClientRect(), crash = clamp((vh * .42 - w3.top) / (vh * .8));
-  if (w3.top < vh && w3.bottom > -vh) letters.forEach((b, i) => { const d = Math.max(0, crash - ((i * 7) % 12) / 12 * .35); b.style.transform = calm.matches ? '' : `translateY(${(d * d * 190).toFixed(1)}vh) rotate(${(d * ((i * 37) % 60 - 30)).toFixed(1)}deg)`; });
-  if (fallP > 0 && fallP < 1) words.forEach(w => { const t = w.getBoundingClientRect().top / vh; w.style.opacity = span(t, .07, .19); });
-  const deep = y > marks[4].top - vh && y < marks[5].top ? span(fallP, .28, .72) : 0;
-  const lift = clamp(s - 4);
+  said.forEach((w, i) => { const [a, b] = SAID[i]; w.style.opacity = on * span(fall, a, a + .04) * (1 - span(fall, b - .04, b)); });
+  if (fall > .2 && fall < .7) letters.forEach((b, i) => { const d = Math.max(0, clamp((fall - .40) / .2) - ((i * 7) % 12) / 12 * .35); b.style.transform = `translateY(${(d * d * 190).toFixed(1)}vh) rotate(${(d * ((i * 37) % 60 - 30)).toFixed(1)}deg)`; });
+  const deep = span(fall, .40, .62), lift = clamp(s - 4);
   still += (((now - stillAt > 700) ? 1 : 0) - still) * (moving ? dt * .45 : 1);
   let heard = 0; level *= .93; const buf = playing && sound.wave(); if (buf) { for (let i = 0; i < SAMPLES; i++) { wave[i] = buf[i * 2] * Math.min(1, i / 30, (SAMPLES - i) / 30); heard += Math.abs(wave[i]); } world?.setAudio(wave); level = Math.max(level, clamp(heard / SAMPLES * 5.5)); }
   aud += ((playing ? 1 : 0) - aud) * .1;
   hand.x += (hand.tx - hand.x) * .12; hand.y += (hand.ty - hand.y) * .12; hand.z += ((moving ? hand.on : 0) - hand.z) * .08;
   sound.setScene(s, deep * (1 - lift));
-  document.body.classList.toggle('mute-lines', deep > .8); document.body.classList.toggle('tail', off > .02 && y >= lastScroll); lastScroll = y;
-  const isPaper = paper && gap < .75; if (isPaper !== wasPaper) { wasPaper = isPaper; document.body.classList.toggle('on-paper', isPaper); }
-  const nav = Math.round(s) - 1; if (nav !== wasNav) { wasNav = nav; $$('.thread a').forEach(a => +a.dataset.n === nav ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); document.body.classList.toggle('in-music', s > 1.6 && s < 9.4); }
+  const isPaper = !finale ? gap < .9 : off - gap > .62; if (isPaper !== wasPaper) { wasPaper = isPaper; document.body.classList.toggle('on-paper', isPaper); }
+  const nav = Math.round(at); if (nav !== wasNav) { wasNav = nav; label(); $$('.route a').forEach(a => +a.dataset.n === nav ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')); }
+  const frac = clamp((at - 1 + (film.auto && !film.move && nav < LAST ? .5 * Math.min(1, film.hold / DWELL[nav]) : 0)) / (LAST - 1) * .92 + .04); $('.route .done').style.clipPath = `inset(-50% ${(100 - frac * 100).toFixed(2)}% -50% 0)`;
   if (world) {
     const a = Math.floor(s), f = s - a, c = COL[a].map((v, i) => v + (COL[Math.min(10, a + 1)][i] - v) * f);
-    world.render({ uA: A, uT: time + (calm.matches ? 40 : 0), uS: s, uGap: Math.min(gap, 4), uBase: G.base, uOff: off, uBreak: Math.max(deep * (1 - lift), 0) * 1.05, uStill: calm.matches ? .8 : still, uAud: aud * (calm.matches ? .2 : 1), uLevel: calm.matches ? 0 : level * aud, uHush: hush * (calm.matches ? .8 : .62), uShore: G.shore, uSway: G.sway, uSpread: G.spread, uDeep: fallP + (y - marks[4].top) / vh * .15,
+    world.render({ uA: A, uT: time + (calm.matches ? 40 : 0), uS: s, uGap: Math.min(gap, 4), uBase: G.base, uOff: off, uBreak: Math.max(deep * (1 - lift), 0) * 1.05, uStill: calm.matches ? .8 : still, uAud: aud * (calm.matches ? .2 : 1), uLevel: calm.matches ? 0 : level * aud, uHush: hush, uShore: G.shore, uSway: G.sway, uSpread: G.spread, uDeep: fall, uTop: finale ? 0 : 1, covered,
       uPaper: paper ? 1 : 0, uInk: inkAll, uSeam: seam, uFlash: flash, uCol: c, uPointer: [hand.x, hand.y, hand.z],
       uRing: G.ring, uWell: G.well, uFace: G.face, uFan: G.fan, uFanR: G.fanR, uShaft: G.shaft, uBolt: G.bolt, uRiver: G.river, uRiverX: G.riverX, uHz1: G.hz1, uHz2: G.hz2, uHz5: G.hz5, uHz6: G.hz6 });
   }
@@ -195,26 +222,49 @@ function wake(more = true) { if (more) awake = 6; if (!raf && !document.hidden) 
 document.addEventListener('visibilitychange', () => wake());
 
 /* ── travel ── */
-function go(e) { e?.preventDefault(); drawn ||= !!line; const m = marks[0]; scrollTo({ top: m.top + (m.end - m.top - vh) * .72, behavior: calm.matches ? 'auto' : 'smooth' }); $('.within').tabIndex = -1; $('.within').focus({ preventScroll: true }); }
-$('#descend').addEventListener('click', go);
+let gliding = 0;
+function glide(top, seconds) {
+  cancelAnimationFrame(gliding); if (!seconds || calm.matches) { scrollTo({ top, behavior: 'instant' }); wake(); return; }
+  const from = scrollY, t0 = performance.now(), step = n => { const t = clamp((n - t0) / 1000 / seconds); scrollTo({ top: from + (top - from) * ease(t), behavior: 'instant' }); if (t < 1) gliding = requestAnimationFrame(step); }; gliding = requestAnimationFrame(step);
+}
+for (const t of ['wheel', 'touchstart', 'keydown']) addEventListener(t, () => cancelAnimationFrame(gliding), { passive: true });
+const inFilm = () => scrollY >= tearBy - 2 && scrollY + vh * .6 < dockAt;
+function visit(el, quick) {
+  const beat = +el.dataset.scene;
+  if (beat) { armed = false; if (!inFilm()) glide(journey.offsetTop, 0); travel(beat); setTimeout(() => el.querySelector('h2')?.focus({ preventScroll: true }), 950); return; }
+  const far = Math.abs(el.offsetTop - scrollY) / vh, over = scrollY < dockAt - vh !== el.offsetTop < dockAt - vh; // a buyer is not sent through the dark on the way
+  glide(el.id === 'top' ? 0 : el.offsetTop, quick || over ? 0 : Math.min(1.5, .5 + far * .28)); el.querySelector('h2[tabindex]')?.focus({ preventScroll: true });
+}
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[href^="#"]'); if (!a || a.id === 'descend' || a.hash === '#inside') return; const el = document.getElementById(a.hash.slice(1)); if (!el) return;
-  e.preventDefault(); $('#index').open && $('#index').close(); jump(el); history.replaceState(null, '', a.hash === '#top' ? location.pathname : a.hash);
+  const a = e.target.closest('a[href^="#"]'); if (!a) return; const el = document.getElementById(a.hash.slice(1)); if (!el) return;
+  e.preventDefault(); $('#index').open && $('#index').close(); visit(el); try { history.replaceState(null, '', a.hash === '#top' ? location.pathname + location.search : a.hash); } catch { /* sandboxed */ }
 });
-// Long jumps cut straight there. Nobody asked for a two minute smooth scroll.
-function jump(el) { scrollTo({ top: el.getBoundingClientRect().top + scrollY + (el.matches('.shore') ? el.offsetHeight - vh : 0), behavior: 'instant' }); (el.querySelector('h2[tabindex]') || el).focus?.({ preventScroll: true }); measure(); wake(); }
-$('#again').addEventListener('click', () => { seam = seamTo = 1; ready(); inkAll = 0; seam = seamTo = 1; offer('Your last line held. Go through it, or draw another.'); scrollTo({ top: 0, behavior: 'instant' }); $('.lower').style.visibility = 'visible'; $('#through').focus({ preventScroll: true }); wake(); });
+$('#go').addEventListener('click', async () => { armed = false; Object.assign(film, { at: 1, move: null, hold: 0, fall: 0, fell: false }); audio.pause(); if (!sound.on) await toggleSound(); glide(journey.offsetTop, 2.6); play(); $('#the-wave h2').focus({ preventScroll: true }); });
+$('#again').addEventListener('click', play);
+addEventListener('keydown', e => { if (!inFilm() || e.target.closest('input, dialog, [role=tablist]') || document.querySelector('dialog[open]')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); travel((film.move?.to ?? Math.round(film.at)) + d); } });
+let finger = null; journey.addEventListener('touchstart', e => { finger = e.target.closest('.player, .route') ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+journey.addEventListener('touchend', e => { if (!finger) return; const dx = e.changedTouches[0].clientX - finger[0], dy = e.changedTouches[0].clientY - finger[1]; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) travel((film.move?.to ?? Math.round(film.at)) - Math.sign(dx)); }, { passive: true });
 
-// Words that are not on stage are still read aloud and reachable. Focusing one brings its scene.
-$('main').addEventListener('focusin', e => { const el = e.target.closest('.movement'); if (el && Math.abs(locate() - +el.dataset.scene) > .05) { scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: 'instant' }); wake(); } });
+/* ── the book's two voices ── */
+const tabs = $$('[role=tab]'), pick = (i, focus) => { tabs.forEach((t, j) => { t.setAttribute('aria-selected', i === j); t.tabIndex = i === j ? 0 : -1; $('#p' + j).hidden = i !== j; }); if (focus) tabs[i].focus(); };
+tabs.forEach((t, i) => { t.addEventListener('click', () => pick(i)); t.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); pick((i + d + tabs.length) % tabs.length, true); } }); });
+
+/* ── the shop ── */
+const WHAT = { book: 'The book', audiobook: 'The audiobook', music: 'The music' };
+$$('.soon').forEach(b => b.addEventListener('click', () => { $('#soonTitle').textContent = WHAT[b.dataset.what] + ' isn’t on sale here yet.'; $('#soon').showModal(); }));
+$('#taste').addEventListener('click', () => start(0)); $('#soonSong').addEventListener('click', () => { $('#soon').close(); if (current !== 0 || !playing) start(0); }); $('#soonPlay').addEventListener('click', () => { $('#soon').close(); $('#go').click(); });
 
 /* ── controls ── */
-$('#sound').addEventListener('click', async e => { await sound.toggle(); e.target.setAttribute('aria-pressed', sound.on); e.target.textContent = sound.on ? 'Sound on' : 'Sound off'; });
-const sayMotion = () => { const on = !paused && !calm.matches; $('#motion').setAttribute('aria-pressed', !on); $('#motion').textContent = on ? 'Pause motion' : 'Play motion'; document.documentElement.classList.toggle('lively', on); };
+async function toggleSound() { await sound.toggle(); const b = $('#sound'); b.setAttribute('aria-pressed', sound.on); b.textContent = sound.on ? 'Sound on' : 'Sound off'; }
+$('#sound').addEventListener('click', toggleSound);
+// Pause stops everything that moves. Play starts the film from where it stands.
+function sayMotion() { const on = !paused && !calm.matches; $('#motion').textContent = on && (film.auto || film.at >= LAST) ? 'Pause' : 'Play'; $('#motion2').textContent = on ? 'Pause motion' : 'Play motion'; const root = document.documentElement, was = root.classList.contains('lively'); root.classList.toggle('lively', on); if (was !== on && G) measure(); }
 sayMotion(); still0.addEventListener('change', () => { sayMotion(); wake(); });
-$('#motion').addEventListener('click', () => { if (calm.matches) { calm.asked = true; paused = false; } else paused = !paused; sayMotion(); wake(); });
+$('#motion').addEventListener('click', () => { if ($('#motion').textContent === 'Pause') { paused = true; film.auto = false; sayMotion(); wake(); } else play(); });
+$('#motion2').addEventListener('click', () => { if (calm.matches) { calm.asked = true; paused = false; } else paused = !paused; if (paused) film.auto = false; sayMotion(); wake(); });
 $$('dialog').forEach(d => { d.querySelector('.close').addEventListener('click', () => d.close()); d.addEventListener('click', e => { if (e.target === d) d.close(); }); });
-$('#openIndex').addEventListener('click', () => $('#index').showModal());
+// An open dialog covers the page, so the player comes along.
+$('#openIndex').addEventListener('click', () => { $('#index').append($('#player')); $('#index').showModal(); }); $('#index').addEventListener('close', () => document.body.append($('#player')));
 $$('.sleeve').forEach(b => b.addEventListener('click', () => { const d = $('#sleeve'); d.querySelector('img').src = b.dataset.cover; d.style.setProperty('--cover', `url("${new URL(b.dataset.cover, location.href)}")`); d.querySelector('img').alt = b.dataset.title + ' sleeve'; d.querySelector('p').textContent = b.dataset.title; d.showModal(); }));
 
 /* ── songs ── */
@@ -223,7 +273,7 @@ const songs = [...new Map($$('.movement .track').map(b => [b.dataset.id, b.datas
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 async function start(i) {
   if (i === current && audio.src && !audio.ended && !audio.error) { audio.paused ? audio.play().catch(fail) : audio.pause(); return; }
-  current = i; const s = songs[i]; $('#player').hidden = false; document.body.classList.add('has-player'); $('#nowTitle').textContent = s.title; $('#nowMovement').textContent = s.movement + ' · Instrumental study';
+  film.auto = false; sayMotion(); current = i; const s = songs[i]; $('#player').hidden = false; document.body.classList.add('song'); $('#nowTitle').textContent = s.title; $('#nowMovement').textContent = 'Study · ' + s.movement;
   sound.attach(audio); sound.ctx.resume(); audio.pause();
   try { // Whole file first, so seeking works on servers without range requests.
     const r = await fetch(`../Wave/assets/studies/${s.id}.mp3`); if (!r.ok) throw new Error(r.status); const blob = await r.blob(); if (current !== i) return;
@@ -236,10 +286,10 @@ function state(v) { playing = v; document.body.classList.toggle('playing', v); s
 audio.addEventListener('play', () => state(true)); audio.addEventListener('pause', () => state(false));
 audio.addEventListener('ended', () => { if (current + 1 < songs.length) start(current + 1); });
 audio.addEventListener('timeupdate', () => { const p = audio.duration ? audio.currentTime / audio.duration : 0; if (!seeking) $('#seek').value = p * 1000; $('.seek .done').style.clipPath = `inset(-50% ${(100 - p * 100).toFixed(2)}% -50% 0)`; $('#time').textContent = clock(audio.currentTime); $('#seek').setAttribute('aria-valuetext', `${clock(audio.currentTime)} of ${clock(audio.duration || 0)}`); });
-let seeking = false; $('#seek').addEventListener('input', e => { seeking = true; if (audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; }); $('#seek').addEventListener('change', () => { seeking = false; });
-document.addEventListener('click', e => { const b = e.target.closest('.track'); if (b) start(songs.findIndex(s => s.id === b.dataset.id)); });
+let opener = null, seeking = false; $('#seek').addEventListener('input', e => { seeking = true; if (audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; }); $('#seek').addEventListener('change', () => { seeking = false; });
+document.addEventListener('click', e => { const b = e.target.closest('.track'); if (b) opener = b; if (b) start(songs.findIndex(s => s.id === b.dataset.id)); });
 $('#play').addEventListener('click', () => audio.paused ? audio.play().catch(fail) : audio.pause()); $('#next').addEventListener('click', () => start((current + 1) % songs.length));
-$('#closePlayer').addEventListener('click', () => { audio.pause(); $('#player').hidden = true; document.body.classList.remove('has-player'); scenes[clamp(Math.round(locate()), 0, 10)].querySelector('h2[tabindex]')?.focus({ preventScroll: true }); });
+$('#closePlayer').addEventListener('click', () => { audio.pause(); $('#player').hidden = true; document.body.classList.remove('song'); opener?.isConnected && opener.focus({ preventScroll: true }); });
 
 /* ── the print ── */
 $('#keep').addEventListener('click', async () => {
@@ -249,19 +299,22 @@ $('#keep').addEventListener('click', async () => {
   x.strokeStyle = x.fillStyle = '#2b1e13'; x.lineJoin = x.lineCap = 'round'; x.textAlign = 'center';
   const path = (pts, f) => { x.beginPath(); pts.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](...f(p))); x.stroke(); };
   x.strokeStyle = '#a97a2c'; x.lineWidth = 9; path(Array.from({ length: 401 }, (_, i) => [i / 400, line.H(i / 400) / LIMIT]), p => [p[0] * 2400, 480 - p[1] * 170]); x.strokeStyle = '#2b1e13';
-  const names = $$('.plate li a').map(a => a.textContent);
+  const names = ['The Wave', ...$$('.movement h2').map(h => h.textContent)];
   names.forEach((name, i) => { const row = Math.floor(i / 3), n = Math.min(3, names.length - row * 3), cx = 1200 + (i % 3 - (n - 1) / 2) * 720, cy = 1040 + row * 730, R = 270;
     for (const f of figure(i + 1, line)) { x.lineWidth = f.w * 2.4; x.globalAlpha = f.o; path(f.p, p => [cx + p[0] * R, cy - p[1] * R]); } x.globalAlpha = 1; x.font = '46px "Cormorant Garamond", serif'; x.fillText(name, cx, cy + 368); });
   x.font = 'italic 62px "Cormorant Garamond", serif'; x.fillText('You were the water the whole way down.', 1200, 3046);
   x.font = '34px "Cormorant Garamond", serif'; x.fillText('The Machine Beneath · J.K. Moreno · The Wave', 1200, 3120);
   c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'one-line.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); $('#note').textContent = 'Saved as one-line.png.'; }, 'image/png');
 });
-$('#send').addEventListener('click', async () => { const url = `${location.origin}${location.pathname}#w=${line.encode()}`; try { await navigator.clipboard.writeText(url); $('#note').textContent = 'Link copied. Whoever opens it goes down through your line.'; } catch { $('#note').textContent = url; } });
+$('#send').addEventListener('click', async () => { const url = `${location.origin}${location.pathname}#w=${line.encode()}`; try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: 'The Machine Beneath', url }).catch(e => { if (e.name !== 'AbortError') throw e; }); return; } await navigator.clipboard.writeText(url); $('#note').textContent = 'Link copied. Whoever opens it goes down through your line.'; } catch { $('#note').innerHTML = '<label>Copy this link <input readonly></label>'; const i = $('#note input'); i.value = url; i.focus(); i.select(); } });
 
 /* ── begin ── */
 let sized = [0, 0];
 function resize() { const w = innerWidth, h = innerHeight; if (w === sized[0] && Math.abs(h - sized[1]) < 130 && matchMedia('(pointer:coarse)').matches) return; sized = [w, h]; world?.resize(); measure(); world?.setLine(line, ink); wake(); }
 addEventListener('resize', resize); new ResizeObserver(() => { measure(); wake(); }).observe($('main'));
 setLine(line, true); resize(); document.fonts.ready.then(() => { measure(); wake(); });
-if (location.hash && !given) { const el = document.getElementById(location.hash.slice(1)); if (el) requestAnimationFrame(() => jump(el)); }
+if (given) $('.own').insertAdjacentHTML('afterbegin', '<span>Someone sent you this line.</span> ');
+if (!kept && !given && !calm.matches) { sweep = 0; ink.fill(0); } else ink.fill(1);
+world?.setLine(line, ink);
+if (location.hash && !given) { const el = document.getElementById(location.hash.slice(1)); if (el) requestAnimationFrame(() => visit(el, true)); }
 document.documentElement.classList.add('ready');

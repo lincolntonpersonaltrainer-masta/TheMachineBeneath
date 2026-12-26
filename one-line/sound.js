@@ -55,7 +55,7 @@ export class Sound {
       const i = this.step++, n = this.notes, k = i % 8, pan = (k / 7 * 2 - 1) * .7, t = this.next;
       if (order === 'as drawn') { if (i % 10 < 8) this.ping(this.pitch(n[i % 10], root), t, ring, level, (i % 10 / 7 * 2 - 1) * .7); }
       if (order === 'climbing') this.ping(this.pitch(n[k] + (i >> 3) % 3 * 2, root), t, ring, level * (.6 + .4 * (k % 2 ? 0 : 1)), pan);
-      if (order === 'falling') this.ping(this.pitch(n[7 - k] - i % 24 / 4, root) * 2 ** (-(i % 24) / 48), t, ring, level, -pan);
+      if (order === 'falling') this.ping(this.pitch(n[7 - k] - (i % 24 >> 2), root) * 2 ** (-(i % 24) / 48), t, ring, level, -pan);
       if (order === 'one note') { this.ping(this.pitch(n[0] % 3, root), t, ring, level); this.ping(this.pitch(n[0] % 3, root) * 1.5, t + .06, ring * .7, level * .4); }
       if (order === 'pairs') { this.ping(root / 2, t, .5, k % 2 ? .4 : 1); if (k % 4 < 3) this.ping(this.pitch(n[k], root), t, ring, level * .7, pan); }
       if (order === 'chords' && k % 2 === 0) [0, 2, 4].forEach((d, j) => this.ping(this.pitch(n[k] + d, root), t + j * .07, ring, level * .55, (j - 1) * .5));

@@ -2,7 +2,17 @@
 
 A separate interpretation of The Machine Beneath. Nothing outside this folder was changed.
 
-The visitor draws one line across the book's paper. The paper tears along it. The same line becomes the sea, the ring of Being, the bolt of Becoming, the shaft of The Fall, the horizon of Holding, the river of Return, the rims and the dawn of the two Ceremonies, then the artist's profile, and at the end the gold seam that closes the page. Every form is computed from that visitor's line, so "You were the water the whole way down" is a statement of fact.
+A page that sells one thing in three forms: the book, the audiobook and the music. It is about six screens long.
+
+1. **The opening.** The book, what it is, "Get the book" and "Play the journey".
+2. **The journey.** One screen that plays for about 90 seconds: seven movements, 44 songs and "Who is the Wave?". Watch it, tap a symbol, swipe or use the arrow keys, or scroll on.
+3. **Two voices.** Six exchanges between Ocean and Wave, a tap each.
+4. **Three ways in.** The book, the audiobook, the music.
+5. **The ground was never gone.** The line mended in gold, and a last way to buy.
+
+"Get it" stays in the header all the way.
+
+One line crosses the book's paper, and visitors can draw their own. The paper tears along it. The same line becomes the sea, the ring of Being, the bolt of Becoming, the shaft of The Fall, the horizon of Holding, the river of Return, the rims and the dawn of the two Ceremonies, then the artist's profile, and at the end the gold seam that closes the page. Every form is computed from that visitor's line, so "You were the water the whole way down" is a statement of fact.
 
 ## Run it
 
@@ -14,32 +24,38 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Open `http://127.0.0.1:8765/one-line/`.
 
+## Connect the shop
+
+Put the links, and prices if wanted, in `offers.json`, then run `python3 build.py`. A button without a link says that it is not on sale here yet.
+
 ## Files
 
 | File | What it does |
 |---|---|
 | `index.html` | Written by `build.py` from `../Wave/catalog.json`. Edit the script, not the page |
+| `offers.json` | Shop links and prices. All empty for now |
 | `shapes.js` | The line, its layout on each screen shape, song positions, the seven printed figures |
 | `gl.js` | WebGL 2. Strands, dust, skies and water that reflect the line, torn paper |
 | `sound.js` | Off until asked. Reads the line as eight notes and plays them differently in each movement |
-| `main.js` | Drawing, scroll, songs, print, link |
+| `main.js` | Drawing, the timed journey, songs, print, link |
 | `face.js` | Profile traced from `../Wave/assets/wave-persona.webp` |
 
 ## What is kept, and what is new
 
 - Book text, quotes, titles, track order, credits and dates come from the existing site. All seven sleeves open unaltered.
 - Songs play the existing instrumental studies and say so. Dates are marked provisional.
-- New interface copy, for the author to approve: "Draw a line across the page." "Your last line held." "This was one line." The placing of the six Ocean and Wave exchanges along the descent is also new.
+- New interface copy, for the author to approve: the sentence under the headline, "Two voices share this book." and its paragraph, "Three ways in." and the line under each offer, and the button labels. The six Ocean and Wave exchanges are word for word from the earlier book pages in this repository.
 - Left out on purpose: the invented sample leaves, the synthetic narration, the word studies and the format concepts. They are placeholders, and this version has no need of them.
 
 ## Access
 
-Everything works by keyboard: "Draw one for me" draws, "Go through it" descends, "All songs" lists all 44. A device set to reduce motion starts with a finished still for each scene, and "Play motion" starts it moving. Motion can be paused. Lightning strikes once every 3.8 seconds with one softer echo, to stay well under three flashes a second. The line lives in the visitor's browser and in the link they choose to copy, nowhere else.
+Everything works by keyboard: the symbols and arrow keys move through the journey, "Draw one for me" draws, "All songs" lists all 44. The journey never starts by itself when motion is reduced. A device set to reduce motion starts with a finished still for each scene, and "Play" starts it moving. Motion can be paused. Lightning strikes once every 3.8 seconds with one softer echo, to stay well under three flashes a second. The line lives in the visitor's browser and in the link they choose to copy, nowhere else.
 
 `?quality=0.6` fixes the canvas scale for repeatable captures, and `&t=12` holds the clock.
 
+
 ## Review
 
-One independent judge reviewed three rounds: no, no, then yes with no blockers. The quick polish it listed was done afterwards and checked in Chromium, but the judge has not seen those last changes.
+The first version, about 41 screens long, passed its own review. This rebuild was judged by a new independent judge on goal, experience, ease of use, selling and length: no, no, then yes with no blockers.
 
-Still open: the balance of the sound by ear, real frame rate, physical phones, screen readers. Two of its smaller notes remain. On phones, playing a song makes the strands swell into the "See the sleeve" row, and a bright strand can pass behind some of the Wave's replies.
+Still open: real phones and computers, including how fast "Get the book" answers on them, the sound by ear, and screen readers. While a song plays, pointing at a symbol does not show its name in the bar. The page also needs the author's own sentence or two on what kind of book this is and who it is for.

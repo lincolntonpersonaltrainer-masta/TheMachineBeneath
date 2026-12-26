@@ -1,0 +1,5 @@
+{
+  "book": { "url": "", "price": "" },
+  "audiobook": { "url": "", "price": "" },
+  "music": { "url": "", "price": "" }
+}

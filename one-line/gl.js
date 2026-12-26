@@ -220,12 +220,12 @@ vec3 world(int k,vec2 p){
 void main(){int k=int(floor(uS));float m=fract(uS);vec3 c=world(k,sc);if(m>.001)c=mix(c,world(min(k+1,10),sc),smoothstep(.15,.85,m));o=vec4(c,1.);}`;
 
 const FINAL_F = COMMON + GLOW + `in vec2 sc;out vec4 o;
-uniform sampler2D uWorld,uPlaster;uniform float uHush,uPaper,uInk,uSeam,uFlash,uPxY,uHead;
+uniform sampler2D uWorld,uPlaster;uniform float uHush,uPaper,uInk,uSeam,uFlash,uPxY,uHead,uTop;
 float lineY(float x){return uBase+L0(clamp(x/uA*.5+.5,.001,.999)).r;}
 vec3 sheet(vec2 p){float r=1008./1560.;vec2 uv=uA>r?vec2(p.x/uA,p.y*r/uA):vec2(p.x/r,p.y);uv=uv*.5*.96+.5;uv=1.-abs(mod(uv,2.)-1.);
  vec3 t=texture(uPlaster,vec2(uv.x,uv.y)).rgb; float f=fbm(p*vec2(34.,21.)),g=noise(p*vec2(210.,240.)),h=fbm(p*1.7+3.);
  float fib=smoothstep(.80,.90,noise(p*vec2(16.,130.)+f*4.))*.022+smoothstep(.82,.92,noise(p*vec2(110.,18.)+f*4.))*.016;
- t=mix(vec3(.93,.90,.835),t*vec3(1.02,1.,.96),.86); return t*(.945+.06*f+.035*g+.03*h-fib); }
+ t=mix(vec3(.93,.90,.835),t*vec3(1.02,1.,.96),uTop>.5?.86:.42); return t*(.945+.06*f+.035*g+.03*h-fib); }
 // light through water, moving slowly over the sheet
 float sun(vec2 p){float a=noise(p*2.1+vec2(uT*.13,-uT*.09)),b=noise(p*2.6+vec2(-uT*.11,uT*.12)+5.),f=pow(max(0.,1.-abs(a-b)*2.),4.);return .96+.055*f+.07*(noise(p*.8+uT*.06)-.5);}
 // cracks leave the tear, wander, fork once and die at their own length
@@ -261,7 +261,7 @@ void main(){
   vec2 p=sc-vec2(0.,uOff); float da,db;
   vec4 a=vec4(0),b=a; bool closed=uGap<.0005;
   if(closed){da=p.y-lineY(p.x);db=-da;a=vec4(sheet(p),1.);if(uFlash>.02)a.rgb=mix(a.rgb,vec3(.20,.13,.065),.85*splits(p+(da>0.?3.:-3.),abs(da),uFlash*.12));b=a;}
-  else{a=half_(p,1.,uGap,da);b=half_(p,-1.,uGap,db);}
+  else{if(uTop>.5)a=half_(p,1.,uGap,da);else da=-9.;b=half_(p,-1.,uGap,db);}
   float sh=max(exp(-max(0.,-da)*7.)*.75,exp(-max(0.,-db)*12.)*.45)*smoothstep(0.,.12,uGap);
   col*=1.-sh*.85;
   float dist=1.;
@@ -361,7 +361,7 @@ export function createWorld(canvas, plasterUrl, quality) {
       s.uLine = 0; s.uGold = 1; s.uWorld = 2; s.uPlaster = 3; s.uN = quality.strands; s.uSeg = quality.segments;
       s.uPx = [scale, 1 / canvas.clientHeight]; s.uPxY = 2 / H; s.uHead = 108 / canvas.clientHeight;
       bind(0, lineTex);
-      const dark = !(s.uPaper > .5 && s.uGap < .0005);
+      const dark = !(s.uPaper > .5 && s.uGap < .0005) && !s.covered;
       if (dark) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, gold.f); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
