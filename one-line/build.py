@@ -1,6 +1,6 @@
 """Write index.html from ../Wave/catalog.json. Run from anywhere: python one-line/build.py"""
 from datetime import date
-from html import escape as e
+from html import escape
 from pathlib import Path
 import json
 here = Path(__file__).resolve().parent
@@ -11,6 +11,8 @@ SPEAK = {  # Ocean and Wave, word for word from the book page
     2: ('The having<br>buries the being.', 'I have always been the one<br>behind my eyes.'),
     3: ('The machine is not cruel.<br>It is not kind.', 'I have fallen through every floor<br>I built to stand on.'),
 }
+def e(s, quote=True):
+    return escape(s.replace("'", '\u2019'), quote)
 def day(s):
     d = date.fromisoformat(s); return f'{d.day} {d:%B %Y}'
 def voices(o, w, cls=''):
@@ -23,7 +25,7 @@ def quote(a):
     return '<blockquote class="quote">' + '<br>'.join(map(e, a['quote'].split('\n'))) + '</blockquote>'
 def movement(a):
     n = a['n']; head = f'''<header><h2 tabindex="-1">{e(a["title"])}</h2>
-      <p class="facts"><span class="no">Movement {NUM[n-1]}</span><span>Provisional date {day(a["release"])}</span><button type="button" class="sleeve" data-cover="../Wave/assets/covers/{a["cover"]}" data-title="{e(a["title"])}">See the sleeve</button></p></header>'''
+      <p class="facts"><span>Movement {NUM[n-1]}</span><button type="button" class="sleeve" data-cover="../Wave/assets/covers/{a["cover"]}" data-title="{e(a["title"])}">See the sleeve</button></p></header>'''
     if n == 3:
         l = a['quote'].split('\n'); assert l == ['This is it.', 'The complete', 'annihilation', 'of', 'me.']
         letters = ''.join(f'<b>{c}</b>' for c in l[2])
@@ -33,10 +35,10 @@ def movement(a):
         extra = '<p class="wave hold"><span class="sr">Wave: </span>And something holds.</p>' if n == 4 else ''
         body = f'<div class="stage">{head}{quote(a)}{extra}{tracks(a)}</div>'
     s = f'  <section class="movement m{n}" id="{a["slug"]}" data-scene="{n+1}">{body}</section>\n'
-    if n in SPEAK: s = f'  <div class="exchange">{voices(*SPEAK[n])}</div>\n' + s
+    if n in SPEAK: s = f'  <div class="exchange" data-after="{n}">{voices(*SPEAK[n])}</div>\n' + s
     return s
 nav = ''.join(f'<a href="#{a["slug"]}" data-n="{a["n"]}"><span aria-hidden="true">{a["glyph"]}</span><em>{e(a["title"])}</em></a>' for a in cat['albums'])
-index = ''.join(f'<section><h3><a href="#{a["slug"]}"><span aria-hidden="true">{a["glyph"]}</span>{e(a["title"])}</a></h3>{tracks(a)}</section>' for a in cat['albums'])
+index = ''.join(f'<section><h3><a href="#{a["slug"]}"><svg viewBox="-1.12 -1.12 2.24 2.24" data-form="{a["n"]+1}" aria-hidden="true"></svg>{e(a["title"])}</a></h3><p>{day(a["release"])}</p>{tracks(a)}</section>' for a in cat['albums'])
 plate = ''.join(f'<li><svg viewBox="-1.12 -1.12 2.24 2.24" data-form="{k}" aria-hidden="true"></svg><a href="#{s}">{e(t)}</a></li>' for k, s, t in
     [(1, 'the-wave', 'The Wave')] + [(a['n'] + 1, a['slug'], a['title']) for a in cat['albums']])
 html = f'''<!doctype html>
@@ -78,7 +80,7 @@ html = f'''<!doctype html>
       <div class="lower">
         <div class="invite" id="invite">
           <p id="inviteText">Draw a line across the page.</p>
-          <p class="choices"><button type="button" id="invent">Draw one for me</button></p>
+          <p class="choices"><a href="#inside" id="through" hidden>Go through it</a><button type="button" id="invent">Draw one for me</button></p>
         </div>
         <div class="answer" id="answer" hidden>
           <p class="wave" id="reply" tabindex="-1"><span class="sr">Wave: </span>I am real, I am real, I am real,<br>I am here.</p>
@@ -119,7 +121,7 @@ html = f'''<!doctype html>
     <div>
       <h2><cite>The Machine Beneath</cite></h2><p>J.K. Moreno</p>
       <p class="choices"><button type="button" id="again">Begin again</button></p>
-      <p class="fine">Songs play short instrumental studies until the recordings are released. Dates are provisional.<br>© 2025 The Wave · <a href="https://themachinebeneath.com">themachinebeneath.com</a></p>
+      <p class="fine">Songs play short instrumental studies until the recordings are released. Release dates are provisional.<br>© 2025 The Wave · <a href="https://themachinebeneath.com">themachinebeneath.com</a></p>
     </div>
   </section>
 </main>
@@ -132,7 +134,7 @@ html = f'''<!doctype html>
   <button type="button" id="next">Next</button><button type="button" id="closePlayer" aria-label="Close player">Close</button>
 </aside>
 
-<dialog id="index" aria-label="All songs"><button type="button" class="close">Close</button><div class="columns">{index}</div></dialog>
+<dialog id="index" aria-label="All songs"><button type="button" class="close">Close</button><p class="wave">Seven movements. Dates are provisional.</p><div class="columns">{index}</div></dialog>
 <dialog id="sleeve" aria-label="Sleeve"><button type="button" class="close">Close</button><img alt=""><p></p></dialog>
 <noscript><style>.answer[hidden],.within{{display:block!important;opacity:1!important}}.invite{{display:none}}</style></noscript>
 </body>

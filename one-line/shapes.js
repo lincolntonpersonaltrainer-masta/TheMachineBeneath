@@ -2,7 +2,7 @@
 // these versions place the song titles and draw the printed plate.
 import { FACE } from './face.js';
 
-export const SAMPLES = 512;
+export const SAMPLES = 512, POINTS = 128;
 export const LIMIT = 0.3; // tallest a drawn line may stand, in half screen heights
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -43,8 +43,8 @@ const held = (arr, u) => {
 export const jag = v => at(JAG, v) * 0.7 + at(JAG, v * 3.1) * 0.3;
 
 export class Line {
-  constructor(points) { // 64 heights, each -1..1 of LIMIT
-    this.points = points.map(v => clamp(v, -1, 1));
+  constructor(points, free) { // POINTS heights, each -1..1 of LIMIT. A line still being drawn may go anywhere.
+    this.points = free ? points : points.map(v => clamp(v, -1, 1));
     const p = this.points, n = p.length;
     this.h = new Float32Array(SAMPLES);
     for (let i = 0; i < SAMPLES; i++) {
@@ -68,17 +68,23 @@ export class Line {
   static decode(text) {
     try {
       const raw = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
-      if (raw.length !== 64) return null;
+      if (raw.length !== POINTS) return null;
       return new Line([...raw].map(c => c.charCodeAt(0) / 127.5 - 1));
     } catch { return null; }
   }
-  static invent(seed = Math.random() * 1e9) {
+  // The whole gesture, scaled to fit between the two voices. Peaks stay peaks.
+  settled() {
+    const hi = Math.max(...this.points), lo = Math.min(...this.points), k = Math.min(1, 1.9 / Math.max(0.001, hi - lo)), mid = (hi + lo) / 2;
+    const shift = clamp(mid * k, -0.95 + (hi - lo) / 2 * k, 0.95 - (hi - lo) / 2 * k);
+    return this.points.map(v => (v - mid) * k + shift);
+  }
+  static invent(seed = Math.random() * 1e9, rough = 1) {
     const r = seeded(seed), a = [], rest = 0.12 + r() * 0.3, peak = 0.3 + r() * 0.45;
-    const waves = Array.from({ length: 5 }, (_, i) => [i + 1 + r(), r() * TAU, (0.5 + r() * 0.5) / (i + 1.4)]);
+    const waves = Array.from({ length: 5 }, (_, i) => [i + 1 + r(), r() * TAU, (0.5 + r() * 0.5) / (i + 1.4) * (i > 2 ? rough : 1)]);
     let walk = 0;
-    for (let i = 0; i < 64; i++) {
-      const u = i / 63;
-      walk = walk * 0.72 + (r() - 0.5) * 0.36;
+    for (let i = 0; i < POINTS; i++) {
+      const u = i / (POINTS - 1);
+      walk = walk * 0.85 + (r() - 0.5) * 0.27 * rough;
       let v = waves.reduce((s, [f, p, g]) => s + Math.sin(u * TAU * f + p) * g, 0) * 0.42;
       v += Math.exp(-(((u - peak) / 0.08) ** 2)) * 0.75 + walk;
       a.push(clamp(v * Math.min(1, u / rest, (1 - u) / 0.14), -0.95, 0.95));
@@ -93,14 +99,14 @@ export function layout(A) {
   const g = tall ? {
     base: -0.02, hz1: 0.12,
     ring: [0, 0.23, Math.min(0.42, A * 0.78)], hz2: -0.20,
-    bolt: A * 0.66, shaft: [A * 0.25, -0.05],
-    hz5: -0.02, hz6: 0.30, river: A * 0.5, riverX: -A * 0.42,
+    bolt: A * 0.66, sway: 0.09, spread: 0.55, shore: 0.17, shaft: [A * 0.25, -0.05],
+    hz5: -0.02, hz6: 0.30, river: A * 0.42, riverX: A * 0.60,
     well: [0, 0.34, A * 0.86], fan: [0, 0.02, 0.29, A * 0.58], fanR: [A * 1.6, 0.95],
     face: [A * 0.05, 0.28, A * 0.88],
   } : {
     base: -0.02, hz1: -0.02,
     ring: [0, 0.18, 0.56], hz2: -0.50,
-    bolt: Math.min(0.5, A * 0.34), shaft: [-0.15, 0.05],
+    bolt: Math.min(0.5, A * 0.34), sway: 0.16, spread: 1, shore: 0.46, shaft: [-0.15, 0.05],
     hz5: -0.06, hz6: 0.26, river: 0.5, riverX: 0,
     well: [0, 0, 0.70], fan: [0, -0.40, 0.14, 0.38], fanR: [Math.min(1.5, A * 0.9), 1.12],
     face: [Math.min(0.75, A * 0.45), 0.02, 0.86],
@@ -109,7 +115,7 @@ export function layout(A) {
 }
 
 export const forms = {
-  bolt(line, g, v) { return [g.bolt + line.N(v) * 0.16 + jag(v) * 0.10, lerp(1.08, -1.02, v)]; },
+  bolt(line, g, v) { return [g.bolt + line.N(v) * g.sway + jag(v) * g.sway * 0.62, lerp(1.08, -1.02, v)]; },
   river(line, g, u) {
     const z = 1 / lerp(0.04, 1.42, u ** 1.3);
     const soft = [-0.05, -0.025, 0, 0.025, 0.05].reduce((s, d) => s + line.N(u + d), 0) / 5;
@@ -124,10 +130,10 @@ export function anchors(k, line, g) {
     const a = d * Math.PI / 180;
     return polar(g.ring, g.ring[2] * 1.62, g.ring[2] * 1.2, a);
   });
-  if (k === 3) return (g.tall ? [0.33, 0.46, 0.59, 0.71] : [0.24, 0.42, 0.60, 0.78]).map((v, i) => { const p = forms.bolt(line, g, v); return [p[0] + (g.tall ? -0.06 : 0.36 + 0.05 * i), p[1], g.tall ? -1 : 1]; });
+  if (k === 3) return (g.tall ? [0.33, 0.46, 0.59, 0.71] : [0.24, 0.42, 0.60, 0.78]).map((v, i) => { const p = forms.bolt(line, g, v); return [g.tall ? -g.A * 0.89 : p[0] + 0.36 + 0.05 * i, p[1], 1]; });
   if (k === 4) return [0, 1, 2, 3, 4].map(i => g.tall ? [-g.A * 0.84 + i * g.A * 0.14, 0.12 - i * 0.2, 1] : [0.42 + i * 0.11, 0.5 - i * 0.24, 1]);
   if (k === 5) return [0, 1, 2, 3].map(i => [lerp(-g.A * 0.76, g.A * 0.68, i / 3), g.hz5 - 0.12, 0]);
-  if (k === 6) return (g.tall ? [0.34, 0.46, 0.57, 0.67, 0.76] : [0.36, 0.5, 0.63, 0.76, 0.89]).map(u => { const p = forms.river(line, g, u); return [p[0] + (g.tall ? 0.02 + u * 0.2 : 0.09 + u * 0.24), p[1], 1]; });
+  if (k === 6) return (g.tall ? [0.34, 0.46, 0.57, 0.67, 0.76] : [0.36, 0.5, 0.63, 0.76, 0.89]).map(u => { const p = forms.river(line, g, u); return [g.tall ? -g.A * 0.89 : p[0] + 0.09 + u * 0.24, p[1], 1]; });
   if (k === 7) return Array.from({ length: 11 }, (_, i) => polar(g.well, Math.min(1.02, g.A * .62), 0.84, Math.PI / 2 - i * TAU / 11));
   if (k === 8) return Array.from({ length: 11 }, (_, i) => polar(g.fan, g.fanR[0] * 0.76, g.fanR[1], Math.PI - (0.05 + 0.09 * i) * Math.PI));
   return [];
@@ -162,7 +168,7 @@ export function figure(k, line) {
     const s = i / 14 - 0.5;
     add(u => { const z = 1 / lerp(0.05, 1, u ** 1.3); return [(line.N(u) * 0.6 + Math.sin(u * 8.5) * 0.4) * u * (1.4 - 0.7 * u) + s * 0.6 / z, 0.8 - 1.75 / z]; }, i === 7 ? 2 : 0.6, i === 7 ? 1 : 0.6);
   }
-  if (k === 7) for (let i = 0; i < 11; i++) ring(0, -0.75 * (1 - 0.64 ** i), 0.94 * 0.64 ** i, 0.13, i ? 0.9 : 2, i ? 0.75 : 1, i * 0.09);
+  if (k === 7) for (let i = 0; i < 11; i++) ring(0, -0.77 * (1 - 0.6 ** i), 0.94 * 0.6 ** i, 0.13, i ? 0.9 : 2, i ? 0.75 : 1, i * 0.09);
   if (k === 8) {
     for (let i = 0; i < 60; i++) { const a = Math.PI * i / 59, L = 1.25 * (0.72 + line.N(i / 59) * 0.28); out.push({ w: 0.6, o: 0.6, p: [[Math.cos(a) * 0.14, -0.62 + Math.sin(a) * 0.14], [Math.cos(a) * L * .8, -0.62 + Math.sin(a) * L]] }); }
     ring(0, 0.1, 0.42, 0.10, 2, 1);

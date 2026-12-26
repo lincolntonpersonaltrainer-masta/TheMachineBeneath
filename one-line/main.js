@@ -1,4 +1,4 @@
-import { Line, SAMPLES, LIMIT, layout, anchors, figure } from './shapes.js';
+import { Line, SAMPLES, LIMIT, POINTS, layout, anchors, figure } from './shapes.js';
 import { createWorld } from './gl.js';
 import { Sound } from './sound.js';
 
@@ -30,16 +30,16 @@ function setLine(next, inked) {
   drawPlateSoon();
 }
 let plateJob; const svgPath = pts => 'M' + pts.map(p => `${p[0].toFixed(3)},${(-p[1]).toFixed(3)}`).join('L');
-function drawPlateSoon() { clearTimeout(plateJob); plateJob = setTimeout(() => $$('.plate [data-form]').forEach(svg => {
+function drawPlateSoon() { clearTimeout(plateJob); plateJob = setTimeout(() => $$('[data-form]').forEach(svg => {
   svg.innerHTML = figure(+svg.dataset.form, line).map(f => `<path d="${svgPath(f.p)}" stroke-width="${f.w}" opacity="${f.o}"/>`).join('');
 }), 150); }
 
 const pen = $('#pen'); let stroke = null, lastY = 0;
 const baseline = -.02;
-function penAt(e) { const r = canvas.getBoundingClientRect(); return [clamp(e.clientX / r.width) * 63, clamp(((1 - e.clientY / r.height * 2) - baseline) / LIMIT, -1, 1)]; }
+function penAt(e) { const r = canvas.getBoundingClientRect(); return [clamp(e.clientX / r.width) * (POINTS - 1), ((1 - e.clientY / r.height * 2) - baseline) / LIMIT]; }
 pen.addEventListener('pointerdown', e => {
   if (drawn || e.button) return; e.preventDefault(); pen.setPointerCapture(e.pointerId);
-  stroke = { h: new Array(64).fill(null), at: penAt(e), reach: 0 }; ink.fill(0); inkAll = 1; seamTo = 0; seam = 0; document.body.classList.add('drawing'); move(e);
+  stroke = { h: new Array(POINTS).fill(null), at: penAt(e), reach: 0 }; ink.fill(0); inkAll = 1; seamTo = 0; seam = 0; document.body.classList.add('drawing'); move(e);
 });
 function move(e) {
   if (!stroke) return;
@@ -48,33 +48,41 @@ function move(e) {
     for (let i = a; i <= b; i++) stroke.h[i] = b === a ? y : y0 + (y - y0) * clamp((i - x0) / (x - x0 || 1));
     stroke.at = [x, y]; lastY = y;
   }
-  const done = stroke.h.map((v, i) => [v, i]).filter(([v]) => v !== null); stroke.reach = done.length / 64;
+  stroke.fresh = true; sound.draw(clamp(lastY / 2.4, -1, 1)); wake();
+}
+// However fast the hand moves, the line is rebuilt once a frame.
+function trace() {
+  stroke.fresh = false;
+  const done = stroke.h.map((v, i) => [v, i]).filter(([v]) => v !== null); stroke.reach = done.length / POINTS;
   // Untouched paper keeps a flat, faint line that settles from the pen.
   const lo = done[0], hi = done[done.length - 1];
-  const full = stroke.h.map((v, i) => { if (v !== null) return v; if (i < lo[1]) return lo[0] * Math.exp((i - lo[1]) / 5); if (i > hi[1]) return hi[0] * Math.exp((hi[1] - i) / 5); return 0; });
-  for (let i = 0; i < SAMPLES; i++) ink[i] = stroke.h[Math.round(i / (SAMPLES - 1) * 63)] === null ? 0 : 1;
-  stroke.full = full; setLine(new Line(full), true); sound.draw(lastY); wake();
+  const full = stroke.h.map((v, i) => { if (v !== null) return v; if (i < lo[1]) return lo[0] * Math.exp((i - lo[1]) / 10); if (i > hi[1]) return hi[0] * Math.exp((hi[1] - i) / 10); return 0; });
+  for (let i = 0; i < SAMPLES; i++) ink[i] = stroke.h[Math.round(i / (SAMPLES - 1) * (POINTS - 1))] === null ? 0 : 1;
+  stroke.full = full; setLine(new Line(full, true), true);
 }
 pen.addEventListener('pointermove', move);
 function lift() {
-  if (!stroke) return; const s = stroke; stroke = null; document.body.classList.remove('drawing');
+  if (!stroke) return; trace(); const s = stroke; stroke = null; document.body.classList.remove('drawing');
   if (s.reach < .12) { ink.fill(0); $('#inviteText').textContent = 'Keep going, from one side to the other.'; world?.setLine(line, ink); wake(); return; }
-  finish(new Line(s.full), false);
+  const from = s.full, to = new Line(from, true).settled(); ink.fill(1);
+  finish(new Line(to), false); if (calm.matches) return; settle = { from, to, t: 0 }; setLine(new Line(from, true), true); wake();
 }
 pen.addEventListener('pointerup', lift); pen.addEventListener('pointercancel', lift);
 
-let sweep = null, flash = 0;
+let sweep = null, flash = 0, settle = null;
 function finish(next, animate) {
   drawn = true; seam = seamTo = 0; inkAll = 1;
   if (animate && !calm.matches) { ink.fill(0); setLine(next, true); sweep = 0; } else { setLine(next, true); sweep = ink.indexOf(0) < 0 ? 1 : 0; if (calm.matches) { ink.fill(1); sweep = 1; world?.setLine(line, ink); } }
   store.set('line', next.encode()); $('#invite').hidden = true; $('#answer').hidden = false; pen.hidden = true;
   $('#answer').classList.remove('said'); void $('#answer').offsetWidth; $('#answer').classList.add('said'); flash = 1; wake();
 }
-$('#invent').addEventListener('click', () => { finish(Line.invent(), true); $('#reply').focus({ preventScroll: true }); });
-$('#redraw').addEventListener('click', () => { ready(); $('#invent').focus({ preventScroll: true }); });
+$('#invent').addEventListener('click', () => { finish(Line.invent(undefined, A < .8 ? .35 : 1), true); $('#reply').focus({ preventScroll: true }); });
+$('#redraw').addEventListener('click', () => { document.body.classList.remove('kept'); $('#through').hidden = true; $('#inviteText').textContent = 'Draw a line across the page.'; ready(); $('#invent').focus({ preventScroll: true }); });
 function ready() { drawn = false; ink.fill(0); inkAll = 1; world?.setLine(line, ink); $('#invite').hidden = false; $('#answer').hidden = true; pen.hidden = false; wake(); }
-if (given && Line.decode(given[1])) { $('#inviteText').textContent = 'Someone sent you this line. Go through it, or draw your own.'; const a = document.createElement('a'); a.href = '#inside'; a.textContent = 'Go through it'; a.addEventListener('click', go); $('#invent').before(a); }
-else if (kept) $('#inviteText').textContent = 'Your last line held. Draw another.';
+function offer(text) { $('#inviteText').textContent = text; $('#through').hidden = false; document.body.classList.add('kept'); }
+$('#through').addEventListener('click', go);
+if (given && Line.decode(given[1])) offer('Someone sent you this line. Go through it, or draw your own.');
+else if (kept && Line.decode(kept)) offer('Your last line held. Go through it, or draw another.');
 
 /* ── where we are ── */
 const scenes = $$('[data-scene]'); let marks = [], G, vh = innerHeight, A = 1;
@@ -99,18 +107,21 @@ function locate() {
 const progress = i => clamp((scrollY - marks[i].top) / Math.max(1, marks[i].end - marks[i].top - vh));
 
 /* ── each frame ── */
-let time = 0, last = 0, paused = false, still = 0, stillAt = performance.now(), aud = 0, raf = 0, awake = 0, slow = 0;
+let time = 0, last = 0, paused = false, still = 0, level = 0, stillAt = performance.now(), aud = 0, raf = 0, awake = 0, slow = 0;
 const hand = { x: 9, y: 9, tx: 9, ty: 9, on: 0 };
 addEventListener('pointermove', e => { hand.tx = (e.clientX / innerWidth * 2 - 1) * A; hand.ty = 1 - e.clientY / vh * 2; hand.on = 1; if (hand.x > 5) { hand.x = hand.tx; hand.y = hand.ty; } wake(); }, { passive: true });
 document.documentElement.addEventListener('pointerleave', () => { hand.on = 0; });
 addEventListener('scroll', () => { stillAt = performance.now(); if (calm.matches || paused) wake(); else wake(); }, { passive: true });
 const COL = [[1, .74, .38], [1, .73, .37], [1, .77, .44], [1, .76, .36], [.94, .87, .80], [1, .52, .20], [1, .64, .24], [1, .66, .32], [1, .73, .34], [1, .73, .40], [1, .74, .38]];
-let wasPaper = null, wasNav = -1;
+let lastScroll = 0, wasPaper = null, wasNav = -1;
+const show = (el, o) => { el.style.opacity = o < .01 ? 0 : o.toFixed(3); el.classList.toggle('gone', o < .5); };
+const stages = scenes.filter(el => !el.matches('.opening, .shore')).map(el => [el.querySelector('.stage'), +el.dataset.scene]);
+const exchanges = $$('.exchange').map(el => [el.querySelector('.voices'), +el.dataset.after]), words = $$('.falling > span');
 const letters = $$('.w3 b'), wave = new Float32Array(SAMPLES);
 function frame(now) {
   raf = 0; const dt = Math.min(.05, (now - last) / 1000 || 0), real = now - last; last = now;
   const moving = !paused && !calm.matches; if (moving) time += dt;
-  let s = locate(); if (calm.matches) s = Math.round(s);
+  const at = locate(); let s = calm.matches ? Math.round(at) : at;
   const p0 = progress(0), pEnd = progress(marks.length - 1), y = scrollY;
   // Paper. The gap is how far the halves have parted.
   const start = s < 1, finale = s > 9, gapO = Math.pow(clamp((p0 - .06) / .62), 2.1) * 1.9 + (s > 0 && start ? s * 1.5 : 0);
@@ -121,34 +132,43 @@ function frame(now) {
   // Opening text rides the halves; the second pair stands in the gap.
   const up = $('.upper'), low = $('.lower');
   up.style.transform = `translateY(${(-gap * 50).toFixed(2)}vh)`; low.style.transform = `translateY(${(gap * 50).toFixed(2)}vh)`; up.style.visibility = low.style.visibility = gap > 1.5 ? 'hidden' : 'visible';
-  const inside = span(p0, .52, .68); $('.within').style.opacity = inside; $('.within').style.visibility = inside > .01 ? 'visible' : 'hidden';
+  up.style.opacity = 1 - span(gap, .16, .36); show($('.within'), span(p0, .52, .68) * (1 - span(at, .04, .2)));
+  show($('.opening .stage'), at < 1 ? 1 : 0); if (at >= 1) up.style.visibility = low.style.visibility = 'hidden';
+  const early = p0 > .05 || at > 0; pen.style.visibility = early ? 'hidden' : '';
+  // One set of words at a time. They leave before the strands move and arrive once the form has settled.
+  stages.forEach(([el, k]) => show(el, (1 - span(k - at, .06, .16)) * (1 - span(at - k, .05, .15)) * (k === 4 ? 1 - span((y - marks[4].top) / vh, .3, .6) : 1)));
+  let hush = 0; exchanges.forEach(([el, k]) => { const o = span(at, k + .20, k + .30) * (1 - span(at, k + .72, k + .82)); show(el, o); hush = Math.max(hush, o); el.querySelector('.wave').style.opacity = span(at, k + .34, k + .44); });
   const closing = finale ? span(pEnd, .50, .64) : 0, second = finale ? span(pEnd, .66, .82) : 0;
-  $('#ground').style.opacity = closing; $('#water').style.opacity = second;
+  $('#ground').style.opacity = closing; $('#water').style.opacity = second; $('.shore .stage').style.transform = `translateY(${(-off * 50).toFixed(2)}vh)`; $('.shore .stage').style.visibility = finale && off < 2 ? 'visible' : 'hidden';
   seamTo = finale ? 1 : drawn ? 0 : seamTo; seam += (seamTo - seam) * (moving ? .06 : 1); if (Math.abs(seamTo - seam) < .003) seam = seamTo;
   if (sweep !== null && sweep < 1) { sweep = Math.min(1, sweep + dt / 1.3); const n = Math.round(ease(sweep) * SAMPLES); for (let i = 0; i < n; i++) ink[i] = 1; if (sweep === 1) ink.fill(1); world?.setLine(line, ink); }
-  flash *= .985;
+  if (stroke?.fresh) trace();
+  // The line eases from where the hand left it into its place between the voices.
+  if (settle) { settle.t = Math.min(1, settle.t + dt / 1.1); const k = 1 - (1 - settle.t) ** 3; setLine(new Line(settle.from.map((v, i) => v + (settle.to[i] - v) * k), settle.t < 1), true); if (settle.t === 1) settle = null; }
+  flash *= Math.exp(-dt * 2.2);
   // The Fall: the words fall apart, then nothing for a while.
   const fall = scenes[4].querySelector('.falling').getBoundingClientRect(), fallP = clamp((vh * .5 - fall.top) / fall.height);
   const w3 = $('.w3').getBoundingClientRect(), crash = clamp((vh * .42 - w3.top) / (vh * .8));
   if (w3.top < vh && w3.bottom > -vh) letters.forEach((b, i) => { const d = Math.max(0, crash - ((i * 7) % 12) / 12 * .35); b.style.transform = calm.matches ? '' : `translateY(${(d * d * 190).toFixed(1)}vh) rotate(${(d * ((i * 37) % 60 - 30)).toFixed(1)}deg)`; });
+  if (fallP > 0 && fallP < 1) words.forEach(w => { const t = w.getBoundingClientRect().top / vh; w.style.opacity = span(t, .07, .19); });
   const deep = y > marks[4].top - vh && y < marks[5].top ? span(fallP, .28, .72) : 0;
   const lift = clamp(s - 4);
   still += (((now - stillAt > 700) ? 1 : 0) - still) * (moving ? dt * .45 : 1);
-  let heard = 0; const buf = playing && sound.wave(); if (buf) { for (let i = 0; i < SAMPLES; i++) { wave[i] = buf[i * 2] * Math.min(1, i / 30, (SAMPLES - i) / 30); heard += Math.abs(wave[i]); } world?.setAudio(wave); }
+  let heard = 0; level *= .93; const buf = playing && sound.wave(); if (buf) { for (let i = 0; i < SAMPLES; i++) { wave[i] = buf[i * 2] * Math.min(1, i / 30, (SAMPLES - i) / 30); heard += Math.abs(wave[i]); } world?.setAudio(wave); level = Math.max(level, clamp(heard / SAMPLES * 5.5)); }
   aud += ((playing ? 1 : 0) - aud) * .1;
   hand.x += (hand.tx - hand.x) * .12; hand.y += (hand.ty - hand.y) * .12;
   sound.setScene(s, deep * (1 - lift));
-  document.body.classList.toggle('mute-lines', deep > .8);
+  document.body.classList.toggle('mute-lines', deep > .8); document.body.classList.toggle('tail', off > .02 && y >= lastScroll); lastScroll = y;
   const isPaper = paper && gap < .75; if (isPaper !== wasPaper) { wasPaper = isPaper; document.body.classList.toggle('on-paper', isPaper); }
   const nav = Math.round(s) - 1; if (nav !== wasNav) { wasNav = nav; $$('.thread a').forEach(a => +a.dataset.n === nav ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); document.body.classList.toggle('in-music', s > 1.6 && s < 9.4); }
   if (world) {
     const a = Math.floor(s), f = s - a, c = COL[a].map((v, i) => v + (COL[Math.min(10, a + 1)][i] - v) * f);
-    world.render({ uA: A, uT: time + (calm.matches ? 40 : 0), uS: s, uGap: Math.min(gap, 4), uBase: G.base, uOff: off, uBreak: Math.max(deep * (1 - lift), 0) * 1.05, uStill: calm.matches ? .8 : still, uAud: aud * (calm.matches ? .25 : 1), uDeep: fallP + (y - marks[4].top) / vh * .15,
-      uPaper: paper ? 1 : 0, uInk: inkAll, uSeam: seam, uPrev: 0, uFlash: flash, uCol: c, uPointer: [hand.x, hand.y, moving ? hand.on : 0],
+    world.render({ uA: A, uT: time + (calm.matches ? 40 : 0), uS: s, uGap: Math.min(gap, 4), uBase: G.base, uOff: off, uBreak: Math.max(deep * (1 - lift), 0) * 1.05, uStill: calm.matches ? .8 : still, uAud: aud * (calm.matches ? .2 : 1), uLevel: calm.matches ? 0 : level * aud, uHush: hush * (calm.matches ? .8 : .62), uShore: G.shore, uSway: G.sway, uSpread: G.spread, uDeep: fallP + (y - marks[4].top) / vh * .15,
+      uPaper: paper ? 1 : 0, uInk: inkAll, uSeam: seam, uFlash: flash, uCol: c, uPointer: [hand.x, hand.y, moving ? hand.on : 0],
       uRing: G.ring, uWell: G.well, uFace: G.face, uFan: G.fan, uFanR: G.fanR, uShaft: G.shaft, uBolt: G.bolt, uRiver: G.river, uRiverX: G.riverX, uHz1: G.hz1, uHz2: G.hz2, uHz5: G.hz5, uHz6: G.hz6 });
   }
   if (moving && world && !fixed) { slow = real > 42 ? slow + 1 : Math.max(0, slow - 1); if (slow > 24) { slow = -40; world.lower(); } }
-  const busy = !closed || !paper || stroke || (sweep !== null && sweep < 1) || seam !== seamTo || flash > .02 || playing;
+  const busy = !closed || !paper || stroke || (sweep !== null && sweep < 1) || seam !== seamTo || flash > .02 || playing || settle;
   if ((moving && busy) || playing || awake-- > 0) wake(false);
 }
 
@@ -164,7 +184,10 @@ document.addEventListener('click', e => {
 });
 // Long jumps cut straight there. Nobody asked for a two minute smooth scroll.
 function jump(el) { scrollTo({ top: el.getBoundingClientRect().top + scrollY + (el.matches('.shore') ? el.offsetHeight - vh : 0), behavior: 'instant' }); (el.querySelector('h2[tabindex]') || el).focus?.({ preventScroll: true }); measure(); wake(); }
-$('#again').addEventListener('click', () => { seam = seamTo = 1; ready(); inkAll = 0; seam = seamTo = 1; $('#inviteText').textContent = 'Your last line held. Draw another.'; scrollTo({ top: 0, behavior: 'instant' }); $('#invent').focus({ preventScroll: true }); wake(); });
+$('#again').addEventListener('click', () => { seam = seamTo = 1; ready(); inkAll = 0; seam = seamTo = 1; offer('Your last line held. Go through it, or draw another.'); scrollTo({ top: 0, behavior: 'instant' }); $('.lower').style.visibility = 'visible'; $('#through').focus({ preventScroll: true }); wake(); });
+
+// Words that are not on stage are still read aloud and reachable. Focusing one brings its scene.
+$('main').addEventListener('focusin', e => { const el = e.target.closest('.movement'); if (el && Math.abs(locate() - +el.dataset.scene) > .05) { scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: 'instant' }); wake(); } });
 
 /* ── controls ── */
 $('#sound').addEventListener('click', async e => { await sound.toggle(); e.target.setAttribute('aria-pressed', sound.on); e.target.textContent = sound.on ? 'Sound on' : 'Sound off'; });
@@ -172,7 +195,7 @@ $('#motion').hidden = calm.matches; calm.addEventListener('change', () => { $('#
 $('#motion').addEventListener('click', e => { paused = !paused; e.target.setAttribute('aria-pressed', paused); e.target.textContent = paused ? 'Resume motion' : 'Pause motion'; wake(); });
 $$('dialog').forEach(d => { d.querySelector('.close').addEventListener('click', () => d.close()); d.addEventListener('click', e => { if (e.target === d) d.close(); }); });
 $('#openIndex').addEventListener('click', () => $('#index').showModal());
-$$('.sleeve').forEach(b => b.addEventListener('click', () => { const d = $('#sleeve'); d.querySelector('img').src = b.dataset.cover; d.querySelector('img').alt = b.dataset.title + ' sleeve'; d.querySelector('p').textContent = b.dataset.title; d.showModal(); }));
+$$('.sleeve').forEach(b => b.addEventListener('click', () => { const d = $('#sleeve'); d.querySelector('img').src = b.dataset.cover; d.style.setProperty('--cover', `url("${new URL(b.dataset.cover, location.href)}")`); d.querySelector('img').alt = b.dataset.title + ' sleeve'; d.querySelector('p').textContent = b.dataset.title; d.showModal(); }));
 
 /* ── songs ── */
 const audio = new Audio(); audio.preload = 'none'; let playing = false, current = -1;
@@ -189,8 +212,8 @@ async function start(i) {
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s.title + ' (study)', album: s.movement });
 }
 function fail(e) { if (e?.name === 'AbortError') return; $('#nowMovement').textContent = 'This song would not load. Try it again.'; state(false); }
-function state(v) { playing = v; sound.duck(v); $('#play').textContent = v ? 'Pause' : 'Play'; $('#play').setAttribute('aria-label', v ? 'Pause' : 'Play'); $$('.track').forEach(b => { const on = songs[current]?.id === b.dataset.id; b.classList.toggle('now', on); b.setAttribute('aria-pressed', on && v); }); wake(); }
-audio.addEventListener('play', () => state(true)); audio.addEventListener('pause', () => state(false)); 
+function state(v) { playing = v; document.body.classList.toggle('playing', v); sound.duck(v); $('#play').textContent = v ? 'Pause' : 'Play'; $('#play').setAttribute('aria-label', v ? 'Pause' : 'Play'); $$('.track').forEach(b => { const on = songs[current]?.id === b.dataset.id; b.classList.toggle('now', on); b.setAttribute('aria-pressed', on && v); }); wake(); }
+audio.addEventListener('play', () => state(true)); audio.addEventListener('pause', () => state(false));
 audio.addEventListener('ended', () => { if (current + 1 < songs.length) start(current + 1); });
 audio.addEventListener('timeupdate', () => { const p = audio.duration ? audio.currentTime / audio.duration : 0; if (!seeking) $('#seek').value = p * 1000; $('.seek .done').style.clipPath = `inset(-50% ${(100 - p * 100).toFixed(2)}% -50% 0)`; $('#time').textContent = clock(audio.currentTime); $('#seek').setAttribute('aria-valuetext', `${clock(audio.currentTime)} of ${clock(audio.duration || 0)}`); });
 let seeking = false; $('#seek').addEventListener('input', e => { seeking = true; if (audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; }); $('#seek').addEventListener('change', () => { seeking = false; });
