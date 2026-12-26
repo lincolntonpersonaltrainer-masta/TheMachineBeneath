@@ -87,15 +87,16 @@ export class Line {
       walk = walk * 0.85 + (r() - 0.5) * 0.27 * rough;
       let v = waves.reduce((s, [f, p, g]) => s + Math.sin(u * TAU * f + p) * g, 0) * 0.42;
       v += Math.exp(-(((u - peak) / 0.08) ** 2)) * 0.75 + walk;
-      a.push(clamp(v * Math.min(1, u / rest, (1 - u) / 0.14), -0.95, 0.95));
+      a.push(v * Math.min(1, u / rest, (1 - u) / 0.14));
     }
-    return new Line(a);
+    const top = Math.max(...a.map(Math.abs)); // scaled like a drawn line, never clipped
+    return new Line(top > 0.92 ? a.map(v => v / top * 0.92) : a);
   }
 }
 
 // Where each form sits for a given screen shape. x runs -A..A, y runs -1..1 upward.
-export function layout(A) {
-  const tall = A < 0.8;
+export function layout(A, vh) {
+  const tall = A <= 1.1, low = vh < 560, room = A - 310 / vh; // room leaves a long title inside the screen
   const g = tall ? {
     base: -0.02, hz1: 0.12,
     ring: [0, 0.23, Math.min(0.42, A * 0.78)], hz2: -0.20,
@@ -111,7 +112,8 @@ export function layout(A) {
     well: [0, 0, 0.70], fan: [0, -0.40, 0.14, 0.38], fanR: [Math.min(1.5, A * 0.9), 1.12],
     face: [Math.min(0.75, A * 0.45), 0.02, 0.86],
   };
-  return { A, tall, ...g };
+  if (low && !tall) { g.ring = [0, 0.27, 0.47]; g.hz2 = -0.42; g.well = [0, -0.07, 0.62]; g.rim = 0.72; g.fan = [0, -0.44, 0.06, 0.34]; g.fanR = [g.fanR[0], 1.02]; }
+  return { A, tall, room, rim: 0.84, ...g };
 }
 
 export const forms = {
@@ -130,12 +132,12 @@ export function anchors(k, line, g) {
     const a = d * Math.PI / 180;
     return polar(g.ring, g.ring[2] * 1.62, g.ring[2] * 1.2, a);
   });
-  if (k === 3) return (g.tall ? [0.33, 0.46, 0.59, 0.71] : [0.24, 0.42, 0.60, 0.78]).map((v, i) => { const p = forms.bolt(line, g, v); return [g.tall ? -g.A * 0.89 : p[0] + 0.36 + 0.05 * i, p[1], 1]; });
-  if (k === 4) return [0, 1, 2, 3, 4].map(i => g.tall ? [-g.A * 0.84 + i * g.A * 0.14, 0.12 - i * 0.2, 1] : [0.42 + i * 0.11, 0.5 - i * 0.24, 1]);
+  if (k === 3) return (g.tall ? [0.33, 0.46, 0.59, 0.71] : [0.24, 0.42, 0.60, 0.78]).map((v, i) => { const p = forms.bolt(line, g, v); return g.tall ? [-g.A * 0.89, lerp(...g.rows3, i / 3), 1] : [p[0] + 0.36 + 0.05 * i, p[1], 1]; });
+  if (k === 4) return [0, 1, 2, 3, 4].map(i => g.tall ? [-g.A * 0.84 + i * g.A * 0.14, lerp(...g.rows4, i / 4), 1] : [0.42 + i * 0.11, 0.5 - i * 0.24, 1]);
   if (k === 5) return [0, 1, 2, 3].map(i => [lerp(-g.A * 0.76, g.A * 0.68, i / 3), g.hz5 - 0.12, 0]);
-  if (k === 6) return (g.tall ? [0.34, 0.46, 0.57, 0.67, 0.76] : [0.36, 0.5, 0.63, 0.76, 0.89]).map(u => { const p = forms.river(line, g, u); return [g.tall ? -g.A * 0.89 : p[0] + 0.09 + u * 0.24, p[1], 1]; });
-  if (k === 7) return Array.from({ length: 11 }, (_, i) => polar(g.well, Math.min(1.02, g.A * .62), 0.84, Math.PI / 2 - i * TAU / 11));
-  if (k === 8) return Array.from({ length: 11 }, (_, i) => polar(g.fan, g.fanR[0] * 0.76, g.fanR[1], Math.PI - (0.05 + 0.09 * i) * Math.PI));
+  if (k === 6) return [0.36, 0.5, 0.63, 0.76, 0.89].map((u, i) => { if (g.tall) return [-g.A * 0.89, lerp(...g.rows6, i / 4), 1]; const p = forms.river(line, g, u); return [p[0] + 0.09 + u * 0.24, p[1], 1]; });
+  if (k === 7) return Array.from({ length: 11 }, (_, i) => polar(g.well, Math.min(1.02, g.A * .62, g.room), g.rim, Math.PI / 2 - i * TAU / 11));
+  if (k === 8) return Array.from({ length: 11 }, (_, i) => polar(g.fan, Math.min(g.fanR[0] * 0.76, g.room), g.fanR[1], Math.PI - (0.05 + 0.09 * i) * Math.PI));
   return [];
 }
 
@@ -163,7 +165,12 @@ export function figure(k, line) {
     const a0 = i / 30 * TAU, m = i === 0;
     add(u => { const z = Math.exp(u * 3.2) * 1.15, a = a0 + u * 4.5, q = (1 + line.R(a / TAU) * 0.35) / z; return [Math.cos(a) * q, Math.sin(a) * q]; }, m ? 2 : 0.6, m ? 1 : 0.55);
   }
-  if (k === 5) { for (let i = 0; i < 16; i++) { const z = 1 / lerp(0.06, 1, (i / 15) ** 1.4); add(u => [u * 2 - 1, -1 / z + line.R((u - .5) * z + .5) * 0.02 / z], 0.5, 0.45); } add(u => [u * 2 - 1, 0], 2.2, 1); }
+  if (k === 5) { // a level horizon, still water, then the ground: their line, and the strata under it
+    add(u => [u * 2 - 1, 0.42], 1.4, 0.9);
+    for (let i = 1; i < 6; i++) add(u => [u * 2 - 1, 0.42 - 0.02 * i * i], 0.5, 0.4);
+    for (let i = 1; i < 14; i++) { const d = i / 14; add(u => [u * 2 - 1, -0.42 + line.N(u) * 0.26 * (1 - d * 0.8) - d * d * 0.5 - d * 0.06], 0.5, 0.6 * (1 - d * 0.7)); }
+    add(u => [u * 2 - 1, -0.42 + line.N(u) * 0.26], 2, 1);
+  }
   if (k === 6) for (let i = 0; i < 15; i++) {
     const s = i / 14 - 0.5;
     add(u => { const z = 1 / lerp(0.05, 1, u ** 1.3); return [(line.N(u) * 0.6 + Math.sin(u * 8.5) * 0.4) * u * (1.4 - 0.7 * u) + s * 0.6 / z, 0.8 - 1.75 / z]; }, i === 7 ? 2 : 0.6, i === 7 ? 1 : 0.6);

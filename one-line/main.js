@@ -65,7 +65,7 @@ function lift() {
   if (!stroke) return; trace(); const s = stroke; stroke = null; document.body.classList.remove('drawing');
   if (s.reach < .12) { ink.fill(0); $('#inviteText').textContent = 'Keep going, from one side to the other.'; world?.setLine(line, ink); wake(); return; }
   const from = s.full, to = new Line(from, true).settled(); ink.fill(1);
-  finish(new Line(to), false); if (calm.matches) return; settle = { from, to, t: 0 }; setLine(new Line(from, true), true); wake();
+  finish(new Line(to), false); if (calm.matches) return; settle = { from, to, t: 0 }; document.body.classList.add('settling'); setLine(new Line(from, true), true); wake();
 }
 pen.addEventListener('pointerup', lift); pen.addEventListener('pointercancel', lift);
 
@@ -76,7 +76,7 @@ function finish(next, animate) {
   store.set('line', next.encode()); $('#invite').hidden = true; $('#answer').hidden = false; pen.hidden = true;
   $('#answer').classList.remove('said'); void $('#answer').offsetWidth; $('#answer').classList.add('said'); flash = 1; wake();
 }
-$('#invent').addEventListener('click', () => { finish(Line.invent(undefined, A < .8 ? .35 : 1), true); $('#reply').focus({ preventScroll: true }); });
+$('#invent').addEventListener('click', () => { finish(Line.invent(undefined, A < 1 ? .35 : 1), true); $('#reply').focus({ preventScroll: true }); });
 $('#redraw').addEventListener('click', () => { document.body.classList.remove('kept'); $('#through').hidden = true; $('#inviteText').textContent = 'Draw a line across the page.'; ready(); $('#invent').focus({ preventScroll: true }); });
 function ready() { drawn = false; ink.fill(0); inkAll = 1; world?.setLine(line, ink); $('#invite').hidden = false; $('#answer').hidden = true; pen.hidden = false; wake(); }
 function offer(text) { $('#inviteText').textContent = text; $('#through').hidden = false; document.body.classList.add('kept'); }
@@ -87,9 +87,23 @@ else if (kept && Line.decode(kept)) offer('Your last line held. Go through it, o
 /* ── where we are ── */
 const scenes = $$('[data-scene]'); let marks = [], G, vh = innerHeight, A = 1;
 function measure() {
-  vh = canvas.clientHeight; A = canvas.clientWidth / vh; G = layout(A); const y = scrollY;
+  vh = canvas.clientHeight; A = canvas.clientWidth / vh; G = layout(A, vh); if (G.tall) fit(); const y = scrollY;
   marks = scenes.map(el => { const r = el.getBoundingClientRect(); return { k: +el.dataset.scene, top: r.top + y, end: r.bottom + y }; });
   place();
+}
+// Upright screens come in every height. The words are laid out first and each form fills the space they leave.
+function fit() {
+  const Y = px => 1 - 2 * px / vh, u = 2 / vh, box = s => { const r = $(s).getBoundingClientRect(); return { top: r.top, end: r.bottom, h: r.height }; };
+  const words = (sec, y, r) => { $(sec).style.setProperty('--form-y', `${((1 - y) * 50).toFixed(2)}%`); $(sec).style.setProperty('--form-r', `${(r / u).toFixed(1)}px`); };
+  const menu = $('.tools').getBoundingClientRect().bottom;
+  { const a = Y(box('.m1 header').end) - .10, b = Y(box('.m1 .tracks').top) + .16, R = Math.min(A * .78, .46, (a - b) / 2); const y = a - R; G.ring = [0, y, R]; G.hz2 = y - R - .07; words('.m1', y, R); }
+  G.rows3 = [Y(box('.m2 .quote').end) - .13, Y(box('.m2 header').top) + .11];
+  G.rows4 = [Y(box('.m3 header').end) - .16, -.82];
+  { const a = Y(box('.m4 header').end) - .10, b = Y(box('.m4 .tracks').top) + .05; G.hz5 = Math.min(a, b + .34); G.shore = (G.hz5 - b) * .60; }
+  G.hz6 = Math.min(.36, Y(box('.m5 header').end) - .26); G.rows6 = [G.hz6 - .20, Y(box('.m5 .quote').top) + .10];
+  { const a = Y(menu) - .03, b = Y(box('.m6 header').top) + .05, R = Math.min(A * .86, (a - b) / 2); G.well = [0, b + R + Math.max(0, (a - b) / 2 - R) * .6, R]; words('.m6', G.well[1] + R * .60, R); }
+  { const a = Y(box('.m7 header').end) - .06, b = Y(box('.m7 .tracks').top) + .14, R = Math.min(A * .62, .36, (a - b) / 2.1); const y = a - R - Math.max(0, (a - b) - 2.1 * R) * .35; G.fan = [0, y - R, y, R * .97]; words('.m7', y + R * .12, R); }
+  { const a = Y(menu) - .02, b = Y(box('.portrait h2').top) + .07, k = Math.min(A * .98, (a - b) / 1.9); G.face = [-.02, a - .86 * k - Math.max(0, (a - b) - 1.9 * k) / 2, k]; }
 }
 function place() {
   if (!G) return;
@@ -144,7 +158,7 @@ function frame(now) {
   if (sweep !== null && sweep < 1) { sweep = Math.min(1, sweep + dt / 1.3); const n = Math.round(ease(sweep) * SAMPLES); for (let i = 0; i < n; i++) ink[i] = 1; if (sweep === 1) ink.fill(1); world?.setLine(line, ink); }
   if (stroke?.fresh) trace();
   // The line eases from where the hand left it into its place between the voices.
-  if (settle) { settle.t = Math.min(1, settle.t + dt / 1.1); const k = 1 - (1 - settle.t) ** 3; setLine(new Line(settle.from.map((v, i) => v + (settle.to[i] - v) * k), settle.t < 1), true); if (settle.t === 1) settle = null; }
+  if (settle) { settle.t = Math.min(1, settle.t + dt / 1.1); const k = 1 - (1 - settle.t) ** 3; setLine(new Line(settle.from.map((v, i) => v + (settle.to[i] - v) * k), settle.t < 1), true); if (settle.t === 1) { settle = null; document.body.classList.remove('settling'); } }
   flash *= Math.exp(-dt * 2.2);
   // The Fall: the words fall apart, then nothing for a while.
   const fall = scenes[4].querySelector('.falling').getBoundingClientRect(), fallP = clamp((vh * .5 - fall.top) / fall.height);
@@ -230,9 +244,9 @@ $('#keep').addEventListener('click', async () => {
   const path = (pts, f) => { x.beginPath(); pts.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](...f(p))); x.stroke(); };
   x.strokeStyle = '#a97a2c'; x.lineWidth = 9; path(Array.from({ length: 401 }, (_, i) => [i / 400, line.H(i / 400) / LIMIT]), p => [p[0] * 2400, 480 - p[1] * 170]); x.strokeStyle = '#2b1e13';
   const names = $$('.plate li a').map(a => a.textContent);
-  names.forEach((name, i) => { const row = Math.floor(i / 3), n = Math.min(3, names.length - row * 3), cx = 1200 + (i % 3 - (n - 1) / 2) * 720, cy = 1080 + row * 740, R = 270;
+  names.forEach((name, i) => { const row = Math.floor(i / 3), n = Math.min(3, names.length - row * 3), cx = 1200 + (i % 3 - (n - 1) / 2) * 720, cy = 1040 + row * 730, R = 270;
     for (const f of figure(i + 1, line)) { x.lineWidth = f.w * 2.4; x.globalAlpha = f.o; path(f.p, p => [cx + p[0] * R, cy - p[1] * R]); } x.globalAlpha = 1; x.font = '46px "Cormorant Garamond", serif'; x.fillText(name, cx, cy + 368); });
-  x.font = 'italic 62px "Cormorant Garamond", serif'; x.fillText('You were the water the whole way down.', 1200, 3040);
+  x.font = 'italic 62px "Cormorant Garamond", serif'; x.fillText('You were the water the whole way down.', 1200, 3046);
   x.font = '34px "Cormorant Garamond", serif'; x.fillText('The Machine Beneath · J.K. Moreno · The Wave', 1200, 3120);
   c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'one-line.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); $('#note').textContent = 'Saved as one-line.png.'; }, 'image/png');
 });

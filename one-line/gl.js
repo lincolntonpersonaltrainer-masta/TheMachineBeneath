@@ -168,6 +168,7 @@ vec3 world(int k,vec2 p){
   float land=p.y-(uHz5-uShore+L0(clamp(p.x/uA*.5+.5,.001,.999)).r*uShore*1.1); float rock=fbm(p*vec2(7.,15.)+3.);
   vec3 shelf=vec3(.016,.010,.009)*(.3+rock*1.5)+vec3(.55,.21,.06)*g*exp(land*42.)*(.35+rock);
   float m=-d; vec3 seaC=mix(vec3(.46,.17,.05)*g,vec3(.10,.040,.026),smoothstep(0.,.34,m))*(.45+.75*noise(p*vec2(7.,110.)+vec2(0.,uT*.3)));
+  if(uShore>.3)seaC*=1.-.62*exp(-pow((m-.12)/.065,2.));
   return mix(seaC,shelf,smoothstep(.003,-.003,land)); }
  if(k==6){ float d=p.y-uHz6; float sun=length((p-vec2(0.,uHz6+.045))*vec2(1.,1.1));
   float f=fbm(p*vec2(1.5,6.)+vec2(uT*.01,1.));
@@ -226,6 +227,7 @@ void main(){
  vec3 L=texture(uGold,uv).rgb,G=glow(uv,2.)*.30+glow(uv,3.5)*.30+glow(uv,5.)*.34+glow(uv,6.5)*.30;
  vec3 c=texture(uWorld,uv).rgb+L+G;
  c*=1.-uHush; c*=1.-.32*smoothstep(.5,1.5,length(sc/vec2(max(uA,.9),1.)));
+ c*=mix(.30,1.,smoothstep(1.,.84,sc.y));
  vec3 night=pow(tone(c),vec3(1./1.06));
  night.g*=.955; night.b*=.97; vec3 col=night;
  if(uPaper>.5){
@@ -245,7 +247,7 @@ void main(){
    pa=mix(pa,vec3(.17,.12,.075),max(line*ink*uInk*(1.-uSeam),ghost));
    float gold=smoothstep(w*1.4*rough+uPxY*.7,w*1.4*rough-uPxY*.7,dist)*uSeam; float gl=.95+.35*noise(p*vec2(46.,90.))+.22*sin(p.x*4.+p.y*9.+uT*.4);
    pa*=1.-.20*smoothstep(.022,.004,dist)*uSeam; pa=mix(pa,vec3(.79,.54,.19)*gl,gold);
-   float br=uSeam>.01?splits(p+(da>0.?3.:-3.),abs(da),.8)*uSeam:0.; pa=mix(pa,vec3(.73,.52,.22)*gl,br*.9);
+   float br=uSeam>.01?splits(p+(da>0.?3.:-3.),abs(da),.8)*uSeam*smoothstep(.30,.24,abs(p.y-uBase)):0.; // never into the words pa=mix(pa,vec3(.73,.52,.22)*gl,br*.9);
    col=pa; }
   else { col=mix(col,b.rgb,b.a); col=mix(col,a.rgb,a.a);
    float gleam=exp(-max(0.,max(da,db))*26.)*smoothstep(0.,.05,uGap)*(1.-smoothstep(.5,1.4,uGap)); col+=vec3(.55,.30,.08)*gleam*.28*max(a.a,b.a); }
