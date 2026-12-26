@@ -37,3 +37,9 @@ Open `http://127.0.0.1:8765/one-line/`.
 Everything works by keyboard: "Draw one for me" draws, "Go through it" descends, "All songs" lists all 44. Reduced motion shows a finished still for each scene. Motion can be paused. The line lives in the visitor's browser and in the link they choose to copy, nowhere else.
 
 `?quality=0.6` fixes the canvas scale for repeatable captures.
+
+## Review
+
+One independent judge reviewed three rounds: no, no, then yes with no blockers. The quick polish it listed was done afterwards and checked in Chromium, but the judge has not seen those last changes.
+
+Still open: the balance of the sound by ear, real frame rate, physical phones, screen readers. Two of its smaller notes remain. On phones, playing a song makes the strands swell into the "See the sleeve" row, and a bright strand can pass behind some of the Wave's replies.

@@ -195,7 +195,7 @@ vec3 world(int k,vec2 p){
 void main(){int k=int(floor(uS));float m=fract(uS);vec3 c=world(k,sc);if(m>.001)c=mix(c,world(min(k+1,10),sc),smoothstep(.15,.85,m));o=vec4(c,1.);}`;
 
 const FINAL_F = COMMON + GLOW + `in vec2 sc;out vec4 o;
-uniform sampler2D uWorld,uPlaster;uniform float uHush,uPaper,uInk,uSeam,uFlash,uPxY;
+uniform sampler2D uWorld,uPlaster;uniform float uHush,uPaper,uInk,uSeam,uFlash,uPxY,uHead;
 float lineY(float x){return uBase+L0(clamp(x/uA*.5+.5,.001,.999)).r;}
 vec3 sheet(vec2 p){float r=1008./1560.;vec2 uv=uA>r?vec2(p.x/uA,p.y*r/uA):vec2(p.x/r,p.y);uv=uv*.5*.96+.5;uv=1.-abs(mod(uv,2.)-1.);
  vec3 t=texture(uPlaster,vec2(uv.x,uv.y)).rgb; float f=fbm(p*vec2(34.,21.)),g=noise(p*vec2(210.,240.)),h=fbm(p*1.7+3.);
@@ -227,7 +227,7 @@ void main(){
  vec3 L=texture(uGold,uv).rgb,G=glow(uv,2.)*.30+glow(uv,3.5)*.30+glow(uv,5.)*.34+glow(uv,6.5)*.30;
  vec3 c=texture(uWorld,uv).rgb+L+G;
  c*=1.-uHush; c*=1.-.32*smoothstep(.5,1.5,length(sc/vec2(max(uA,.9),1.)));
- c*=mix(.30,1.,smoothstep(1.,.84,sc.y));
+ c*=mix(.14,1.,smoothstep(1.-uHead*.75,1.-uHead*1.7,sc.y));
  vec3 night=pow(tone(c),vec3(1./1.06));
  night.g*=.955; night.b*=.97; vec3 col=night;
  if(uPaper>.5){
@@ -247,7 +247,7 @@ void main(){
    pa=mix(pa,vec3(.17,.12,.075),max(line*ink*uInk*(1.-uSeam),ghost));
    float gold=smoothstep(w*1.4*rough+uPxY*.7,w*1.4*rough-uPxY*.7,dist)*uSeam; float gl=.95+.35*noise(p*vec2(46.,90.))+.22*sin(p.x*4.+p.y*9.+uT*.4);
    pa*=1.-.20*smoothstep(.022,.004,dist)*uSeam; pa=mix(pa,vec3(.79,.54,.19)*gl,gold);
-   float br=uSeam>.01?splits(p+(da>0.?3.:-3.),abs(da),.8)*uSeam*smoothstep(.30,.24,abs(p.y-uBase)):0.; // never into the words pa=mix(pa,vec3(.73,.52,.22)*gl,br*.9);
+   float br=uSeam>.01?splits(p+(da>0.?3.:-3.),abs(da),.42)*uSeam*smoothstep(.30,.24,abs(p.y-uBase)):0.; pa=mix(pa,vec3(.73,.52,.22)*gl,br*.9);
    col=pa; }
   else { col=mix(col,b.rgb,b.a); col=mix(col,a.rgb,a.a);
    float gleam=exp(-max(0.,max(da,db))*26.)*smoothstep(0.,.05,uGap)*(1.-smoothstep(.5,1.4,uGap)); col+=vec3(.55,.30,.08)*gleam*.28*max(a.a,b.a); }
@@ -332,7 +332,7 @@ export function createWorld(canvas, plasterUrl, quality) {
     upload() { bind(0, lineTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, SAMPLES, 2, 0, gl.RGBA, gl.FLOAT, data); api.dirty = true; },
     render(s) {
       s.uLine = 0; s.uGold = 1; s.uWorld = 2; s.uPlaster = 3; s.uN = quality.strands; s.uSeg = quality.segments;
-      s.uPx = [scale, 1 / canvas.clientHeight]; s.uPxY = 2 / H;
+      s.uPx = [scale, 1 / canvas.clientHeight]; s.uPxY = 2 / H; s.uHead = 108 / canvas.clientHeight;
       bind(0, lineTex);
       const dark = !(s.uPaper > .5 && s.uGap < .0005);
       if (dark) {
