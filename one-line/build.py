@@ -110,14 +110,14 @@ html = f'''<!doctype html>
 
   <section class="plate" id="your-line">
     <h2 tabindex="-1">This was one line.</h2>
-    <svg class="origin" viewBox="0 -70 1000 140" preserveAspectRatio="none" role="img" aria-label="The line you drew"><path/></svg>
+    <svg class="origin" viewBox="0 -70 1000 140" preserveAspectRatio="none" role="img" aria-label="The line you drew"><path/><path class="run" pathLength="1"/></svg>
     <ol>{plate}</ol>
     <p class="choices"><button type="button" id="keep">Save the print</button><button type="button" id="send">Copy a link to your line</button></p>
     <p class="note" id="note" role="status"></p>
   </section>
 
   <section class="colophon">
-    <figure><div class="volume"><img src="../cover.webp" width="1008" height="1561" loading="lazy" alt="The Machine Beneath, by J.K. Moreno. Pale plaster cracked open over a dark, gold-lit interior."><svg viewBox="0 -70 1000 140" preserveAspectRatio="none" aria-hidden="true"><path/></svg></div></figure>
+    <figure><div class="volume"><img src="../cover.webp" width="1008" height="1561" loading="lazy" alt="The Machine Beneath, by J.K. Moreno. Pale plaster cracked open over a dark, gold-lit interior."><svg viewBox="0 -70 1000 140" preserveAspectRatio="none" aria-hidden="true"><path/><path class="run" pathLength="1"/></svg></div></figure>
     <div>
       <h2><cite>The Machine Beneath</cite></h2><p>J.K. Moreno</p>
       <p class="choices"><button type="button" id="again">Begin again</button></p>

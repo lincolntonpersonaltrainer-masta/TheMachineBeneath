@@ -34,9 +34,9 @@ Open `http://127.0.0.1:8765/one-line/`.
 
 ## Access
 
-Everything works by keyboard: "Draw one for me" draws, "Go through it" descends, "All songs" lists all 44. Reduced motion shows a finished still for each scene. Motion can be paused. The line lives in the visitor's browser and in the link they choose to copy, nowhere else.
+Everything works by keyboard: "Draw one for me" draws, "Go through it" descends, "All songs" lists all 44. A device set to reduce motion starts with a finished still for each scene, and "Play motion" starts it moving. Motion can be paused. Lightning strikes once every 3.8 seconds with one softer echo, to stay well under three flashes a second. The line lives in the visitor's browser and in the link they choose to copy, nowhere else.
 
-`?quality=0.6` fixes the canvas scale for repeatable captures.
+`?quality=0.6` fixes the canvas scale for repeatable captures, and `&t=12` holds the clock.
 
 ## Review
 

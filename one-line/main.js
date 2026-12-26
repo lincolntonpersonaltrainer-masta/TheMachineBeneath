@@ -5,12 +5,14 @@ import { Sound } from './sound.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = t => t * t * (3 - 2 * t);
 const span = (v, a, b) => ease(clamp((v - a) / (b - a)));
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// A device set to reduce motion starts with finished stills. The visitor can still ask for motion.
+const still0 = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = { asked: false, get matches() { return still0.matches && !this.asked; } };
 const store = { get(k) { try { return localStorage.getItem('one-line.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('one-line.' + k, v); } catch { /* private window */ } } };
 
 const canvas = $('#world'), small = innerWidth < 700;
 const quality = { scale: Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5), world: small ? .45 : .6, strands: small ? 130 : 190, segments: small ? 200 : 300, dust: small ? 1800 : 5000 };
-// ?quality=0.6 holds the canvas at that scale, for repeatable captures.
+// ?quality=0.6 holds the canvas at that scale, for repeatable captures, and &t=12 holds the clock.
 const fixed = +(/[?&]quality=([\d.]+)/.exec(location.search)?.[1] || 0); if (fixed) quality.scale = fixed;
 const world = createWorld(canvas, '../symbol.webp', quality);
 if (!world) document.documentElement.classList.add('flat');
@@ -31,7 +33,7 @@ function setLine(next, inked) {
 }
 let plateJob; const svgPath = pts => 'M' + pts.map(p => `${p[0].toFixed(3)},${(-p[1]).toFixed(3)}`).join('L');
 function drawPlateSoon() { clearTimeout(plateJob); plateJob = setTimeout(() => $$('[data-form]').forEach(svg => {
-  svg.innerHTML = figure(+svg.dataset.form, line).map(f => `<path d="${svgPath(f.p)}" stroke-width="${f.w}" opacity="${f.o}"/>`).join('');
+  svg.innerHTML = figure(+svg.dataset.form, line).map(f => `<path d="${svgPath(f.p)}" stroke-width="${f.w}" opacity="${f.o}"/>${f.w >= 2 ? `<path class="run" pathLength="1" d="${svgPath(f.p)}"/>` : ''}`).join('');
 }), 150); }
 
 const pen = $('#pen'); let stroke = null, lastY = 0;
@@ -121,9 +123,11 @@ function locate() {
 const progress = i => clamp((scrollY - marks[i].top) / Math.max(1, marks[i].end - marks[i].top - vh));
 
 /* ── each frame ── */
-let time = 0, last = 0, paused = false, still = 0, level = 0, stillAt = performance.now(), aud = 0, raf = 0, awake = 0, slow = 0;
-const hand = { x: 9, y: 9, tx: 9, ty: 9, on: 0 };
-addEventListener('pointermove', e => { hand.tx = (e.clientX / innerWidth * 2 - 1) * A; hand.ty = 1 - e.clientY / vh * 2; hand.on = 1; if (hand.x > 5) { hand.x = hand.tx; hand.y = hand.ty; } wake(); }, { passive: true });
+let time = 0, last = 0, paused = false, still = 0, level = 0, stillAt = performance.now(), aud = 0, raf = 0, awake = 0, slow = 0, resting = false;
+const hand = { x: 9, y: 9, tx: 9, ty: 9, on: 0, z: 0 };
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (e.pointerType !== 'mouse') hand.on = 0; });
+addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; hand.x = hand.tx = (e.clientX / innerWidth * 2 - 1) * A; hand.y = hand.ty = 1 - e.clientY / vh * 2; hand.on = 1; wake(); }, { passive: true });
+addEventListener('pointermove', e => { hand.tx = (e.clientX / innerWidth * 2 - 1) * A; hand.ty = 1 - e.clientY / vh * 2; hand.on = e.pointerType === 'mouse' || e.buttons ? 1 : 0; if (hand.x > 5) { hand.x = hand.tx; hand.y = hand.ty; } wake(); }, { passive: true });
 document.documentElement.addEventListener('pointerleave', () => { hand.on = 0; });
 addEventListener('scroll', () => { stillAt = performance.now(); if (calm.matches || paused) wake(); else wake(); }, { passive: true });
 const COL = [[1, .74, .38], [1, .73, .37], [1, .77, .44], [1, .76, .36], [.94, .87, .80], [1, .52, .20], [1, .64, .24], [1, .66, .32], [1, .73, .34], [1, .73, .40], [1, .74, .38]];
@@ -133,8 +137,9 @@ const stages = scenes.filter(el => !el.matches('.opening, .shore')).map(el => [e
 const exchanges = $$('.exchange').map(el => [el.querySelector('.voices'), +el.dataset.after]), words = $$('.falling > span');
 const letters = $$('.w3 b'), wave = new Float32Array(SAMPLES);
 function frame(now) {
-  raf = 0; const dt = Math.min(.05, (now - last) / 1000 || 0), real = now - last; last = now;
-  const moving = !paused && !calm.matches; if (moving) time += dt;
+  raf = 0; if (resting && now - last < 30) { raf = requestAnimationFrame(frame); return; } // quiet paper needs half the frames
+  const dt = Math.min(.25, (now - last) / 1000 || 0), real = now - last; last = now;
+  const moving = !paused && !calm.matches; if (moving) time += dt; if (fixed) { const t = /[?&]t=([\d.]+)/.exec(location.search); if (t) time = +t[1]; }
   const at = locate(); let s = calm.matches ? Math.round(at) : at;
   const p0 = progress(0), pEnd = progress(marks.length - 1), y = scrollY;
   // Paper. The gap is how far the halves have parted.
@@ -170,7 +175,7 @@ function frame(now) {
   still += (((now - stillAt > 700) ? 1 : 0) - still) * (moving ? dt * .45 : 1);
   let heard = 0; level *= .93; const buf = playing && sound.wave(); if (buf) { for (let i = 0; i < SAMPLES; i++) { wave[i] = buf[i * 2] * Math.min(1, i / 30, (SAMPLES - i) / 30); heard += Math.abs(wave[i]); } world?.setAudio(wave); level = Math.max(level, clamp(heard / SAMPLES * 5.5)); }
   aud += ((playing ? 1 : 0) - aud) * .1;
-  hand.x += (hand.tx - hand.x) * .12; hand.y += (hand.ty - hand.y) * .12;
+  hand.x += (hand.tx - hand.x) * .12; hand.y += (hand.ty - hand.y) * .12; hand.z += ((moving ? hand.on : 0) - hand.z) * .08;
   sound.setScene(s, deep * (1 - lift));
   document.body.classList.toggle('mute-lines', deep > .8); document.body.classList.toggle('tail', off > .02 && y >= lastScroll); lastScroll = y;
   const isPaper = paper && gap < .75; if (isPaper !== wasPaper) { wasPaper = isPaper; document.body.classList.toggle('on-paper', isPaper); }
@@ -178,12 +183,12 @@ function frame(now) {
   if (world) {
     const a = Math.floor(s), f = s - a, c = COL[a].map((v, i) => v + (COL[Math.min(10, a + 1)][i] - v) * f);
     world.render({ uA: A, uT: time + (calm.matches ? 40 : 0), uS: s, uGap: Math.min(gap, 4), uBase: G.base, uOff: off, uBreak: Math.max(deep * (1 - lift), 0) * 1.05, uStill: calm.matches ? .8 : still, uAud: aud * (calm.matches ? .2 : 1), uLevel: calm.matches ? 0 : level * aud, uHush: hush * (calm.matches ? .8 : .62), uShore: G.shore, uSway: G.sway, uSpread: G.spread, uDeep: fallP + (y - marks[4].top) / vh * .15,
-      uPaper: paper ? 1 : 0, uInk: inkAll, uSeam: seam, uFlash: flash, uCol: c, uPointer: [hand.x, hand.y, moving ? hand.on : 0],
+      uPaper: paper ? 1 : 0, uInk: inkAll, uSeam: seam, uFlash: flash, uCol: c, uPointer: [hand.x, hand.y, hand.z],
       uRing: G.ring, uWell: G.well, uFace: G.face, uFan: G.fan, uFanR: G.fanR, uShaft: G.shaft, uBolt: G.bolt, uRiver: G.river, uRiverX: G.riverX, uHz1: G.hz1, uHz2: G.hz2, uHz5: G.hz5, uHz6: G.hz6 });
   }
-  if (moving && world && !fixed) { slow = real > 42 ? slow + 1 : Math.max(0, slow - 1); if (slow > 24) { slow = -40; world.lower(); } }
+  if (moving && world && !fixed && !resting) { slow = real > 42 ? slow + 1 : Math.max(0, slow - 1); if (slow > 24) { slow = -40; world.lower(); } }
   const busy = !closed || !paper || stroke || (sweep !== null && sweep < 1) || seam !== seamTo || flash > .02 || playing || settle;
-  if ((moving && busy) || playing || awake-- > 0) wake(false);
+  resting = moving && !busy && awake <= 0; if (moving || playing || awake-- > 0) { if (awake > 0) awake--; wake(false); }
 }
 
 function wake(more = true) { if (more) awake = 6; if (!raf && !document.hidden) raf = requestAnimationFrame(frame); }
@@ -205,8 +210,9 @@ $('main').addEventListener('focusin', e => { const el = e.target.closest('.movem
 
 /* ── controls ── */
 $('#sound').addEventListener('click', async e => { await sound.toggle(); e.target.setAttribute('aria-pressed', sound.on); e.target.textContent = sound.on ? 'Sound on' : 'Sound off'; });
-$('#motion').hidden = calm.matches; calm.addEventListener('change', () => { $('#motion').hidden = calm.matches; wake(); });
-$('#motion').addEventListener('click', e => { paused = !paused; e.target.setAttribute('aria-pressed', paused); e.target.textContent = paused ? 'Resume motion' : 'Pause motion'; wake(); });
+const sayMotion = () => { const on = !paused && !calm.matches; $('#motion').setAttribute('aria-pressed', !on); $('#motion').textContent = on ? 'Pause motion' : 'Play motion'; document.documentElement.classList.toggle('lively', on); };
+sayMotion(); still0.addEventListener('change', () => { sayMotion(); wake(); });
+$('#motion').addEventListener('click', () => { if (calm.matches) { calm.asked = true; paused = false; } else paused = !paused; sayMotion(); wake(); });
 $$('dialog').forEach(d => { d.querySelector('.close').addEventListener('click', () => d.close()); d.addEventListener('click', e => { if (e.target === d) d.close(); }); });
 $('#openIndex').addEventListener('click', () => $('#index').showModal());
 $$('.sleeve').forEach(b => b.addEventListener('click', () => { const d = $('#sleeve'); d.querySelector('img').src = b.dataset.cover; d.style.setProperty('--cover', `url("${new URL(b.dataset.cover, location.href)}")`); d.querySelector('img').alt = b.dataset.title + ' sleeve'; d.querySelector('p').textContent = b.dataset.title; d.showModal(); }));
