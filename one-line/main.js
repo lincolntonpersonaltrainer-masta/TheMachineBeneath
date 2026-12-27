@@ -123,21 +123,26 @@ function place() {
 /* ── the journey ──
    One screen that plays like a short film. Scroll in, watch, tap a symbol, swipe or use the arrow keys. */
 const DWELL = { 1: 3.2, 2: 7.5, 3: 7.5, 4: 6, 5: 7.5, 6: 7.5, 7: 7.5, 8: 7.5, 9: 1e9 }, LAST = 9;
+const TOLD = { in: 1.7, first: 2, second: 2.7, hold: 6.5, out: 1.6 }, TOLD_ALL = TOLD.second + TOLD.hold + TOLD.out; // the two voices between movements, in seconds: hold is how long both stay
 const loaded = () => current >= 0 && !$('#player').hidden;
 const film = { at: 1, move: null, hold: 0, auto: false, fall: 0, fell: false, seen: false };
 function travel(to, own = true) { // own: the visitor asked for it, so the film waits for them there
   to = clamp(to, 1, LAST); if (own) film.auto = false;
   const from = film.move ? film.move.to : Math.round(film.at); if (to === from && !film.move) { sayMotion(); return; }
-  const near = Math.abs(to - from) === 1, told = !own && (from === 2 || from === 3);
-  film.move = { from: film.move ? film.at : from, to, t: 0, cut: !near || calm.matches, told, dur: calm.matches ? .01 : !near ? .9 : told ? 6 : own ? 1.5 : 2.3 };
+  const m = film.move, words = m?.told ? { wave: span(m.t * m.dur, TOLD.first, TOLD.second) } : null, near = Math.abs(to - from) === 1 || !!words, told = !own && (from === 2 || from === 3);
+  film.move = { from: film.move ? film.at : from, to, t: 0, cut: !near || calm.matches, told, words, dur: calm.matches ? .01 : !near ? .9 : told ? TOLD_ALL : own ? 1.5 : 2.3 };
   film.hold = 0; film.seen ||= to === LAST; sayMotion(); wake();
+}
+function step(d) { // from between two movements, one step is the movement on either side
+  const m = film.move; travel(m?.told ? (d > 0 ? m.to : Math.round(m.from)) : (m?.to ?? Math.round(film.at)) + d);
 }
 function play() { calm.asked = true; paused = false; film.auto = true; if (film.at >= LAST - .01) { film.move = null; film.fall = 0; film.fell = false; travel(1, false); } sayMotion(); wake(); }
 function advance(dt, moving) {
   const m = film.move;
   if (m) {
+    if (m.told && !moving) return 0; // Pause holds the words too
     m.t = Math.min(1, m.t + dt / m.dur);
-    film.at = m.cut ? (m.t < .5 ? Math.round(m.from) : m.to) : m.from + (m.to - m.from) * (m.told ? (m.t < .28 ? ease(m.t / .28) * .5 : m.t < .74 ? .5 : .5 + .5 * ease((m.t - .74) / .26)) : ease(m.t));
+    film.at = m.cut ? (m.t < .5 ? Math.round(m.from) : m.to) : m.from + (m.to - m.from) * (m.told ? (ease(clamp(m.t * m.dur / TOLD.in)) + ease(clamp((m.t * m.dur - m.dur + TOLD.out) / TOLD.out))) * .5 : ease(m.t));
     if (m.t === 1) { film.at = m.to; film.move = null; film.fall = 0; if (m.to !== 4) film.fell = false; }
     return m.cut ? Math.sin(Math.PI * m.t) : 0;
   }
@@ -225,7 +230,7 @@ function frame(now) {
   const on = span(p0, .93, 1) * (1 - span(exit, .0, .22)), fall = film.fall, m4 = span(fall, 0, .05);
   stages.forEach(([el, k]) => show(el, on * (1 - dip) * (1 - span(k - at, .06, .16)) * (1 - span(at - k, .05, .15)) * (k === 4 ? 1 - m4 : 1)));
   show($('#bar'), on); if (on > .5 !== wasIn) { wasIn = on > .5; document.body.classList.toggle('in-film', wasIn); }
-  let hush = dip; exchanges.forEach(([el, k]) => { const o = film.move?.told ? on * span(at, k + .20, k + .30) * (1 - span(at, k + .72, k + .82)) : 0; show(el, o); hush = Math.max(hush, o * .62); el.querySelector('.wave').style.opacity = film.move ? span(film.move.t, .34, .44) : 0; });
+  let hush = dip; exchanges.forEach(([el, k]) => { const o = film.move?.told || film.move?.words ? on * span(at, k + .20, k + .30) * (1 - span(at, k + .72, k + .82)) : 0; show(el, o); hush = Math.max(hush, o * .62); el.querySelector('.wave').style.opacity = film.move?.told ? span(film.move.t * film.move.dur, TOLD.first, TOLD.second) : film.move?.words?.wave ?? 0; });
   if (exit > .5) seamTo = 1; seam += (seamTo - seam) * (moving ? .06 : 1); if (Math.abs(seamTo - seam) < .003) seam = seamTo;
   if (sweep !== null && sweep < 1) { sweep = Math.min(1, sweep + dt / 1.3); const n = Math.round(ease(sweep) * SAMPLES); for (let i = 0; i < n; i++) ink[i] = 1; if (sweep === 1) ink.fill(1); world?.setLine(line, ink); }
   if (stroke?.fresh) trace();
@@ -283,9 +288,9 @@ document.addEventListener('click', e => {
 });
 $('#go').addEventListener('click', async () => { armed = false; Object.assign(film, { at: 1, move: null, hold: 0, fall: 0, fell: false }); audio.pause(); if (!sound.on) await toggleSound(); glide(journey.offsetTop, 2.6); play(); $('#the-wave h2').focus({ preventScroll: true }); });
 $('#again').addEventListener('click', play);
-addEventListener('keydown', e => { if (!inFilm() || e.target.closest('input, dialog, [role=tablist]') || document.querySelector('dialog[open]')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); travel((film.move?.to ?? Math.round(film.at)) + d); } });
+addEventListener('keydown', e => { if (!inFilm() || e.target.closest('input, dialog, [role=tablist]') || document.querySelector('dialog[open]')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); step(d); } });
 let finger = null; journey.addEventListener('touchstart', e => { finger = e.target.closest('.player, .route') ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
-journey.addEventListener('touchend', e => { if (!finger) return; const dx = e.changedTouches[0].clientX - finger[0], dy = e.changedTouches[0].clientY - finger[1]; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) travel((film.move?.to ?? Math.round(film.at)) - Math.sign(dx)); }, { passive: true });
+journey.addEventListener('touchend', e => { if (!finger) return; const dx = e.changedTouches[0].clientX - finger[0], dy = e.changedTouches[0].clientY - finger[1]; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) step(-Math.sign(dx)); }, { passive: true });
 
 /* ── the book's two voices ── */
 const tabs = $$('[role=tab]'), pick = (i, focus) => { tabs.forEach((t, j) => { t.setAttribute('aria-selected', i === j); t.tabIndex = i === j ? 0 : -1; $('#p' + j).hidden = i !== j; }); if (focus) tabs[i].focus(); };

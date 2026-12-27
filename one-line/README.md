@@ -5,7 +5,7 @@ A separate interpretation of The Machine Beneath. Nothing outside this folder wa
 A page that sells one thing in three forms: the book, the audiobook and the music. It is about six screens long.
 
 1. **The opening.** The book, what it is, "Get the book" and "Play the journey".
-2. **The journey.** One screen that plays for about 90 seconds: seven movements, 44 songs and "Who is the Wave?". Watch it, tap a symbol, swipe or use the arrow keys, or scroll on.
+2. **The journey.** One screen that plays for about 100 seconds: seven movements, 44 songs and "Who is the Wave?". Watch it, tap a symbol, swipe or use the arrow keys, or scroll on.
 3. **Two voices.** Six exchanges between Ocean and Wave, a tap each.
 4. **Three ways in.** The book, the audiobook, the music.
 5. **The ground was never gone.** The line mended in gold, and a last way to buy.
