@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Machine Beneath · J.K. Moreno</title>
+<meta name="description" content="A book, an audiobook and forty-four songs. The Machine Beneath by J.K. Moreno.">
+<meta name="theme-color" content="#ece3d3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23a97a2c' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header class="top">
+  <button type="button" id="now" hidden></button>
+  <a class="buy" href="#get">Get it</a>
+</header>
+<main>
+  <div class="stage" id="stage">
+    <canvas id="wall" aria-hidden="true"></canvas>
+    <img class="still" src="../cover.webp" width="1008" height="1561" alt="Cover of The Machine Beneath by J.K. Moreno. Pale plaster has broken open. Behind it are a serpent, a lion, a bison, a woman beside a smoking bowl, and a man with folded hands at the foot of a winding stair to a light.">
+    <p id="inside" aria-live="polite"></p>
+    <div class="ledge">
+    <section class="panel on" id="home">
+      <h1><span class="sr">The Machine Beneath by J.K. Moreno. </span>There is a machine beneath your life.</h1>
+      <p>A book, an audiobook and forty-four songs.</p>
+      <p class="choices"><a class="buy" href="#get">Get the book</a><button type="button" class="link" id="listen">Hear a song</button></p>
+      <button type="button" class="hint link" id="hint">Press the wall.</button>
+    </section>
+    <section class="panel movement" id="being" data-k="0" data-art="../Wave/assets/covers/01-being.webp">
+      <h2 tabindex="-1"><span aria-hidden="true">○●</span> Being / Fullness</h2>
+      <blockquote>I am<br>before the question.<br>The fact<br>without the thinking.</blockquote>
+      <ol class="tracks" aria-label="Being / Fullness, songs"><li><button type="button" class="track" data-id="being-1" lang=qu>Kay</button></li><li><button type="button" class="track" data-id="being-2" lang=qu>Pukllay</button></li><li><button type="button" class="track" data-id="being-3" lang=qu>Ari</button></li><li><button type="button" class="track" data-id="being-4" lang=qu>P’akiy</button></li></ol>
+      <p class="after"><button type="button" class="link mend">Close the wall</button></p>
+    </section>
+    <section class="panel movement" id="becoming" data-k="1" data-art="../Wave/assets/covers/02-becoming.webp">
+      <h2 tabindex="-1"><span aria-hidden="true">▲</span> Becoming</h2>
+      <blockquote>My spine is looking for the wall<br>that was her breathing,<br>the place I pressed my back<br>and knew where I ended.</blockquote>
+      <ol class="tracks" aria-label="Becoming, songs"><li><button type="button" class="track" data-id="becoming-1" lang=qu>Sapalla</button></li><li><button type="button" class="track" data-id="becoming-2" lang=qu>Rak’iy</button></li><li><button type="button" class="track" data-id="becoming-3" lang=qu>Maki</button></li><li><button type="button" class="track" data-id="becoming-4" lang=qu>Qasa</button></li></ol>
+      <p class="after"><button type="button" class="link mend">Close the wall</button></p>
+    </section>
+    <section class="panel movement" id="the-fall" data-k="2" data-art="../Wave/assets/covers/03-fall.webp">
+      <h2 tabindex="-1"><span aria-hidden="true">▼</span> The Fall</h2>
+      <blockquote>This is it.<br>The complete<br>annihilation<br>of<br>me.</blockquote>
+      <ol class="tracks" aria-label="The Fall, songs"><li><button type="button" class="track" data-id="the-fall-1" lang=qu>Kuchuy</button></li><li><button type="button" class="track" data-id="the-fall-2" lang=qu>Sutiy</button></li><li><button type="button" class="track" data-id="the-fall-3" lang=qu>Wasi Chusaq</button></li><li><button type="button" class="track" data-id="the-fall-4">Ancestral Gift</button></li><li><button type="button" class="track" data-id="the-fall-5" lang=qu>Kani Kani</button></li></ol>
+      <p class="after"><button type="button" class="link mend">Close the wall</button></p>
+    </section>
+    <section class="panel movement" id="holding" data-k="3" data-art="../Wave/assets/covers/07-holding.webp">
+      <h2 tabindex="-1"><span aria-hidden="true">■</span> Holding</h2>
+      <blockquote>Joy is not the opposite of suffering<br>but the ground<br>suffering rests on.</blockquote>
+      <ol class="tracks" aria-label="Holding, songs"><li><button type="button" class="track" data-id="holding-1" lang=qu>Tinkuy</button></li><li><button type="button" class="track" data-id="holding-2" lang=qu>Ukhu Ukhu</button></li><li><button type="button" class="track" data-id="holding-3" lang=qu>Wañuy Mana Wañuy</button></li><li><button type="button" class="track" data-id="holding-4" lang=qu>Uchpamanta</button></li></ol>
+      <p class="after"><button type="button" class="link mend">Close the wall</button></p>
+    </section>
+    <section class="panel movement" id="return" data-k="4" data-art="../Wave/assets/covers/04-return.webp">
+      <h2 tabindex="-1"><span aria-hidden="true">○</span> Return</h2>
+      <blockquote>My death is not an ending,<br>it’s my gift,<br>it’s my becoming.</blockquote>
+      <ol class="tracks" aria-label="Return, songs"><li><button type="button" class="track" data-id="return-1" lang=qu>Aham</button></li><li><button type="button" class="track" data-id="return-2" lang=qu>Mallki</button></li><li><button type="button" class="track" data-id="return-3" lang=qu>K’anchay Qhipan</button></li><li><button type="button" class="track" data-id="return-4" lang=qu>Muyuy</button></li><li><button type="button" class="track" data-id="return-5" lang=qu>Sumaj Kawsay</button></li></ol>
+      <p class="after"><button type="button" class="link mend">Close the wall</button></p>
+    </section>
+    <section class="panel movement" id="ceremony-i" data-k="5" data-art="../Wave/assets/covers/05-ceremony-1.webp">
+      <h2 tabindex="-1"><span aria-hidden="true">✦</span> Ceremony Songs Vol. 1</h2>
+      <blockquote>Here, there is nothing<br>to fix.<br>Only to feel.</blockquote>
+      <ol class="tracks" aria-label="Ceremony Songs Vol. 1, songs"><li><button type="button" class="track" data-id="ceremony-i-1" lang=qu>Ch’in</button></li><li><button type="button" class="track" data-id="ceremony-i-2" lang=qu>Ura Ura</button></li><li><button type="button" class="track" data-id="ceremony-i-3" lang=qu>Kawsay Kawsay</button></li><li><button type="button" class="track" data-id="ceremony-i-4" lang=qu>Qheparqani</button></li><li><button type="button" class="track" data-id="ceremony-i-5" lang=qu>Ukhu</button></li><li><button type="button" class="track" data-id="ceremony-i-6" lang=qu>Purga</button></li><li><button type="button" class="track" data-id="ceremony-i-7" lang=qu>Manan Kani</button></li><li><button type="button" class="track" data-id="ceremony-i-8" lang=qu>Waway</button></li><li><button type="button" class="track" data-id="ceremony-i-9" lang=qu>Madre Medicina</button></li><li><button type="button" class="track" data-id="ceremony-i-10" lang=qu>Huklla</button></li><li><button type="button" class="track" data-id="ceremony-i-11" lang=qu>Qero</button></li></ol>
+      <p class="after"><button type="button" class="link mend">Close the wall</button></p>
+    </section>
+    <section class="panel movement" id="ceremony-ii" data-k="6" data-art="../Wave/assets/covers/06-ceremony-2.webp">
+      <h2 tabindex="-1"><span aria-hidden="true">✦</span> Ceremony Songs Vol. 2</h2>
+      <blockquote>I didn’t return<br>to who I was.<br>I returned to<br>what was always here.</blockquote>
+      <ol class="tracks" aria-label="Ceremony Songs Vol. 2, songs"><li><button type="button" class="track" data-id="ceremony-ii-1">Sacred Space</button></li><li><button type="button" class="track" data-id="ceremony-ii-2">Vine Awakening</button></li><li><button type="button" class="track" data-id="ceremony-ii-3">Hyperspace</button></li><li><button type="button" class="track" data-id="ceremony-ii-4" lang=qu>Chawpi</button></li><li><button type="button" class="track" data-id="ceremony-ii-5">Rage Medicine</button></li><li><button type="button" class="track" data-id="ceremony-ii-6" lang=qu>Marq’asqa</button></li><li><button type="button" class="track" data-id="ceremony-ii-7" lang=qu>Maskay</button></li><li><button type="button" class="track" data-id="ceremony-ii-8" lang=qu>Pin Sayk’usqa</button></li><li><button type="button" class="track" data-id="ceremony-ii-9" lang=qu>Iskay Kawsay</button></li><li><button type="button" class="track" data-id="ceremony-ii-10" lang=qu>Kutiy</button></li><li><button type="button" class="track" data-id="ceremony-ii-11" lang=qu>Kutiy Wasi</button></li></ol>
+      <p class="after"><button type="button" class="link mend">Close the wall</button></p>
+    </section>
+    <nav class="symbols" aria-label="Seven movements"><div><a href="#being" title="Being / Fullness"><span aria-hidden="true">○●</span><span class="sr">Being / Fullness</span></a><a href="#becoming" title="Becoming"><span aria-hidden="true">▲</span><span class="sr">Becoming</span></a><a href="#the-fall" title="The Fall"><span aria-hidden="true">▼</span><span class="sr">The Fall</span></a><a href="#holding" title="Holding"><span aria-hidden="true">■</span><span class="sr">Holding</span></a><a href="#return" title="Return"><span aria-hidden="true">○</span><span class="sr">Return</span></a><a href="#ceremony-i" title="Ceremony Songs Vol. 1"><span aria-hidden="true">✦</span><span class="sr">Ceremony Songs Vol. 1</span></a><a href="#ceremony-ii" title="Ceremony Songs Vol. 2"><span aria-hidden="true">✦</span><span class="sr">Ceremony Songs Vol. 2</span></a></div><p id="name" aria-hidden="true">Seven movements</p></nav>
+    </div>
+  </div>
+  <section class="get" id="get">
+    <h2>Three ways in</h2>
+    <ul>
+      <li><img src="../cover.webp" width="1008" height="1561" alt="" loading="lazy"><h3>The book</h3><p>Ocean and Wave, two voices in one life.</p><button type="button" class="buy soon">Get the book</button></li>
+      <li><img src="../cover.webp" width="1008" height="1561" alt="" loading="lazy" class="heard"><h3>The audiobook</h3><p>The same two voices, spoken.</p><button type="button" class="buy soon">Get the audiobook</button></li>
+      <li><div class="sleeves"><img src="../Wave/assets/covers/05-ceremony-1.webp" width="800" height="800" alt="" loading="lazy"><img src="../Wave/assets/covers/04-return.webp" width="800" height="800" alt="" loading="lazy"><img src="../Wave/assets/covers/03-fall.webp" width="800" height="800" alt="" loading="lazy"><img src="../Wave/assets/covers/01-being.webp" width="800" height="800" alt="" loading="lazy"></div><h3>The music</h3><p>Forty-four songs in seven movements, in Quechua and English.</p><button type="button" class="buy soon">Get the music</button></li>
+    </ul>
+    <p id="soon" role="status"></p>
+  </section>
+  <footer><p class="ground">The ground was never gone.</p><p class="small"><button type="button" class="link" id="motion">Pause motion</button><span>© J.K. Moreno. Songs are short studies until the recordings arrive.</span></p></footer>
+</main>
+</body>
+</html>
