@@ -75,7 +75,7 @@ vec3 paint(vec2 v){
   return c+vec3(1.,.7,.3)*exp(-pow((r-.134)*16.,2.))*.05*hit; }
  if(uK==1){ // Becoming: the bolt goes dark and strikes again, branch by branch
   float roll=floor(uT*11.); vec2 q=v+vec2((noise(vec2(v.y*16.,roll))-.5)*.010+(noise(vec2(v.y*60.,roll+4.))-.5)*.003,0.)*(.3+quick);
-  c=P(q); float on=.16+.05*sin(uT*7.)*noise(vec2(uT*3.,2.)); vec3 g=soft(v,4.5);
+  c=P(q); float on=.42-.26*uLive+.07*sin(uT*7.)*noise(vec2(uT*3.,2.)); vec3 g=soft(v,4.5);
   for(int i=0;i<8;i++){float a=uNote[i].x,down=smoothstep(0.,.10,a-v.y*.13); vec2 at=vec2(.5+uNote[i].z*.22,.86-.62*uNote[i].y); float near=exp(-dot(v-at,v-at)*22.); on+=uNote[i].w*down*(1.5*exp(-a*4.5)+.45*exp(-a*.9)*near+near*1.3*exp(-a*2.2));}
   c=c*on*1.25+g*g*on*1.6+soft(v,6.5)*on*.45; c+=vec3(1.,.72,.3)*spark(v,16.,.22,3.)*(.5+hit)*smoothstep(.45,.0,abs(v.x-.5)); return c; }
  if(uK==2){ // The Fall: the storm wheels round its eye, the seam holds and burns
@@ -100,6 +100,11 @@ vec3 paint(vec2 v){
   vec2 m=vec2(.505,.49); float r=length(v-m),in_=smoothstep(.41,.33,r); vec2 q=v+uTilt*in_*(.41-r)*.22; c=P(q); vec2 em=vec2(.49,.655); float beat=exp(-fract(uT*.85)*5.)+.6*exp(-fract(uT*.85-.18)*6.); beat=mix(beat*.45,hit*1.1,uLive); float re=length(q-em);
   c+=vec3(1.,.42,.12)*(exp(-re*re*2600.)*(.25+1.3*beat)+exp(-re*re*60.)*.20*beat); float wave=0.; for(int i=0;i<8;i++){float a=uNote[i].x; wave+=uNote[i].w*exp(-pow((re-a*.34)*8.,2.)-a*.75);}
   c*=1.+2.6*wave; c+=soft(q,2.)*vec3(1.,.55,.22)*wave*1.8; float an=atan(v.y-m.y,v.x-m.x),rim=smoothstep(.07,.0,abs(r-.415)); c*=1.+rim*1.3*pow(.5+.5*cos(an-uT*.35),6.); return c+vec3(1.,.55,.2)*spark(vec2(v.x,v.y),12.,-.30,21.)*in_*(.4+hit); }
+ if(uK==7){ // Who is the Wave: smoke leaves the head, light runs down the profile, and breath goes out from the lips
+  v.x+=.09; vec3 st=P(v); float gold=smoothstep(.10,.28,st.r-st.b),smoke=smoothstep(.0,.08,v.x)*(1.-smoothstep(.34,.46,v.x)); vec2 vel=vec2(-.013,-.012)+.010*vec2(noise(v*5.+uT*.05)-.5,noise(v*5.+9.-uT*.04)-.5);
+  c=mix(st,flow(v,vel,6.)*1.25,smoke*(1.-gold)); float rim=gold*smoothstep(.50,.62,v.x)*smoothstep(.86,.78,v.y); c*=1.+rim*(1.8*pow(.5+.5*sin(v.y*8.-uT*.9),5.)+.7*hit)+gold*(1.-rim)*(.9*pow(noise(vec2(v.y*9.-uT*.5,v.x*6.)),2.)+.5*hit);
+  vec2 lip=v-vec2(.822,.525); float r=length(lip*vec2(1.,1.2)),front=smoothstep(.0,.05,lip.x)*smoothstep(1.1,.2,abs(atan(lip.y,max(lip.x,.001)))); for(int i=0;i<8;i++){float a=uNote[i].x; c+=vec3(1.,.66,.28)*uNote[i].w*front*exp(-pow((r-a*.055)*34.,2.)-a*.8)*.13;}
+  return c*1.15+vec3(1.,.66,.28)*spark(v,12.,-.10,70.)*smoothstep(.7,.3,v.x)*.6; }
  // Ceremony II: gold fills the rock, water shimmers, and the ring closes as the song ends
  vec2 d=v-vec2(.51,.362); float r=length(d),an=fract(atan(d.x,d.y)/6.2832+.5); float sea=box(v.y,.755,.775,.90,.95)*smoothstep(.30,.42,v.x); vec2 q=v+sea*vec2(noise(vec2(v.x*10.+uT*.2,v.y*90.-uT*1.4))-.5,0.)*.022; c=P(q);
  float rg=exp(-pow((r-.208)*70.,2.)),done=mix(1.,smoothstep(0.,.05,uArc*1.12-an)*max(smoothstep(0.,.05,an),smoothstep(1.,1.08,uArc*1.12)),uLive); rg*=step(v.y,.6); c=mix(c,.5*(P(v-d*.17)+P(v+d*.17)),min(1.,rg*1.6)*(1.-done)*.9); c+=vec3(1.,.66,.26)*rg*done*(.10+.35*hit+.8*uLive*smoothstep(.86,.95,uArc));

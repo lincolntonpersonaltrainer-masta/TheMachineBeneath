@@ -1,13 +1,19 @@
 # Behind the plaster
 
-A small working piece that proposes a new direction. The cover is the page: its plaster can be broken, its painted figures move, and behind it are the seven sleeve paintings, each with its own songs.
+The cover is the page. Its plaster breaks and mends, its painted figures move, and behind it are the seven sleeve paintings and the portrait.
+
+1. **The wall.** Three presses break it while the Wave speaks. Eight symbols open onto the paintings. Each movement has its quotation, its Ocean and Wave lines and its songs. The notes of a song move its painting, and songs carry on into the next movement.
+2. **The open book**, with the six Ocean and Wave exchanges, beside the book, audiobook and music.
+3. **The same wall again**, mended in gold wherever this visitor broke it.
 
 `one-line/` holds the previous direction. The original site is unchanged.
 
 - Run `python3 -m http.server 8765` in the repository root, then open `/behind-the-plaster/`.
 - `prep.py` cuts `../cover.webp` into `art/wall.webp` and `art/beneath.webp`. Needs Pillow and numpy.
 - `build.py` writes `index.html` from `../Wave/catalog.json` and `offers.json`. Put shop links and prices in `offers.json` and run it again.
-- `wall.js` draws the wall and the paintings. `main.js` handles pressing, songs and movement choice.
+- `wall.js` draws the wall and the paintings. `main.js` handles everything else.
 - `scores.json` holds the note times of the 44 demonstration recordings. Final recordings need new note times.
 
-Still to confirm with the author: "You are inside it right now." comes from the existing book page. The short descriptions of the book, audiobook and music are placeholders.
+Quotations, voices and the text about the Wave come from the original site. To confirm with the author: the short descriptions of the book, audiobook and music, and the heading "Two voices share this book."
+
+Not tested: physical phones, sound by ear, screen readers, full-length recordings.
