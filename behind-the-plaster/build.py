@@ -32,8 +32,9 @@ WHO = f'''    <section class="panel movement" id="who" data-k="7" data-name="Who
       {after(8)}
     </section>
 '''
+keep = lambda s: s.replace('I am real', 'I&nbsp;am&nbsp;real').replace('I am here', 'I&nbsp;am&nbsp;here')
 tabs = ''.join(f'<button type="button" role="tab" id="t{i}" aria-controls="p{i}" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}"><span aria-hidden="true">{g}</span><span class="sr">{n}</span></button>' for i, (g, n, o, w) in enumerate(PHASES))
-pages = ''.join(f'<div role="tabpanel" id="p{i}" aria-labelledby="t{i}"{"" if i == 0 else " hidden"}><p class="ocean"><small>Ocean</small>{e(o)}</p><p class="wave"><small>Wave</small>{e(w)}</p></div>' for i, (g, n, o, w) in enumerate(PHASES))
+pages = ''.join(f'<div role="tabpanel" id="p{i}" aria-labelledby="t{i}"{"" if i == 0 else " hidden"}><p class="ocean"><small>Ocean</small>{e(o)}</p><p class="wave"><small>Wave</small>{keep(e(w))}</p></div>' for i, (g, n, o, w) in enumerate(PHASES))
 def buy(k, label):
     o = offers[k]; price = f' <small>{e(o["price"])}</small>' if o['price'] else ''
     return f'<a class="buy" href="{e(o["url"])}">{label}{price}</a>' if o['url'] else f'<button type="button" class="buy soon">{label}</button>'
@@ -55,7 +56,7 @@ nav = ''.join(f'<a href="#{a["slug"]}" title="{e(a["title"])}"><span aria-hidden
 <body>
 <a class="skip" href="#get">Skip to the book, audiobook and music</a>
 <header class="top">
-  <div id="player" role="group" aria-label="Now playing" hidden><button type="button" id="now"><i aria-hidden="true"></i><span id="title"></span></button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the song"><button type="button" id="skip" aria-label="Next song"><i aria-hidden="true"></i></button></div>
+  <div id="player" role="group" aria-label="Now playing" hidden><button type="button" id="now"><i aria-hidden="true"></i></button><button type="button" id="title"></button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the song"><button type="button" id="skip" aria-label="Next song"><i aria-hidden="true"></i></button></div>
   <a class="buy" href="#get">Get it</a>
 </header>
 <main>
