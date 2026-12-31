@@ -14,6 +14,13 @@ PHASES = [('○', 'Being', 'There is a machine beneath your life.', 'I am real, 
     ('▼', 'The Fall', 'The machine is not cruel. It is not kind.', 'I have fallen through every floor I built to stand on.'),
     ('■', 'Holding', 'Joy is not the opposite of suffering but the ground suffering rests on.', 'And something holds.'),
     ('○', 'Return', 'The ground was never gone.', "I have a mother's voice inside my chest.")]
+# From the author's earlier drafts (themachinebeneath_v4.html), word for word; the pairing is ours
+DRAFTS = [('I am what you are before you put your name on in the morning.', 'I have a scar below my left knee.'),
+    ('I am jealous of waves that do not know they are water.', 'I have opinions about rain.'),
+    ('It was running before you were born.', 'I have run this loop for years.'),
+    ('This is not something you can think your way out of.', 'Tell me why I have to keep saying it.'),
+    ('The cup is warm.', 'Tell me why my hands are shaking when I say it.'),
+    ('The seeing lasts less than a second.', ''), ('I am the unchanging in which all change dances.', ''), ('The crumbling is the ocean too.', ''), ('Go live. The dream is beautiful.', '')]
 SPOKEN = {1: PHASES[1][2:], 2: PHASES[2][2:], 3: PHASES[3][2:], 4: ('', PHASES[4][3]), 5: ('', PHASES[5][3])}  # Holding's Ocean line is already its quotation, and Return's is kept for the ending
 names = [a['title'] for a in cat['albums']] + ['Who is the Wave?']
 def after(n): return f'<p class="after">{f'<button type="button" class="link next">Next, {e(names[n])}</button>' if n < len(names) else '<a class="link" href="#get">Next, the book</a>'}<button type="button" class="link mend">Close the wall</button></p>'
@@ -32,7 +39,7 @@ WHO = f'''    <section class="panel movement" id="who" data-k="7" data-name="Who
       {after(8)}
     </section>
 '''
-spoken = ''.join(f'<li><p>{e(o)}</p><p>{e(w)}</p></li>' for g, n, o, w in PHASES)
+spoken = ''.join(f'<li><p>{e(o)}</p>{f"<p>{e(w)}</p>" if w else ""}</li>' for o, w in [p[2:] for p in PHASES] + DRAFTS)
 def buy(k, label):
     o = offers[k]; price = f' <small>{e(o["price"])}</small>' if o['price'] else ''
     return f'<a class="buy" href="{e(o["url"])}">{label}{price}</a>' if o['url'] else f'<button type="button" class="buy soon">{label}</button>'
@@ -76,7 +83,7 @@ nav = ''.join(f'<a href="#{a["slug"]}" title="{e(a["title"])}"><span aria-hidden
   </div>
   <section class="get" id="get">
     <h2 class="sr">The book, the audiobook and the music</h2>
-    <ul class="sr" id="spoken" aria-label="Ocean and Wave, from the book">{spoken}</ul>
+    <ul class="sr" id="spoken" aria-label="Ocean and Wave">{spoken}</ul>
     <ul class="offers">
       <li><img src="../cover.webp" width="1008" height="1561" alt="" loading="lazy"><div><h3>The book</h3><p>By J.K. Moreno. The Ocean and the Wave in their own words.</p>{buy("book", "Get the book")}</div></li>
       <li><img src="../cover.webp" width="1008" height="1561" alt="" loading="lazy" class="heard"><div><h3>The audiobook</h3><p>The same two voices, spoken.</p>{buy("audiobook", "Get the audiobook")}</div></li>

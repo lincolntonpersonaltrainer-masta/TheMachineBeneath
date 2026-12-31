@@ -149,7 +149,7 @@ $$('.listen').forEach(b => b.addEventListener('click', () => { up(); play($('#be
 
 /* ── words in the wall ── */
 const shop = $('#get'), wallEnds = () => innerWidth <= 620 ? innerWidth - 16 : innerWidth * (open >= 0 || world ? .375 : .44), wallStarts = () => innerWidth <= 620 ? innerWidth * 1.5 : 0;
-const spoken = [...$('#spoken').children].map(li => [['ocean', li.children[0].textContent], ['wave', li.children[1].textContent]]), quoted = $$('blockquote').map(q => [['wave', q.innerHTML.replace(/<br>/g, '\n')]]);
+const spoken = [...$('#spoken').children].map(li => [...li.children].map((p, i) => [i ? 'wave' : 'ocean', p.textContent])), quoted = $$('blockquote').map(q => [['wave', q.innerHTML.replace(/<br>/g, '\n')]]);
 words({
   sections: [{ el: first, right: wallEnds, top: wallStarts }, { el: shop, right: () => innerWidth - Math.min(40, innerWidth * .05), top: () => 0 }, { el: last, right: wallEnds, top: wallStarts }],
   exchanges: [...spoken, ...quoted], still: () => still,
