@@ -86,7 +86,7 @@ nav = ''.join(f'<a href="#{a["slug"]}" title="{e(a["title"])}"><span aria-hidden
     <ul class="sr" id="spoken" aria-label="Ocean and Wave">{spoken}</ul>
     <ul class="offers">
       <li><img src="../cover.webp" width="1008" height="1561" alt="" loading="lazy"><div><h3>The book</h3><p>By J.K. Moreno. The Ocean and the Wave in their own words.</p>{buy("book", "Get the book")}</div></li>
-      <li><img src="../cover.webp" width="1008" height="1561" alt="" loading="lazy" class="heard"><div><h3>The audiobook</h3><p>The same two voices, spoken.</p>{buy("audiobook", "Get the audiobook")}</div></li>
+      <li><img src="art/heard.webp" width="760" height="760" alt="" loading="lazy"><div><h3>The audiobook</h3><p>The same two voices, spoken.</p>{buy("audiobook", "Get the audiobook")}</div></li>
       <li><img src="../Wave/assets/covers/01-being.webp" width="800" height="800" alt="" loading="lazy"><div><h3>The music</h3><p>Forty-four songs in seven movements.</p><p class="choices">{buy("music", "Get the music")}<button type="button" class="link listen">Hear a song</button></p></div></li>
     </ul>
     <p id="soon" role="status"></p>

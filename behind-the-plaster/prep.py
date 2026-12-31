@@ -63,3 +63,6 @@ L = np.hypot(xx - 565, (yy + y0 - 1030)); R = 37 + 17 * (cloud(16, 8) - .5) + 8 
 order = np.where(shut, 0, .06 + .84 * np.clip(deep / deep.max(), 0, 1) ** .7 + .08 * (cloud(14, 7) - .5)); order = np.clip(np.maximum(order, np.where(L < 120, .96 + (R - L) / 45, 0)), 0, 1)
 gold = np.maximum(gold * (L > R), np.clip(1 - np.abs(L - R - 2) / 3, 0, 1))
 Image.fromarray((np.dstack([np.clip(gold, 0, 1), order, 0 * gold]) * 127).astype('uint8') * 2).save(out / 'seam.webp', lossless=True, method=6)
+
+# The audiobook's square: the listening woman and her smoking bowl, framed by the broken plaster
+im.crop((6, 1172, 386, 1552)).resize((760, 760), Image.LANCZOS).filter(F.UnsharpMask(1.6, 45, 2)).save(out / 'heard.webp', quality=88, method=6)

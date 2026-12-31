@@ -9,7 +9,7 @@ The cover is the page. Its plaster breaks and mends, its painted figures move, a
 `one-line/` holds the previous direction. The original site is unchanged.
 
 - Run `python3 -m http.server 8765` in the repository root, then open `/behind-the-plaster/`.
-- `prep.py` cuts `../cover.webp` into the four pictures in `art/`, starting with `art/wall.webp` and `art/beneath.webp`. Needs Pillow and numpy.
+- `prep.py` cuts `../cover.webp` into the pictures in `art/`, starting with `art/wall.webp` and `art/beneath.webp`. Needs Pillow and numpy.
 - `build.py` writes `index.html` from `../Wave/catalog.json` and `offers.json`. Put shop links and prices in `offers.json` and run it again.
 - `wall.js` draws the wall and the paintings. `main.js` handles everything else.
 - `scores.json` holds the note times of the 44 demonstration recordings. Final recordings need new note times.
