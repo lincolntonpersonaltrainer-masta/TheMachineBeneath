@@ -3,7 +3,7 @@
 The cover is the page. Its plaster breaks and mends, its painted figures move, and behind it are the seven sleeve paintings and the portrait.
 
 1. **The wall.** Three presses break it while the Wave speaks. Eight symbols open onto the paintings. Each movement has its quotation, its Ocean and Wave lines and its songs. The notes of a song move its painting, and songs carry on into the next movement.
-2. **The open book**, with the six Ocean and Wave exchanges, beside the book, audiobook and music.
+2. **The offers**, the book, audiobook and music on bare plaster. Quotes surface through the wall here and on the empty plaster of the other two screens (`words.js`).
 3. **The same wall again**, mended in gold wherever this visitor broke it.
 
 `one-line/` holds the previous direction. The original site is unchanged.

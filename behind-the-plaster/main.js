@@ -1,4 +1,5 @@
 import { createWall } from './wall.js';
+import { words } from './words.js';
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const first = $('#stage'), last = $('#end'), canvas = $('#wall'), body = document.body, movements = $$('.movement'), symbols = $$('.symbols a'), tracks = $$('.track');
 const fixed = +new URLSearchParams(location.search).get('quality');
@@ -84,7 +85,7 @@ $$('.mend').forEach(b => b.addEventListener('click', () => { close(); $('#hint')
 $$('.next').forEach(b => b.addEventListener('click', () => { step(1); movements[open].querySelector('h2').focus({ preventScroll: true }); if (tall) up(); }));
 addEventListener('keydown', e => {
   if (e.key === 'Escape') open >= 0 ? close() : leaveWorld();
-  if (open >= 0 && host === first && !e.target.closest('input, [role=tab]')) { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); }
+  if (open >= 0 && host === first && !e.target.closest('input')) { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); }
 });
 const hand = [0, 0, 0], tilt = [0, 0], want = [0, 0];
 [first, last].forEach(s => {
@@ -146,15 +147,14 @@ tracks.forEach(t => { t.addEventListener('click', () => { play(t); if (tall && !
 $('#title').addEventListener('click', () => { if (!song) return; const k = +song.closest('.movement').dataset.k; up(); go(k, null, true); }); $('#now').addEventListener('click', () => song && play(song)); $('#skip').addEventListener('click', () => after(1));
 $$('.listen').forEach(b => b.addEventListener('click', () => { up(); play($('#becoming .track')); }));
 
-/* ── the open book ── */
-const tabs = $$('[role=tab]'), spread = $('.spread');
-function turn(i) {
-  const was = tabs.findIndex(t => t.ariaSelected === 'true' || t.getAttribute('aria-selected') === 'true'); if (i === was) return;
-  tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === i); t.tabIndex = n === i ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i; });
-  if (!still) { spread.classList.remove('fore', 'back'); void spread.offsetWidth; spread.classList.add(i > was ? 'fore' : 'back'); }
-}
-tabs.forEach((t, i) => { t.addEventListener('click', () => turn(i)); t.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = (i + d + 6) % 6; turn(n); tabs[n].focus(); }); });
-$('.pages').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(), i = tabs.findIndex(t => t.tabIndex === 0); turn(clamp(i + (e.clientX > r.x + r.width / 2 ? 1 : -1), 0, 5)); });
+/* ── words in the wall ── */
+const shop = $('#get'), wallEnds = () => innerWidth <= 620 ? innerWidth - 16 : innerWidth * (open >= 0 || world ? .375 : .44), wallStarts = () => innerWidth <= 620 ? innerWidth * 1.5 : 0;
+const spoken = [...$('#spoken').children].map(li => [['ocean', li.children[0].textContent], ['wave', li.children[1].textContent]]), quoted = $$('blockquote').map(q => [['wave', q.innerHTML.replace(/<br>/g, '\n')]]);
+words({
+  sections: [{ el: first, right: wallEnds, top: wallStarts }, { el: shop, right: () => innerWidth - Math.min(40, innerWidth * .05), top: () => 0 }, { el: last, right: wallEnds, top: wallStarts }],
+  exchanges: [...spoken, ...quoted], still: () => still,
+  busy: s => s.el !== shop && (world || presses > 0 || !audio.paused || !!inside.querySelector('.on') || (s.el === first && !!told)), // beside the wall, a song or a voice comes first
+});
 
 $$('.soon').forEach(b => b.addEventListener('click', () => { $('#soon').textContent = 'The shop is not connected yet, so nothing was ordered.'; }));
 const motion = $('#motion'), label = () => { motion.textContent = still ? 'Play motion' : 'Pause motion'; body.classList.toggle('stilled', still); }; motion.addEventListener('click', () => { still = !still; label(); }); label();

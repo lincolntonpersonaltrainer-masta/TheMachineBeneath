@@ -9,6 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23a97a2c' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="preload" href="art/wall.webp" as="image">
 <link rel="modulepreload" href="wall.js">
+<link rel="modulepreload" href="words.js">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="main.js"></script>
 </head>
@@ -82,11 +83,8 @@
     </div>
   </div>
   <section class="get" id="get">
-    <div class="book">
-      <h2>Two voices share this book.</h2>
-      <div class="spread"><div class="pages"><div role="tabpanel" id="p0" aria-labelledby="t0"><p class="ocean"><small>Ocean</small>There is a machine beneath your life.</p><p class="wave"><small>Wave</small>I&nbsp;am&nbsp;real, I&nbsp;am&nbsp;real, I&nbsp;am&nbsp;real, I&nbsp;am&nbsp;here.</p></div><div role="tabpanel" id="p1" aria-labelledby="t1" hidden><p class="ocean"><small>Ocean</small>You are inside it right now.</p><p class="wave"><small>Wave</small>I have a body — see?</p></div><div role="tabpanel" id="p2" aria-labelledby="t2" hidden><p class="ocean"><small>Ocean</small>The having buries the being.</p><p class="wave"><small>Wave</small>I have always been the one behind my eyes.</p></div><div role="tabpanel" id="p3" aria-labelledby="t3" hidden><p class="ocean"><small>Ocean</small>The machine is not cruel. It is not kind.</p><p class="wave"><small>Wave</small>I have fallen through every floor I built to stand on.</p></div><div role="tabpanel" id="p4" aria-labelledby="t4" hidden><p class="ocean"><small>Ocean</small>Joy is not the opposite of suffering but the ground suffering rests on.</p><p class="wave"><small>Wave</small>And something holds.</p></div><div role="tabpanel" id="p5" aria-labelledby="t5" hidden><p class="ocean"><small>Ocean</small>The ground was never gone.</p><p class="wave"><small>Wave</small>I have a mother’s voice inside my chest.</p></div></div><i class="leaf" aria-hidden="true"></i></div>
-      <div class="phases" role="tablist" aria-label="Hear the two voices in each phase"><button type="button" role="tab" id="t0" aria-controls="p0" aria-selected="true" tabindex="0"><span aria-hidden="true">○</span><span class="sr">Being</span></button><button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1"><span aria-hidden="true">●</span><span class="sr">Fullness</span></button><button type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"><span aria-hidden="true">▲</span><span class="sr">Becoming</span></button><button type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1"><span aria-hidden="true">▼</span><span class="sr">The Fall</span></button><button type="button" role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1"><span aria-hidden="true">■</span><span class="sr">Holding</span></button><button type="button" role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex="-1"><span aria-hidden="true">○</span><span class="sr">Return</span></button></div>
-    </div>
+    <h2 class="sr">The book, the audiobook and the music</h2>
+    <ul class="sr" id="spoken" aria-label="Ocean and Wave, from the book"><li><p>There is a machine beneath your life.</p><p>I am real, I am real, I am real, I am here.</p></li><li><p>You are inside it right now.</p><p>I have a body — see?</p></li><li><p>The having buries the being.</p><p>I have always been the one behind my eyes.</p></li><li><p>The machine is not cruel. It is not kind.</p><p>I have fallen through every floor I built to stand on.</p></li><li><p>Joy is not the opposite of suffering but the ground suffering rests on.</p><p>And something holds.</p></li><li><p>The ground was never gone.</p><p>I have a mother’s voice inside my chest.</p></li></ul>
     <ul class="offers">
       <li><img src="../cover.webp" width="1008" height="1561" alt="" loading="lazy"><div><h3>The book</h3><p>By J.K. Moreno. The Ocean and the Wave in their own words.</p><button type="button" class="buy soon">Get the book</button></div></li>
       <li><img src="../cover.webp" width="1008" height="1561" alt="" loading="lazy" class="heard"><div><h3>The audiobook</h3><p>The same two voices, spoken.</p><button type="button" class="buy soon">Get the audiobook</button></div></li>

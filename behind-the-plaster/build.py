@@ -32,9 +32,7 @@ WHO = f'''    <section class="panel movement" id="who" data-k="7" data-name="Who
       {after(8)}
     </section>
 '''
-keep = lambda s: s.replace('I am real', 'I&nbsp;am&nbsp;real').replace('I am here', 'I&nbsp;am&nbsp;here')
-tabs = ''.join(f'<button type="button" role="tab" id="t{i}" aria-controls="p{i}" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}"><span aria-hidden="true">{g}</span><span class="sr">{n}</span></button>' for i, (g, n, o, w) in enumerate(PHASES))
-pages = ''.join(f'<div role="tabpanel" id="p{i}" aria-labelledby="t{i}"{"" if i == 0 else " hidden"}><p class="ocean"><small>Ocean</small>{e(o)}</p><p class="wave"><small>Wave</small>{keep(e(w))}</p></div>' for i, (g, n, o, w) in enumerate(PHASES))
+spoken = ''.join(f'<li><p>{e(o)}</p><p>{e(w)}</p></li>' for g, n, o, w in PHASES)
 def buy(k, label):
     o = offers[k]; price = f' <small>{e(o["price"])}</small>' if o['price'] else ''
     return f'<a class="buy" href="{e(o["url"])}">{label}{price}</a>' if o['url'] else f'<button type="button" class="buy soon">{label}</button>'
@@ -50,6 +48,7 @@ nav = ''.join(f'<a href="#{a["slug"]}" title="{e(a["title"])}"><span aria-hidden
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23a97a2c' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="preload" href="art/wall.webp" as="image">
 <link rel="modulepreload" href="wall.js">
+<link rel="modulepreload" href="words.js">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="main.js"></script>
 </head>
@@ -76,11 +75,8 @@ nav = ''.join(f'<a href="#{a["slug"]}" title="{e(a["title"])}"><span aria-hidden
     </div>
   </div>
   <section class="get" id="get">
-    <div class="book">
-      <h2>Two voices share this book.</h2>
-      <div class="spread"><div class="pages">{pages}</div><i class="leaf" aria-hidden="true"></i></div>
-      <div class="phases" role="tablist" aria-label="Hear the two voices in each phase">{tabs}</div>
-    </div>
+    <h2 class="sr">The book, the audiobook and the music</h2>
+    <ul class="sr" id="spoken" aria-label="Ocean and Wave, from the book">{spoken}</ul>
     <ul class="offers">
       <li><img src="../cover.webp" width="1008" height="1561" alt="" loading="lazy"><div><h3>The book</h3><p>By J.K. Moreno. The Ocean and the Wave in their own words.</p>{buy("book", "Get the book")}</div></li>
       <li><img src="../cover.webp" width="1008" height="1561" alt="" loading="lazy" class="heard"><div><h3>The audiobook</h3><p>The same two voices, spoken.</p>{buy("audiobook", "Get the audiobook")}</div></li>
