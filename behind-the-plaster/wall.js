@@ -10,12 +10,22 @@ vec2 mirror(vec2 u){return 1.-abs(1.-mod(u,2.));}
 `;
 // The wall goes on past the edges of the cover: broken openings close in a ragged gold edge, and plain plaster follows.
 const WALL = `
-uniform sampler2D uWall,uPlain;
+uniform sampler2D uWall,uPlain,uMended,uSeam; uniform float uMend;
+// At the end new plaster grows in from the broken edges behind a line of gold, and stops around the light on the stair.
+vec4 closed(vec2 u,vec4 w,vec2 px){
+ if(uMend<=0.) return w; vec2 l=(u-vec2(.5605,.6598))*vec2(1.,1.5486); float d=length(l); vec3 glow=vec3(1.,.66,.26)*uMend*(.26*exp(-d*d*150.)+.07*exp(-d*d*18.))*(.88+.12*sin(uT*.8));
+ float y=(u.y*1561.-808.)/753.; if(y<0.) return vec4(w.rgb+glow,w.a); vec2 q=vec2(u.x,y); vec4 s=texture(uSeam,q); float on=smoothstep(s.g-.015,s.g+.008,uMend), front=on*smoothstep(.055,.0,uMend-s.g)*step(.03,s.g)*step(uMend,.94);
+ vec3 c=mix(texture(uMended,q).rgb,w.rgb,w.a); float a=max(w.a,on), g=max(s.r*smoothstep(.03,.16,uMend-s.g*.8),front);
+ float lean=textureLod(uSeam,q+vec2(-.0016,-.0021),0.).r-textureLod(uSeam,q+vec2(.0016,.0021),0.).r, sheen=pow(.5+.5*sin(px.x*.006+px.y*.004-uT*.55),10.);
+ vec3 metal=mix(vec3(.60,.38,.12),vec3(.93,.70,.34),noise(px*.05)*.7+.3*noise(px*.22))-lean*.34+vec3(1.,.82,.48)*sheen*.38; c*=1.-.22*max(0.,lean)*(1.-g); c=mix(c,metal,g*.96);
+ c+=glow;
+ return vec4(c,a);
+}
 float past(vec2 u){vec2 d=max(-u,u-1.); return max(d.x,d.y*4.);}
 vec4 wall(vec2 px){
  vec2 u=(px-uCover.xy)/uCover.zw; float d=past(u);
- if(d<=0.) return texture(uWall,u);
- vec4 m=texture(uWall,mirror(u)); vec2 w=px/uCover.z; vec2 pu=mirror(vec2(u.x*.97+.03,u.y+.02)); vec3 plain=mix(texture(uPlain,pu).rgb,textureLod(uPlain,pu,7.).rgb,.5);
+ if(d<=0.) return closed(u,texture(uWall,u),px);
+ vec4 m=closed(mirror(u),texture(uWall,mirror(u)),px); vec2 w=px/uCover.z; vec2 pu=mirror(vec2(u.x*.97+.03,u.y+.02)); vec3 plain=mix(texture(uPlain,pu).rgb,textureLod(uPlain,pu,7.).rgb,.5);
  float t=.008+.045*noise(w*11.)+.02*noise(w*37.), over=d-t; if(over<0.&&m.a<.5) return m;
  vec3 c=mix(m.a>.5?m.rgb:plain,plain,smoothstep(0.,.05,d)); float gap=(1.-m.a)*step(0.,over);
  c=mix(c,vec3(.86,.62,.30)*(.7+.6*noise(w*60.)),gap*smoothstep(.009,.003,over));
@@ -25,7 +35,7 @@ const QUAD = HEAD + `out vec2 px;void main(){vec2 p=vec2(gl_VertexID&1,gl_Vertex
 
 const BACK = HEAD + `
 in vec2 px; out vec4 o;
-uniform sampler2D uWall,uBeneath,uPaint,uShade; uniform vec3 uFrame; uniform float uOpen,uDim,uArc,uLive; uniform int uK; uniform vec4 uNote[8];
+uniform sampler2D uWall,uBeneath,uPaint,uShade; uniform vec3 uFrame; uniform float uOpen,uDim,uArc,uLive,uMend; uniform int uK; uniform vec4 uNote[8];
 float past(vec2 u){vec2 d=max(-u,u-1.); return max(d.x,d.y*1.55);}
 float sum(float rate){float s=0.;for(int i=0;i<8;i++)s+=uNote[i].w*exp(-uNote[i].x*rate);return min(s,1.6);}
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
@@ -116,6 +126,7 @@ void main(){
  vec2 u=(px-uCover.xy)/uCover.zw; vec2 c=(u+uTilt*.020)*vec2(1008.,1561.); vec3 col=vec3(.012,.010,.009); if(uOpen<.999){ col=beneath(c)*smoothstep(800.,905.,c.y); col+=vec3(1.,.66,.28)*spark(u*vec2(1.,1.2),26.,-.22,60.)*.6; }
  vec2 pv=(px-uFrame.xy)/uFrame.z+.5+uTilt*.010; if(uOpen>.001){ vec3 p=paint(pv)*uDim; vec2 out_=max(abs(pv-.5)-.5,0.); p*=exp(-dot(out_,out_)*60.); col=mix(col,p,uOpen); }
  vec2 s=px/uSize; float sh=textureLod(uShade,vec2(s.x,1.-s.y)+vec2(-14.,16.)/uSize,2.6).r,sh2=textureLod(uShade,vec2(s.x,1.-s.y)+vec2(-5.,6.)/uSize,1.).r; col*=1.-.62*sh; col*=1.-.45*sh2;
+ if(uMend>0.){ vec2 l=((px-uCover.xy)/uCover.zw-vec2(.5605,.6598))*vec2(1.,1.5486); float d=length(l), f=uMend*uMend*(.9+.1*sin(uT*.8)); col=mix(col,vec3(.98,.62,.20)*(.75+.35*noise(l*90.+uT*.2)),f*.85*smoothstep(.075,.012,d)); col+=vec3(1.,.86,.55)*f*exp(-d*d*2600.); } // the light on the stair stays
  col+=(h2(px+fract(uT)*61.)-.5)*.018; o=vec4(max(col,0.),1.);
 }`;
 
@@ -163,7 +174,7 @@ export async function createWall(canvas, art) {
   const back = program(gl, QUAD, BACK), shard = program(gl, SHARD_V, SHARD_F);
   const texture = (img, unit, mips = true, alpha = false) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, alpha ? gl.RGBA8 : gl.RGB8, alpha ? gl.RGBA : gl.RGB, gl.UNSIGNED_BYTE, img); if (mips) gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
   const load = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
-  const [w, b, p] = await Promise.all([art.wall, art.beneath, art.plain].map(load)); texture(w, 0, true, true); texture(b, 1); texture(p, 2);
+  const [w, b, p] = await Promise.all([art.wall, art.beneath, art.plain].map(load)); texture(w, 0, true, true); texture(b, 1); texture(p, 2); let ending = null;
   const paintings = []; const blank = texture(new ImageData(1, 1), 3, false);
   const stateTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, stateTex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   const shade = gl.createTexture(), fbo = gl.createFramebuffer(); let sw = 1, sh = 1, count = 0, W = 1, H = 1; const vao = gl.createVertexArray(), empty = gl.createVertexArray(), buf = gl.createBuffer();
@@ -179,10 +190,11 @@ export async function createWall(canvas, art) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, shade, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     },
     async painting(i, src) { paintings[i] ||= load(src).then(img => texture(img, 3)).catch(err => { paintings[i] = null; throw err; }); const t = await paintings[i]; gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.now || blank); return t; },
+    ending() { return ending ||= Promise.all([art.mended, art.seam].map(load)).then(([m, s]) => { texture(m, 6); texture(s, 7); return true; }).catch(() => { ending = null; return false; }); }, // fetched when the visitor nears the end
     use(t) { this.now = t; gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t); },
     render(u) {
       gl.activeTexture(gl.TEXTURE5); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 64, this.rows, 0, gl.RGBA, gl.FLOAT, this.state);
-      const all = { ...u, uSize: [W, H], uWall: 0, uBeneath: 1, uPlain: 2, uPaint: 3, uShade: 4, uState: 5 };
+      const all = { ...u, uSize: [W, H], uWall: 0, uBeneath: 1, uPlain: 2, uPaint: 3, uShade: 4, uState: 5, uMended: 6, uSeam: 7 };
       const shards = pass => { set(shard, { ...all, uPass: pass }); gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, count); };
       gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, blank); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, sw, sh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); shards(0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, shade); gl.generateMipmap(gl.TEXTURE_2D);
       gl.viewport(0, 0, canvas.width, canvas.height); set(back, all); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3);

@@ -4,7 +4,7 @@ const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAl
 const first = $('#stage'), last = $('#end'), canvas = $('#wall'), body = document.body, movements = $$('.movement'), symbols = $$('.symbols a'), tracks = $$('.track');
 const fixed = +new URLSearchParams(location.search).get('quality');
 let still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const wall = await createWall(canvas, { wall: 'art/wall.webp', beneath: 'art/beneath.webp', plain: '../symbol.webp' }).catch(err => { console.error(err); return null; });
+const wall = await createWall(canvas, { wall: 'art/wall.webp', beneath: 'art/beneath.webp', plain: '../symbol.webp', mended: 'art/mended.webp', seam: 'art/seam.webp' }).catch(err => { console.error(err); return null; });
 
 /* ── the wall ── every piece knows whether it stands or falls, and remembers being broken */
 let host = first, W = 0, H = 0, V = 0, size = 0, tall = false, cover = [0, 0, 1, 1], frame = [0, 0, 1], quality = fixed || 1, shards = [], time = 0, seen = true;
@@ -94,16 +94,19 @@ const hand = [0, 0, 0], tilt = [0, 0], want = [0, 0];
 });
 
 /* ── the return ── the same wall is waiting at the end, mended in gold where this visitor broke it */
+let closing = 0, sealed = false; // how far the new plaster has grown, in seconds
 function arrive(at) {
   if (host === at || !wall) return; host = at; at.prepend(canvas); clearTimeout(patch); presses = 0; voice.classList.remove('on');
+  closing = 0;
   if (at === last) {
+    wall.ending().then(ok => { sealed = ok; });
     held = open; open = -1; world = false; next = null; art = -1; uOpen = 0; hush(); body.classList.remove('open'); measure();
     const any = shards.some(p => p.broken), vein = p => [.17, .5, .86].some((f, i) => Math.abs(p.c[0] - cover[0] - cover[2] * (f + .07 * Math.sin(p.c[1] / cover[2] * 7 + i * 2.1))) < size * .42);
-    shards.forEach(p => { p.down = false; const b = any ? p.broken : inCover(p), title = Math.abs((p.c[1] - cover[1]) / cover[3] - .30) < .15; p.gold = (p.hit ? 1 : vein(p) ? .85 : .16) * (title ? .55 : 1); p.age = b && !still ? .11 : 0; p.wait = b && !still ? 1 + (H - p.c[1]) * .0022 + p.seed * .4 : 0; if (b) { p.heal = still ? p.gold : 0; p.broken = true; } });
+    shards.forEach(p => { p.down = false; const b = any ? p.broken : inCover(p), title = Math.abs((p.c[1] - cover[1]) / cover[3] - .30) < .15; p.gold = (p.hit ? 1 : vein(p) ? .28 : .05) * (title ? .55 : 1); p.age = b && !still ? .11 : 0; p.wait = b && !still ? 1 + (H - p.c[1]) * .0022 + p.seed * .4 : 0; if (b) { p.heal = still ? p.gold : 0; p.broken = true; } });
   } else { measure(); if (held >= 0) { const k = held; held = -1; go(k, null, !!song && !audio.paused && movements[k].contains(song)); } else { show('home'); $('#hint').textContent = 'Press the wall.'; } }
 }
 if (wall) {
-  const part = new Map(); const eye = new IntersectionObserver(xs => { xs.forEach(x => part.set(x.target, x.intersectionRatio)); const a = part.get(first) || 0, b = part.get(last) || 0; seen = a + b > 0; if (b > a) arrive(last); else if (a > b) arrive(first); }, { threshold: [0, .02, .2, .5] }); eye.observe(first); eye.observe(last);
+  const part = new Map(); const eye = new IntersectionObserver(xs => { xs.forEach(x => part.set(x.target, x.intersectionRatio)); const a = part.get(first) || 0, b = part.get(last) || 0; seen = a + b > 0; if (b > a) arrive(last); else if (a > b) arrive(first); }, { threshold: [0, .02, .2, .5] }); eye.observe(first); eye.observe(last); new IntersectionObserver(xs => { if (xs.some(x => x.isIntersecting)) wall.ending(); }).observe($('#get'));
 }
 $('#again').addEventListener('click', () => { held = -1; show('home'); address(location.pathname + location.search); up(); $('#home h1').focus({ preventScroll: true }); });
 
@@ -173,7 +176,8 @@ function tick(now) {
   if (next) { dim = Math.max(0, dim - dt * 3); if (dim === 0) { finished = false; wall.use(next.t); art = next.k; next = null; } } else dim += clamp(speaking - dim, -dt * .7, dt * .9);
   const to = open >= 0 && art >= 0 ? 1 : 0; uOpen = still ? to : clamp(uOpen + dt * (to ? .75 : falling ? 0 : -3)); if (!to && !falling && uOpen === 0 && open < 0) art = -1;
   tilt[0] += (want[0] - tilt[0]) * .06; tilt[1] += (want[1] - tilt[1]) * .06; const sway = tall && !still ? [Math.sin(time * .3) * .45, Math.cos(time * .23) * .3] : [0, 0];
-  hear(dt); wall.render({ uCover: cover, uTilt: still ? [0, 0] : [tilt[0] + sway[0], tilt[1] + sway[1]], uHand: hand, uT: time, uFrame: frame, uOpen, uDim: dim, uArc: arc, uLive: live, uK: Math.max(0, art), uNote: notes, falling });
+  if (host === last && sealed) closing += dt; const k = clamp((closing - .8) / 6.5, 0, 1), uMend = host !== last || !sealed ? 0 : still ? .95 : .95 * (k * .45 + k * k * (3 - 2 * k) * .55);
+  hear(dt); wall.render({ uMend, uCover: cover, uTilt: still ? [0, 0] : [tilt[0] + sway[0], tilt[1] + sway[1]], uHand: hand, uT: time, uFrame: frame, uOpen, uDim: dim, uArc: arc, uLive: live, uK: Math.max(0, art), uNote: notes, falling });
   if (!fixed && real > 34 && !still) { if (++slow > 40 && quality > .5) { quality *= .8; slow = 0; measure(true); } } else slow = Math.max(0, slow - 1);
 }
 if (wall) {

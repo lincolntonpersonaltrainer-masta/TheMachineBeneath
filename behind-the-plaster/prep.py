@@ -35,3 +35,31 @@ grain = np.random.default_rng(4).normal(0, .012, b.shape[:2])[..., None] * (1 - 
 shade = arr(img(know).filter(F.GaussianBlur(9)))[..., None]; b *= know[..., None] + (1 - know[..., None]) * np.clip(shade * 1.5, .22, 1) * .8  # what was never painted stays dark
 Image.fromarray((np.clip(b + grain, 0, 1)[y0:] * 255).astype('uint8')).save(out / 'beneath.webp', quality=88, method=6)
 print('openings', f'{1 - wall[TOP:].mean():.0%} of the lower part', 'beneath starts at', y0)
+
+# The ending: the openings closed again. mended.webp is new plaster with the figures faintly pressed into it.
+# seam.webp says how it closes: red is gold, green is the order in which it closes (the light on the stair never does).
+rng = np.random.default_rng(11); h = H - y0
+def cloud(cells, seed):  # smooth noise, 0..1
+    g = np.random.default_rng(seed).random((max(2, h // cells + 2), W // cells + 2)); return np.asarray(Image.fromarray(g.astype('float32')).resize((W, h), Image.BICUBIC))
+shut = wall[y0:]; near = arr(img(shut.astype(float)).filter(F.MinFilter(15))) > .5; pale = near & (lum[y0:] > .66) & (sat[y0:] < .3)
+soft_plaster = fill(a[y0:] * pale[..., None], pale.astype(float)); soft_plaster = np.stack([arr(img(soft_plaster[..., i]).filter(F.GaussianBlur(34))) for i in range(3)], 2)
+bare = Image.open(here.parent / 'symbol.webp').convert('L'); s = max(W / bare.width, h / bare.height) * 1.5; bare = bare.resize((round(bare.width * s), round(bare.height * s)), Image.LANCZOS).crop((90, 60, 90 + W, 60 + h))
+grainy = np.clip(arr(bare) - arr(bare.filter(F.GaussianBlur(9))), -.022, .022)
+under = np.clip(b[y0:], 0, 1) @ [.3, .59, .11]; press = arr(img(under ** .6).filter(F.GaussianBlur(1.9))); press = press - arr(img(under ** .6).filter(F.GaussianBlur(14)))
+lit = np.roll(press, (2, 2), (0, 1)) - np.roll(press, (-2, -2), (0, 1))  # light from the upper left
+deep = np.zeros((h, W)); m = img((~shut).astype(float))
+for _ in range(150):
+    layer = np.asarray(m) > 127
+    if not layer.any(): break
+    deep += layer; m = m.filter(F.MinFilter(3))
+inside = np.clip(deep / 14, 0, 1)[..., None]; body = soft_plaster * (1 + (grainy * 1.5)[..., None]) + inside * (np.clip(press * .22 - lit * .72, -.17, .11))[..., None] * [1, .97, .9] - .022 * inside * [.6, .9, 1.3]
+Image.fromarray((np.clip(body, 0, 1) * 255).astype('uint8')).save(out / 'mended.webp', quality=90, method=6)
+yy, xx = np.mgrid[:h, :W]; wx = xx + 26 * (cloud(38, 1) - .5) + 9 * (cloud(9, 2) - .5); wy = yy + 26 * (cloud(38, 3) - .5) + 9 * (cloud(9, 4) - .5)
+seeds = rng.random((46, 2)) * [W, h]; two = np.sort(np.stack([np.hypot(wx - x, wy - y) for x, y in seeds]), 0)[:2]; veins = (two[1] - two[0]) / 2
+rag = arr(img(shut.astype(float)).filter(F.GaussianBlur(1.2))); edge = np.where(shut, 0, deep); outer = np.asarray(img((~shut).astype(float)).filter(F.MaxFilter(5))) > 127
+gold = np.where(outer, np.clip((1.2 + 5.5 * cloud(26, 5) ** 2 - edge) / 1.6, 0, 1), 0); gold = np.maximum(gold, np.where(deep > 2, np.clip((.5 + 1.9 * cloud(40, 6) - veins) / 1.1, 0, 1), 0))
+old = shut & (lum[y0:] < .50); old[:TOP - y0 - 4] = False; gold = np.maximum(gold, arr(img(old.astype(float)).filter(F.GaussianBlur(.8))))
+L = np.hypot(xx - 565, (yy + y0 - 1030)); R = 37 + 17 * (cloud(16, 8) - .5) + 8 * (cloud(6, 9) - .5)
+order = np.where(shut, 0, .06 + .84 * np.clip(deep / deep.max(), 0, 1) ** .7 + .08 * (cloud(14, 7) - .5)); order = np.clip(np.maximum(order, np.where(L < 120, .96 + (R - L) / 45, 0)), 0, 1)
+gold = np.maximum(gold * (L > R), np.clip(1 - np.abs(L - R - 2) / 3, 0, 1))
+Image.fromarray((np.dstack([np.clip(gold, 0, 1), order, 0 * gold]) * 127).astype('uint8') * 2).save(out / 'seam.webp', lossless=True, method=6)
